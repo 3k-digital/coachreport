@@ -74,7 +74,7 @@ bash scripts/pruef-live.sh [--test] https://ADRESSE [ERWARTETER_COMMIT]
 Browser:
 
 - **Vor jeder Veröffentlichung geprüft:** Android (Chrome) und Windows (Chrome und Edge), in der Version des Testgeräts.
-- **Vollständig geprüft mit Version 1.0.0, seither in Stichproben:** iPhone mit iOS 26 oder neuer (Safari und Chrome), Mac (Safari).
+- **Noch nicht vollständig geprüft:** iPhone mit iOS 26 oder neuer (Safari und Chrome), Mac (Safari). Auf einem iPhone lief vor Version 1.0.0 nur ein kurzer Test von Speicher und Video in Safari, am Mac noch keiner.
 - **Sollte laufen:** iOS 17 und 18; Chrome und Edge ab 109 auf Android und am PC.
 
 Die Oberfläche ist seit Version 1.1.0 neu. Auf dem iPhone und am Mac ist sie noch nicht geprüft.
