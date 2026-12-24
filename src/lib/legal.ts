@@ -5,7 +5,7 @@ export const RECHTEINHABER = 'Kilian Kimmeskamp und Dr. Arno Krombholz';
 export const COPYRIGHT = `Copyright 2026 ${RECHTEINHABER}`;
 /** The public repo; the catalog head names the same place as its source. */
 export const REPO = 'https://github.com/3k-digital/coachreport';
-export const LIZENZ_CODE = { name: 'PolyForm Noncommercial License 1.0.0', link: 'https://polyformproject.org/licenses/noncommercial/1.0.0/' };
+export const LIZENZ_CODE = { name: 'PolyForm Noncommercial License 1.0.0', link: 'https://polyformproject.org/licenses/noncommercial/1.0.0' };
 /** Where a paid licence is asked for (additional permission, section 3): the rights holders, not the operator of an instance. */
 export const LIZENZ_KONTAKT = 'https://3k-digital.de/impressum';
 
