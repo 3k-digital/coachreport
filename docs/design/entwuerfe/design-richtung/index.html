@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="de" data-ampel="flach" data-schrift="trio" data-groesse="marke" data-marke="leise">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coachreport: Design-Richtung (Entwurf)</title>
+<style>
+/* ---------- Schriften (OFL, selbst gehostet) ---------- */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("fonts/jetbrains-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("fonts/jetbrains-mono-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* ---------- Tokens: helles Schema der 3K-Marke plus Ampel ---------- */
+:root {
+  color-scheme: light;
+
+  /* Neutrale (3K hell) */
+  --ground: #ffffff;
+  --surface: #faf6f2;
+  --surface-2: #f3ebe4;
+  --border: #939393;
+  --border-soft: #efe6de;
+  --text: #2a3138;
+  --text-strong: #14181c;
+  --text-muted: #56606b;
+  --text-faint: #626c77;
+  --offen: #ddd3c9;          /* unbewertetes Feld im Ampelstreifen */
+
+  /* Marke: nur außerhalb der Bewertung */
+  --signal: #b65c25;
+  --signal-text: #a65422;
+  --on-signal: #ffffff;
+
+  /* System: Fokus und Links */
+  --pulse: #527fa5;
+  --pulse-text: #3e678a;
+  --pulse-weak: #527fa51f;
+
+  /* Status (nie auf Ampelflächen) */
+  --state-error: #b3323f;
+  --state-success: #2f7048;
+  --state-warning: #7d5d10;
+
+  /* Ampel: die lauteste Farbe */
+  --ampel-gruen: #157f3b;  --ampel-gruen-auf: #ffffff;  --ampel-gruen-kante: #0b4f24;
+  --ampel-gelb: #ffcc00;   --ampel-gelb-auf: #14181c;   --ampel-gelb-kante: #a88600;
+  --ampel-orange: #f5820a; --ampel-orange-auf: #14181c; --ampel-orange-kante: #a35500;
+  --ampel-rot: #d0281c;    --ampel-rot-auf: #ffffff;    --ampel-rot-kante: #861810;
+
+  /* Footage bleibt dunkel */
+  --footage: #0d1013;
+  --footage-text: #d5dae0;
+
+  /* Form */
+  --r-none: 0px;
+  --r-micro: 2px;
+  --chamfer: 8px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px; --sp-16: 64px;
+  --ziel: 48px;             /* Mindesthöhe Bedienelement */
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 160ms;
+  --dur-2: 280ms;
+
+  --f-body: "Hanken Grotesk", system-ui, sans-serif;
+  --f-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Schrift A: Markentrio */
+[data-schrift="trio"] {
+  --f-title: var(--f-display); --w-title: 500; --tr-title: -0.02em;
+  --f-button: var(--f-display); --w-button: 500;
+  --f-label: var(--f-mono); --tt-label: uppercase; --tr-label: 0.14em; --w-label: 500;
+}
+/* Schrift B: Hanken trägt alles, Mono nur für Zahlen */
+[data-schrift="zwei"] {
+  --f-title: var(--f-body); --w-title: 700; --tr-title: -0.01em;
+  --f-button: var(--f-body); --w-button: 650;
+  --f-label: var(--f-body); --tt-label: none; --tr-label: 0; --w-label: 650;
+}
+/* Größe A: Markenstufen */
+[data-groesse="marke"] {
+  --fs-title: 25px; --fs-item: 16px; --fs-body: 16px; --fs-label: 12px; --fs-meta: 12px; --fs-button: 15px; --fs-ampel: 15px;
+}
+/* Größe B: eine Stufe größer */
+[data-groesse="gross"] {
+  --fs-title: 25px; --fs-item: 18px; --fs-body: 17px; --fs-label: 13px; --fs-meta: 14px; --fs-button: 17px; --fs-ampel: 16px;
+}
+[data-schrift="zwei"][data-groesse="marke"] { --fs-label: 13px; }
+[data-schrift="zwei"][data-groesse="gross"] { --fs-label: 14px; }
+
+/* ---------- Grund ---------- */
+* { box-sizing: border-box; }
+html { background: var(--surface); color: var(--text); font-family: var(--f-body); font-size: var(--fs-body); -webkit-text-size-adjust: 100%; }
+body { margin: 0; line-height: 1.55; }
+::selection { background: var(--pulse-weak); color: var(--text-strong); }
+:focus-visible { outline: 2px solid var(--pulse); outline-offset: 2px; }
+p, li, dd { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.num, .meta, time { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: square; stroke-linejoin: miter; }
+
+/* ---------- Typo-Rollen ---------- */
+.title { font-family: var(--f-title); font-weight: var(--w-title); font-size: var(--fs-title); line-height: 1.15; letter-spacing: var(--tr-title); color: var(--text-strong); }
+.item { font-weight: 600; font-size: var(--fs-item); line-height: 1.35; color: var(--text-strong); }
+.body { font-size: var(--fs-body); line-height: 1.6; }
+.muted { color: var(--text-muted); }
+.label { font-family: var(--f-label); font-weight: var(--w-label); font-size: var(--fs-label); text-transform: var(--tt-label); letter-spacing: var(--tr-label); color: var(--text-faint); line-height: 1.3; }
+.meta { font-family: var(--f-mono); font-size: var(--fs-meta); letter-spacing: 0.04em; color: var(--text-faint); }
+
+/* ---------- Entwurfssteuerung (nicht Teil der App) ---------- */
+.steuer { position: sticky; top: 0; z-index: 10; background: var(--text-strong); color: #e9ecef; font-family: var(--f-mono); font-size: 12px; }
+.steuer-in { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; }
+.steuer b { font-weight: 500; color: #9aa2ac; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+.steuer .gruppe { display: flex; align-items: center; gap: 4px; }
+.steuer button { background: transparent; border: 1px solid #3b434c; color: #c9cfd6; padding: 6px 10px; border-radius: 2px; font: inherit; }
+.steuer button[aria-pressed="true"] { background: #e9ecef; color: var(--text-strong); border-color: #e9ecef; }
+.steuer button:focus-visible { outline-color: #80a5c7; }
+
+/* ---------- Seite ---------- */
+.seite { max-width: 1240px; margin: 0 auto; padding: var(--sp-12) 24px var(--sp-16); }
+.kopf-seite { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: end; padding-bottom: var(--sp-8); }
+.kopf-seite p { margin: 0; max-width: 60ch; }
+.kapitel { border-top: 1px solid var(--border); padding-top: var(--sp-3); margin-top: var(--sp-12); }
+.kapitel > .label { display: block; margin-bottom: var(--sp-6); }
+.raster { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; }
+.raster > .vorspann p { margin: 0 0 var(--sp-3); max-width: 46ch; }
+@media (max-width: 900px) { .raster, .kopf-seite { grid-template-columns: 1fr; } }
+
+/* ---------- Handy-Rahmen ---------- */
+.buehne { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+@media (max-width: 423px) { .buehne, .vitrine .spalte:has(.kopfzeile) { margin-inline: -24px; } }
+.geraet { width: 375px; max-width: 100%; }
+.geraet figcaption { margin-top: var(--sp-3); }
+.schirm { position: relative; height: 820px; background: var(--ground); border: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; }
+
+/* ---------- Kopfzeile ---------- */
+.kopfzeile { min-height: 56px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-2) 0 var(--sp-4); border-bottom: 1px solid var(--border-soft); background: rgb(255 255 255 / .85); backdrop-filter: blur(12px); }
+.kopfzeile .rechts { margin-left: auto; display: flex; align-items: center; }
+.wortmarke { font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: var(--text-strong); }
+.marke-signet, .marke-lockup { display: none; }
+[data-marke="mittel"] .marke-signet { display: block; width: 32px; height: 32px; }
+[data-marke="deutlich"] .marke-lockup { display: block; flex: none; width: 164px; height: auto; margin-inline: -6px; }
+[data-marke="deutlich"] .kopfzeile .wortmarke { font-size: 15px; font-family: var(--f-mono); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); padding-left: var(--sp-3); border-left: 1px solid var(--border-soft); }
+.fussmarke { display: none; }
+[data-marke="leise"] .fussmarke, [data-marke="mittel"] .fussmarke { display: block; }
+.kopf-bewerten { padding-left: var(--sp-1); }
+.kopf-bewerten .item { flex: 1; }
+.zaehler { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--text-faint); font-size: var(--fs-meta); padding-right: var(--sp-3); }
+.zaehler strong { font-family: var(--f-body); font-weight: 750; font-size: 24px; color: var(--text-strong); letter-spacing: -0.01em; margin-right: 2px; }
+
+/* ---------- Knöpfe ---------- */
+.knopf { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--ziel); padding: 0 20px; border: 1px solid transparent; border-radius: var(--r-micro); font-family: var(--f-button); font-weight: var(--w-button); font-size: var(--fs-button); letter-spacing: .01em; line-height: 1.1; text-decoration: none; transition: border-color var(--dur-1) var(--ease-cine), color var(--dur-1) var(--ease-cine), transform 90ms ease-out, background-color var(--dur-1); }
+.knopf:active:not([disabled]) { transform: scale(.97); }
+.knopf[disabled] { opacity: .4; cursor: not-allowed; }
+.knopf[aria-busy="true"] { cursor: progress; }
+.voll { width: 100%; }
+/* Hauptaktion außerhalb der Bewertung: Kupfer mit Fase */
+.knopf-marke { color: var(--on-signal); }
+.knopf-marke::before { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--signal); border-radius: var(--r-micro); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%); transition: filter var(--dur-1); }
+@media (hover: hover) { .knopf-marke:hover::before { filter: brightness(1.08); } }
+/* Hauptaktion auf Bewertungsseiten: Tinte, ohne Fase */
+.knopf-tinte { background: var(--text-strong); color: #fff; }
+@media (hover: hover) { .knopf-tinte:hover { background: #2a3138; } }
+/* Leise */
+.knopf-leise { background: var(--ground); border-color: var(--border); color: var(--text-strong); }
+@media (hover: hover) { .knopf-leise:hover { border-color: var(--pulse); } }
+/* Zerstörend: nie gefüllt, damit es nicht wie Ampel-Rot aussieht */
+.knopf-weg { background: var(--ground); border-color: var(--state-error); color: var(--state-error); }
+@media (hover: hover) { .knopf-weg:hover { background: #b3323f0d; } }
+.knopf-symbol { width: var(--ziel); padding: 0; }
+.knopf-flach { background: transparent; border-color: transparent; color: var(--text-strong); }
+.kreisel { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dreh .8s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+.vitrine .fokus { outline: 2px solid var(--pulse); outline-offset: 2px; }
+
+/* ---------- Ampelwahl ---------- */
+.ampel { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.stufe { --f: var(--ampel-gruen); --auf: var(--ampel-gruen-auf); --k: var(--ampel-gruen-kante); position: relative; min-height: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--sp-2) var(--sp-2) 7px 10px; border: 0; border-radius: var(--r-micro); font-family: var(--f-body); font-weight: 700; font-size: var(--fs-ampel); line-height: 1.1; text-align: left; transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color var(--dur-1), color var(--dur-1); }
+.stufe[data-s="gelb"] { --f: var(--ampel-gelb); --auf: var(--ampel-gelb-auf); --k: var(--ampel-gelb-kante); }
+.stufe[data-s="orange"] { --f: var(--ampel-orange); --auf: var(--ampel-orange-auf); --k: var(--ampel-orange-kante); }
+.stufe[data-s="rot"] { --f: var(--ampel-rot); --auf: var(--ampel-rot-auf); --k: var(--ampel-rot-kante); }
+.stufe .haken { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; display: none; }
+.stufe[aria-pressed="true"] .haken { display: block; }
+.stufe:focus-visible { outline-offset: 3px; }
+
+/* A: flach mit Rahmen (Marke, ohne Schatten) */
+[data-ampel="flach"] .stufe { background: var(--f); color: var(--auf); box-shadow: inset 0 0 0 1px var(--k); }
+[data-ampel="flach"] .stufe[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--k), 0 0 0 3px var(--ground), 0 0 0 6px var(--text-strong); }
+
+/* B: Taste mit Unterkante (Workshop-App) */
+[data-ampel="taste"] .ampel { padding-bottom: 5px; }
+[data-ampel="taste"] .stufe { background: var(--f); color: var(--auf); box-shadow: 0 5px 0 var(--k), 0 8px 8px -3px rgb(13 19 32 / .3); }
+[data-ampel="taste"] .stufe:active, [data-ampel="taste"] .stufe[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 1px 0 var(--k), 0 1px 2px rgb(13 19 32 / .25); }
+[data-ampel="taste"] .stufe[aria-pressed="true"] { outline: 4px solid var(--text-strong); outline-offset: -4px; }
+
+/* C: leise bis gewählt */
+[data-ampel="leise"] .stufe { background: var(--ground); color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--border); padding-top: 26px; }
+[data-ampel="leise"] .stufe::before { content: ""; position: absolute; top: 8px; left: 10px; width: 14px; height: 14px; background: var(--f); box-shadow: inset 0 0 0 1px var(--k); }
+[data-ampel="leise"] .stufe[aria-pressed="true"] { background: var(--f); color: var(--auf); box-shadow: inset 0 0 0 1px var(--k); }
+[data-ampel="leise"] .stufe[aria-pressed="true"]::before { display: none; }
+@media (hover: hover) { [data-ampel="leise"] .stufe:not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 2px var(--k); } }
+
+/* Ampelstreifen: Stand aller Merkmale */
+.streifen { display: flex; gap: 3px; }
+.streifen span { flex: 1; height: 8px; background: var(--offen); }
+.streifen span[data-s="gruen"] { background: var(--ampel-gruen); }
+.streifen span[data-s="gelb"] { background: var(--ampel-gelb); box-shadow: inset 0 0 0 1px var(--ampel-gelb-kante); }
+.streifen span[data-s="orange"] { background: var(--ampel-orange); }
+.streifen span[data-s="rot"] { background: var(--ampel-rot); }
+.streifen span.jetzt { outline: 2px solid var(--text-strong); outline-offset: 1px; }
+.streifen.dick span { height: 10px; }
+
+/* ---------- Textfeld ---------- */
+.feld { display: flex; flex-direction: column; gap: 6px; }
+.feld label { display: flex; align-items: baseline; gap: var(--sp-2); }
+.feld textarea, .feld input { width: 100%; min-height: var(--ziel); padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--r-micro); background: var(--ground); color: var(--text-strong); font: inherit; font-size: var(--fs-body); line-height: 1.45; resize: none; transition: border-color var(--dur-1), box-shadow var(--dur-1); caret-color: var(--pulse); }
+.feld textarea { min-height: 76px; }
+.feld textarea::placeholder, .feld input::placeholder { color: var(--text-faint); }
+.feld textarea:focus, .feld input:focus, .feld .fokus { outline: none; border-color: var(--pulse); box-shadow: 0 0 0 3px var(--pulse-weak); }
+.feld [aria-invalid="true"] { border-color: var(--state-error); }
+.feld .fehler { color: var(--state-error); font-weight: 600; font-size: 15px; margin: 0; }
+
+/* ---------- Liste ---------- */
+.liste { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--border-soft); }
+.liste li { border-top: 1px solid var(--border-soft); }
+.liste a { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-3); align-items: center; min-height: 72px; padding: var(--sp-3) var(--sp-1) var(--sp-3) 0; color: inherit; text-decoration: none; }
+.liste a:hover .item { text-decoration: underline; text-underline-offset: 3px; }
+.liste .zeile-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.liste .streifen { max-width: 240px; }
+.liste .i { color: var(--text-faint); }
+
+/* ---------- Meldung ---------- */
+.meldung { --m: var(--pulse-text); display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: start; padding: var(--sp-3) var(--sp-4); border: 1px solid color-mix(in srgb, var(--m) 55%, transparent); background: color-mix(in srgb, var(--m) 6%, var(--ground)); color: var(--text-strong); border-radius: var(--r-none); }
+.meldung p { margin: 0; }
+.meldung .i { color: var(--m); margin-top: 1px; }
+.meldung[data-art="erfolg"] { --m: var(--state-success); }
+.meldung[data-art="warnung"] { --m: var(--state-warning); }
+.meldung[data-art="fehler"] { --m: var(--state-error); }
+.meldung strong { font-weight: 650; }
+
+/* ---------- Bestätigung (Overlay-Ebene: Viewfinder der Marke) ---------- */
+.vorhang { position: absolute; inset: 0; background: rgb(20 24 28 / .45); display: grid; align-items: end; z-index: 5; }
+.bogen { position: relative; background: var(--ground); padding: var(--sp-8) var(--sp-6) var(--sp-6); border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: var(--sp-3); }
+.bogen .ecke { position: absolute; width: 14px; height: 14px; border: 0 solid var(--text-strong); }
+.bogen .ecke.ol { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; }
+.bogen .ecke.or { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; }
+.bogen p { margin: 0 0 var(--sp-2); }
+
+/* ---------- Video (Footage bleibt dunkel) ---------- */
+.video { position: relative; background: var(--footage); color: var(--footage-text); flex: none; }
+.video .bild { aspect-ratio: 16 / 9; display: grid; place-items: center; background:
+  linear-gradient(180deg, #1c2329 0%, #11161a 55%, #e9edf1 55.2%, #cfd6dd 100%); }
+.video .bild .platzhalter { font-family: var(--f-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #d5dae0; background: rgb(13 16 19 / .85); padding: 4px 8px; }
+.video .steuerung { display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; gap: 2px; padding: 4px 8px 8px; }
+.video .steuerung button { width: 44px; height: 44px; display: grid; place-items: center; background: transparent; border: 0; color: #e9ecef; border-radius: var(--r-micro); }
+.video .zeit { justify-self: end; font-family: var(--f-mono); font-size: 12px; color: #aab3bd; font-variant-numeric: tabular-nums; }
+.video .spur { height: 3px; margin: 0 12px; background: #3a434c; position: relative; }
+.video .spur::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 35%; background: #e9ecef; }
+.video .spur i { position: absolute; left: 35%; top: -5px; width: 2px; height: 13px; background: #fff; }
+
+/* ---------- Bewerten-Ausschnitt ---------- */
+.bewerten-inhalt { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); }
+.merkmal .item { font-size: calc(var(--fs-item) + 2px); margin-top: 4px; }
+.merkmal p { margin: 6px 0 0; color: var(--text-muted); font-size: 15px; line-height: 1.45; }
+.standbild { display: flex; flex-direction: column; gap: 6px; }
+.fussleiste { display: grid; grid-template-columns: var(--ziel) 1fr; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); border-top: 1px solid var(--border-soft); background: var(--ground); }
+
+/* ---------- Übersicht-Ausschnitt ---------- */
+.uebersicht-inhalt { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-6) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); }
+.uebersicht-inhalt .kopf { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.uebersicht-fuss { padding: var(--sp-3) var(--sp-4) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); border-top: 1px solid var(--border-soft); }
+.uebersicht-fuss .meta { text-align: center; margin-top: 4px; }
+
+/* ---------- Farbmuster ---------- */
+.muster { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-8); }
+.muster figure { margin: 0; }
+.muster .chip { height: 72px; border: 1px solid var(--border-soft); display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 700; font-size: 15px; }
+.muster figcaption { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; }
+.muster figcaption .name { font-weight: 600; color: var(--text-strong); font-size: 15px; }
+.gruppe-titel { margin: 0 0 var(--sp-3); }
+.hinweis { font-size: 14px; color: var(--text-muted); margin: 2px 0 0; }
+
+/* ---------- Schriftproben ---------- */
+.proben { list-style: none; margin: 0; padding: 0; }
+.proben li { display: grid; grid-template-columns: 180px 1fr; gap: var(--sp-4); align-items: baseline; padding: var(--sp-3) 0; border-top: 1px solid var(--border-soft); }
+.proben li:last-child { border-bottom: 1px solid var(--border-soft); }
+
+/* ---------- Vitrine (Bausteine) ---------- */
+.vitrine { display: grid; grid-template-columns: 220px 1fr; gap: var(--sp-6); padding: var(--sp-6) 0; border-top: 1px solid var(--border-soft); }
+.vitrine:first-of-type { border-top: 0; padding-top: 0; }
+.vitrine .reihe { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.vitrine .spalte { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 420px; }
+.vitrine .erklaer p { margin: 4px 0 0; font-size: 14px; color: var(--text-muted); max-width: 32ch; }
+.vitrine .unter { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+@media (max-width: 900px) { .vitrine, .proben li { grid-template-columns: 1fr; } }
+
+.vorgaben { list-style: none; margin: 0; padding: 0; }
+.vorgaben li { display: grid; grid-template-columns: 1fr 2fr; gap: var(--sp-6); padding: var(--sp-3) 0; border-top: 1px solid var(--border-soft); }
+.vorgaben li p { margin: 0; }
+@media (max-width: 900px) { .vorgaben li { grid-template-columns: 1fr; gap: 4px; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-links" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-rechts" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-winkel" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-haken" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-weg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-teilen" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-datei" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14l3 3 3-3"/></symbol>
+  <symbol id="i-abspielen" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-bild-zurueck" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z"/></symbol>
+  <symbol id="i-bild-vor" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M12 11v6M12 7v1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 17.5v1"/></symbol>
+  <symbol id="i-fehler" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="i-mehr" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/></symbol>
+</svg>
+
+<div class="steuer" role="region" aria-label="Entwurfssteuerung">
+  <div class="steuer-in">
+    <div class="gruppe" data-achse="ampel"><b>Ampelwahl</b>
+      <button data-wert="flach">A flach</button><button data-wert="taste">B Taste</button><button data-wert="leise">C leise bis gewählt</button>
+    </div>
+    <div class="gruppe" data-achse="schrift"><b>Schrift</b>
+      <button data-wert="trio">A Markentrio</button><button data-wert="zwei">B Hanken + Mono</button>
+    </div>
+    <div class="gruppe" data-achse="groesse"><b>Größe</b>
+      <button data-wert="marke">A Marke</button><button data-wert="gross">B größer</button>
+    </div>
+    <div class="gruppe" data-achse="marke"><b>Marke</b>
+      <button data-wert="leise">A leise</button><button data-wert="mittel">B mittel</button><button data-wert="deutlich">C deutlich</button>
+    </div>
+  </div>
+</div>
+
+<main class="seite">
+  <header class="kopf-seite">
+    <div>
+      <span class="label">Entwurf · Ticket 17</span>
+      <h1 class="title" style="margin-top:8px">Coachreport: Farben, Schrift, Bausteine</h1>
+    </div>
+    <p class="body muted">Helles Schema der 3K-Marke, erweitert für eine Bedien-App. Kupfer rahmt die App, auf den Bewertungsseiten bleiben nur Neutrale und die Ampel. Die Leiste oben schaltet die vier offenen Punkte um, alles darunter folgt der Wahl. Inhalte in den Ausschnitten sind Beispieldaten.</p>
+  </header>
+
+  <!-- ====================== Zusammenspiel ====================== -->
+  <section class="kapitel" aria-labelledby="k-zusammen">
+    <span class="label" id="k-zusammen">Zusammenspiel am Handy</span>
+    <div class="buehne">
+
+      <figure class="geraet" style="margin:0">
+        <div class="schirm">
+          <div class="kopfzeile kopf-bewerten">
+            <button class="knopf knopf-flach knopf-symbol" aria-label="Zurück zum Report"><svg class="i"><use href="#i-links"/></svg></button>
+            <span class="item">Merkmale bewerten</span>
+            <span class="zaehler" role="img" aria-label="Merkmal 5 von 17"><strong>5</strong>/ 17</span>
+          </div>
+          <div class="video" aria-label="Video der Fahrt (Platzhalter)">
+            <div class="bild"><span class="platzhalter">Video der Fahrt</span></div>
+            <div class="spur"><i></i></div>
+            <div class="steuerung">
+              <button aria-label="Ein Bild zurück"><svg class="i"><use href="#i-bild-zurueck"/></svg></button>
+              <button aria-label="Abspielen"><svg class="i"><use href="#i-abspielen"/></svg></button>
+              <button aria-label="Ein Bild vor"><svg class="i"><use href="#i-bild-vor"/></svg></button>
+              <span class="zeit">00:07,4 / 00:21,0</span>
+            </div>
+          </div>
+          <div class="bewerten-inhalt">
+            <div class="streifen" aria-hidden="true">
+              <span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="orange"></span><span class="jetzt"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="merkmal">
+              <span class="label">Gesamtbild und hochwertige Kurven</span>
+              <div class="item">Früh nach vorne, früher Druck auf dem Außenski</div>
+              <p>Der Körper bewegt sich zum Kurvenwechsel nach vorne (außen), Druckaufbau so früh wie möglich auf der Innenkante des neuen Außenskis.</p>
+            </div>
+            <div class="ampel" role="group" aria-label="Ampel" data-wahl>
+              <button class="stufe" data-s="gruen" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>grün</button>
+              <button class="stufe" data-s="gelb" aria-pressed="true"><svg class="i haken"><use href="#i-haken"/></svg>gelb</button>
+              <button class="stufe" data-s="orange" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>orange</button>
+              <button class="stufe" data-s="rot" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>rot</button>
+            </div>
+            <div class="feld">
+              <label for="h1"><span class="item">Hinweis</span><span class="meta">freiwillig</span></label>
+              <textarea id="h1" rows="2">Druck kommt erst nach der Falllinie, Hüfte bleibt hinten.</textarea>
+            </div>
+            <div class="standbild">
+              <button class="knopf knopf-leise voll"><svg class="i"><use href="#i-kamera"/></svg>Standbild einfügen</button>
+              <span class="meta">Übernimmt das Bild bei 00:07,4</span>
+            </div>
+          </div>
+          <div class="fussleiste">
+            <button class="knopf knopf-leise knopf-symbol" aria-label="Vorheriges Merkmal"><svg class="i"><use href="#i-links"/></svg></button>
+            <button class="knopf knopf-tinte">Weiter<svg class="i"><use href="#i-rechts"/></svg></button>
+          </div>
+        </div>
+        <figcaption class="meta">Bewerten · nur Neutrale und Ampel · Hauptaktion in Tinte</figcaption>
+      </figure>
+
+      <figure class="geraet" style="margin:0">
+        <div class="schirm">
+          <div class="kopfzeile">
+            <img class="marke-signet" src="marke/3k-signet.svg" alt="">
+            <img class="marke-lockup" src="marke/3k-lockup-compact-light.svg" alt="3K">
+            <span class="wortmarke">Coachreport</span>
+            <div class="rechts"><button class="knopf knopf-flach knopf-symbol" aria-label="Mehr"><svg class="i"><use href="#i-mehr"/></svg></button></div>
+          </div>
+          <div class="uebersicht-inhalt">
+            <div class="kopf">
+              <h2 class="title">Reports</h2>
+              <span class="meta">3 · 1,4 GB belegt</span>
+            </div>
+            <ul class="liste">
+              <li><a href="#"><span class="zeile-text"><span class="item">Kurzschwung im Steilhang</span><span class="meta">Ski · 14.12.2026 · 12 von 17</span>
+                <span class="streifen" aria-hidden="true"><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="orange"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="rot"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="orange"></span><span data-s="gelb"></span><span></span><span></span><span></span><span></span><span></span></span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+              <li><a href="#"><span class="zeile-text"><span class="item">Carven, mittelsteil</span><span class="meta">Snowboard · 12.12.2026 · 17 von 17</span>
+                <span class="streifen" aria-hidden="true"><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="orange"></span><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="rot"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="gruen"></span></span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+              <li><a href="#"><span class="zeile-text"><span class="item">Fahrt im Buckelfeld</span><span class="meta">Ski · 09.12.2026 · noch kein Video</span>
+                <span class="streifen" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+            </ul>
+            <div class="meldung" role="status"><svg class="i"><use href="#i-info"/></svg><p>Videos bleiben auf diesem Gerät. Ins PDF und in die Report-Datei kommen nur Standbilder und Eingaben.</p></div>
+          </div>
+          <div class="uebersicht-fuss">
+            <button class="knopf knopf-marke voll"><svg class="i"><use href="#i-plus"/></svg>Neuer Report</button>
+            <button class="knopf knopf-leise voll"><svg class="i"><use href="#i-datei"/></svg>Report-Datei laden</button>
+            <span class="meta fussmarke">Coachreport · ein Projekt von 3K</span>
+          </div>
+        </div>
+        <figcaption class="meta">Übersicht · Kupfer nur an der Hauptaktion · Marke in der Kopfzeile</figcaption>
+      </figure>
+
+      <figure class="geraet" style="margin:0">
+        <div class="schirm">
+          <div class="kopfzeile kopf-bewerten">
+            <button class="knopf knopf-flach knopf-symbol" aria-label="Zurück zur Übersicht"><svg class="i"><use href="#i-links"/></svg></button>
+            <span class="item">Kurzschwung im Steilhang</span>
+          </div>
+          <div class="uebersicht-inhalt">
+            <ul class="liste">
+              <li><a href="#"><span class="zeile-text"><span class="item">Angaben und Video</span><span class="meta">Ski · Video 21 s</span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+              <li><a href="#"><span class="zeile-text"><span class="item">Merkmale bewerten</span><span class="meta">12 von 17</span><span class="streifen" aria-hidden="true"><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="orange"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="rot"></span><span data-s="gelb"></span><span data-s="gruen"></span><span data-s="orange"></span><span data-s="gelb"></span><span></span><span></span><span></span><span></span><span></span></span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+              <li><a href="#"><span class="zeile-text"><span class="item">Fehler in Rangfolge</span><span class="meta">2 von 3</span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+              <li><a href="#"><span class="zeile-text"><span class="item">Korrekturmaßnahmen</span><span class="meta">noch offen</span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+            </ul>
+            <div class="meldung" data-art="warnung" role="status"><svg class="i"><use href="#i-warn"/></svg><p><strong>5 Merkmale sind noch offen.</strong> Das PDF lässt sie weg.</p></div>
+          </div>
+          <div class="uebersicht-fuss">
+            <button class="knopf knopf-marke voll"><svg class="i"><use href="#i-teilen"/></svg>PDF erstellen und teilen</button>
+            <button class="knopf knopf-leise voll">Als Report-Datei sichern</button>
+            <button class="knopf knopf-weg voll"><svg class="i"><use href="#i-weg"/></svg>Report löschen</button>
+          </div>
+          <div class="vorhang">
+            <div class="bogen" role="dialog" aria-labelledby="b1">
+              <span class="ecke ol"></span><span class="ecke or"></span>
+              <h3 class="title" id="b1">Report löschen?</h3>
+              <p class="body muted">Der Report wird mit Video, Standbildern und allen Eingaben von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+              <button class="knopf knopf-weg voll">Report löschen</button>
+              <button class="knopf knopf-leise voll">Behalten</button>
+            </div>
+          </div>
+        </div>
+        <figcaption class="meta">Report · Kupfer für PDF · Löschen mit Rückfrage</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ====================== Farben ====================== -->
+  <section class="kapitel" aria-labelledby="k-farben">
+    <span class="label" id="k-farben">Farbtoken</span>
+
+    <h3 class="item gruppe-titel">Ampel, die lauteste Farbe</h3>
+    <div class="muster">
+      <figure><div class="chip" style="background:var(--ampel-gruen);color:var(--ampel-gruen-auf)">grün</div><figcaption><span class="name">ampel-gruen</span><span class="meta" data-kontrast="--ampel-gruen|--ampel-gruen-auf|Schrift"></span><span class="meta" data-kontrast="--ampel-gruen|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--ampel-gelb);color:var(--ampel-gelb-auf);box-shadow:inset 0 0 0 1px var(--ampel-gelb-kante)">gelb</div><figcaption><span class="name">ampel-gelb</span><span class="meta" data-kontrast="--ampel-gelb|--ampel-gelb-auf|Schrift"></span><span class="meta" data-kontrast="--ampel-gelb-kante|--ground|Kante auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--ampel-orange);color:var(--ampel-orange-auf)">orange</div><figcaption><span class="name">ampel-orange</span><span class="meta" data-kontrast="--ampel-orange|--ampel-orange-auf|Schrift"></span><span class="meta" data-kontrast="--ampel-orange-kante|--ground|Kante auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--ampel-rot);color:var(--ampel-rot-auf)">rot</div><figcaption><span class="name">ampel-rot</span><span class="meta" data-kontrast="--ampel-rot|--ampel-rot-auf|Schrift"></span><span class="meta" data-kontrast="--ampel-rot|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--offen)"></div><figcaption><span class="name">offen</span><span class="hinweis">Unbewertet im Streifen</span></figcaption></figure>
+    </div>
+    <p class="hinweis" style="max-width:70ch;margin-bottom:var(--sp-8)">Werte aus der Workshop-App übernommen. Schrift auf grün und rot weiß, auf gelb und orange Tinte. Gelb und Orange heben sich nicht genug von Weiß ab, deshalb tragen sie eine dunklere Kante. Jede Stufe trägt ihren Namen, Farbe allein entscheidet nie.</p>
+
+    <h3 class="item gruppe-titel">Neutrale (3K hell)</h3>
+    <div class="muster">
+      <figure><div class="chip" style="background:var(--ground)"></div><figcaption><span class="name">ground</span><span class="hinweis">Grund der App</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--surface)"></div><figcaption><span class="name">surface</span><span class="hinweis">ruhige Fläche</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--surface-2)"></div><figcaption><span class="name">surface-2</span><span class="hinweis">Hover, gewählt</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--border-soft)"></div><figcaption><span class="name">border-soft</span><span class="hinweis">Zeilentrenner</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--border)"></div><figcaption><span class="name">border</span><span class="meta" data-kontrast="--border|--ground|Kante auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--text-faint)"></div><figcaption><span class="name">text-faint</span><span class="meta" data-kontrast="--text-faint|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--text-muted)"></div><figcaption><span class="name">text-muted</span><span class="meta" data-kontrast="--text-muted|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--text)"></div><figcaption><span class="name">text</span><span class="meta" data-kontrast="--text|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--text-strong)"></div><figcaption><span class="name">text-strong</span><span class="meta" data-kontrast="--text-strong|--ground|auf Weiß"></span><span class="hinweis">auch Hauptaktion beim Bewerten</span></figcaption></figure>
+    </div>
+
+    <h3 class="item gruppe-titel">Marke, System und Status</h3>
+    <div class="muster">
+      <figure><div class="chip" style="background:var(--signal);color:var(--on-signal)">Kupfer</div><figcaption><span class="name">signal</span><span class="meta" data-kontrast="--signal|--on-signal|Schrift"></span><span class="hinweis">Marke, Hauptaktion außerhalb der Bewertung</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--signal-text)"></div><figcaption><span class="name">signal-text</span><span class="meta" data-kontrast="--signal-text|--ground|auf Weiß"></span><span class="hinweis">Kupfer als Schrift, sparsam</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--pulse)"></div><figcaption><span class="name">pulse</span><span class="meta" data-kontrast="--pulse|--ground|auf Weiß"></span><span class="hinweis">Fokus, Hover-Kante</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--pulse-text)"></div><figcaption><span class="name">pulse-text</span><span class="meta" data-kontrast="--pulse-text|--ground|auf Weiß"></span><span class="hinweis">Links, Info</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--state-success)"></div><figcaption><span class="name">state-success</span><span class="meta" data-kontrast="--state-success|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--state-warning)"></div><figcaption><span class="name">state-warning</span><span class="meta" data-kontrast="--state-warning|--ground|auf Weiß"></span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--state-error)"></div><figcaption><span class="name">state-error</span><span class="meta" data-kontrast="--state-error|--ground|auf Weiß"></span><span class="hinweis">nur Schrift und Kante, nie Fläche</span></figcaption></figure>
+      <figure><div class="chip" style="background:var(--footage);color:var(--footage-text)"><span class="meta" style="color:inherit">00:07,4</span></div><figcaption><span class="name">footage</span><span class="hinweis">Videofläche bleibt dunkel</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ====================== Schrift ====================== -->
+  <section class="kapitel" aria-labelledby="k-schrift">
+    <span class="label" id="k-schrift">Schrift</span>
+    <ul class="proben">
+      <li><span class="meta" data-probe=".p-title">Title</span><span class="title p-title">Merkmale bewerten</span></li>
+      <li><span class="meta" data-probe=".p-item">Item</span><span class="item p-item">Früh nach vorne, früher Druck auf dem Außenski</span></li>
+      <li><span class="meta" data-probe=".p-body">Text</span><span class="body p-body">Der Körper bewegt sich zum Kurvenwechsel nach vorne (außen), Druckaufbau so früh wie möglich auf der Innenkante des neuen Außenskis.</span></li>
+      <li><span class="meta" data-probe=".p-label">Label</span><span class="label p-label">Gesamtbild und hochwertige Kurven</span></li>
+      <li><span class="meta" data-probe=".p-meta">Meta</span><span class="meta p-meta">Ski · 14.12.2026 · 12 von 17 · 00:07,4</span></li>
+      <li><span class="meta" data-probe=".p-knopf">Knopf</span><span><button class="knopf knopf-leise p-knopf">Standbild einfügen</button></span></li>
+    </ul>
+  </section>
+
+  <!-- ====================== Bausteine ====================== -->
+  <section class="kapitel" aria-labelledby="k-bausteine">
+    <span class="label" id="k-bausteine">Bausteine</span>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Knöpfe</div><p>Mindesthöhe 48 px. Kupfer mit Fase nur außerhalb der Bewertung, dort trägt Tinte. Zerstörend ist nie gefüllt.</p></div>
+      <div class="spalte">
+        <div class="reihe">
+          <button class="knopf knopf-marke">PDF erstellen</button>
+          <button class="knopf knopf-tinte">Weiter<svg class="i"><use href="#i-rechts"/></svg></button>
+          <button class="knopf knopf-leise">Abbrechen</button>
+          <button class="knopf knopf-weg">Löschen</button>
+          <button class="knopf knopf-leise knopf-symbol" aria-label="Standbild"><svg class="i"><use href="#i-kamera"/></svg></button>
+        </div>
+        <div class="reihe">
+          <div class="unter"><button class="knopf knopf-marke fokus">Fokus</button><span class="meta">Fokus</span></div>
+          <div class="unter"><button class="knopf knopf-marke" disabled>Neuer Report</button><span class="meta">gesperrt</span></div>
+          <div class="unter"><button class="knopf knopf-marke" aria-busy="true"><span class="kreisel" aria-hidden="true"></span>PDF wird erstellt</button><span class="meta">arbeitet</span></div>
+          <div class="unter"><button class="knopf knopf-tinte" disabled>Weiter</button><span class="meta">gesperrt</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Ampelwahl</div><p>Vier Stufen in einer Reihe, je mindestens 64 px hoch. Antippen wählt, erneutes Antippen hebt die Wahl auf. Variante oben umschalten.</p></div>
+      <div class="spalte">
+        <div class="ampel" role="group" aria-label="Ampel" data-wahl>
+          <button class="stufe" data-s="gruen" aria-pressed="true"><svg class="i haken"><use href="#i-haken"/></svg>grün</button>
+          <button class="stufe" data-s="gelb" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>gelb</button>
+          <button class="stufe" data-s="orange" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>orange</button>
+          <button class="stufe" data-s="rot" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>rot</button>
+        </div>
+        <div class="ampel" role="group" aria-label="Ampel, nichts gewählt" data-wahl>
+          <button class="stufe" data-s="gruen" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>grün</button>
+          <button class="stufe" data-s="gelb" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>gelb</button>
+          <button class="stufe" data-s="orange" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>orange</button>
+          <button class="stufe" data-s="rot" aria-pressed="false"><svg class="i haken"><use href="#i-haken"/></svg>rot</button>
+        </div>
+        <div class="unter" style="width:100%"><div class="streifen dick" style="width:100%" aria-hidden="true"><span data-s="gruen"></span><span data-s="gruen"></span><span data-s="gelb"></span><span data-s="orange"></span><span class="jetzt"></span><span data-s="rot"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><span class="meta">Ampelstreifen: Stand aller Merkmale, aktuelles umrandet</span></div>
+      </div>
+    </div>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Textfeld</div><p>Freitext in der Textschrift, nicht in Mono. Fokus mit Stahlblau-Kante und Halo. Diktat über die Tastatur des Geräts.</p></div>
+      <div class="spalte">
+        <div class="feld"><label for="t1"><span class="item">Fahraufgabe</span></label><input id="t1" placeholder="z. B. Kurzschwung im Steilhang"></div>
+        <div class="feld"><label for="t2"><span class="item">Hinweis</span><span class="meta">freiwillig</span></label><textarea id="t2" class="fokus">Stock-Einsatz kommt zu spät</textarea></div>
+        <div class="feld"><label for="t3"><span class="item">Korrekturmaßnahme</span></label><input id="t3" aria-invalid="true" aria-describedby="t3m" value=""><p class="fehler" id="t3m">Bitte eine Maßnahme eintragen oder die Zeile entfernen.</p></div>
+      </div>
+    </div>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Liste</div><p>Zeilen statt Karten, Haarlinien statt Flächen. Ganze Zeile tippbar, mindestens 72 px.</p></div>
+      <div class="spalte">
+        <ul class="liste">
+          <li><a href="#"><span class="zeile-text"><span class="item">Merkmale bewerten</span><span class="meta">12 von 17</span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+          <li><a href="#"><span class="zeile-text"><span class="item">Fehler in Rangfolge</span><span class="meta">2 von 3</span></span><svg class="i"><use href="#i-winkel"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Meldung</div><p>Volle Kante und zarte Tönung, kein Balken an der Seite. Status-Rot ist dunkler als Ampel-Rot und nie flächig.</p></div>
+      <div class="spalte">
+        <div class="meldung" role="status"><svg class="i"><use href="#i-info"/></svg><p>Videos bleiben auf diesem Gerät.</p></div>
+        <div class="meldung" data-art="erfolg" role="status"><svg class="i"><use href="#i-ok"/></svg><p>Report-Datei gesichert.</p></div>
+        <div class="meldung" data-art="warnung" role="status"><svg class="i"><use href="#i-warn"/></svg><p><strong>Wenig Speicher frei.</strong> Entferne Videos aus fertigen Reports.</p></div>
+        <div class="meldung" data-art="fehler" role="alert"><svg class="i"><use href="#i-fehler"/></svg><p><strong>Dieses Video spielt hier nicht ab.</strong> Versuche es im Browser des Handys, mit dem es aufgenommen wurde.</p></div>
+      </div>
+    </div>
+
+    <div class="vitrine">
+      <div class="erklaer"><div class="item">Kopfzeile</div><p>Außerhalb der Bewertung mit Marke (Variante oben). Auf Bewertungsseiten ohne Marke: Zurück, Titel, Zähler.</p></div>
+      <div class="spalte" style="max-width:420px">
+        <div class="kopfzeile" style="border:1px solid var(--border-soft)">
+          <img class="marke-signet" src="marke/3k-signet.svg" alt="">
+          <img class="marke-lockup" src="marke/3k-lockup-compact-light.svg" alt="3K">
+          <span class="wortmarke">Coachreport</span>
+          <div class="rechts"><button class="knopf knopf-flach knopf-symbol" aria-label="Mehr"><svg class="i"><use href="#i-mehr"/></svg></button></div>
+        </div>
+        <div class="kopfzeile kopf-bewerten" style="border:1px solid var(--border-soft)">
+          <button class="knopf knopf-flach knopf-symbol" aria-label="Zurück"><svg class="i"><use href="#i-links"/></svg></button>
+          <span class="item">Merkmale bewerten</span>
+          <span class="zaehler"><strong>5</strong>/ 17</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================== Vorgaben ====================== -->
+  <section class="kapitel" aria-labelledby="k-vorgaben">
+    <span class="label" id="k-vorgaben">Vorgaben aus der Workshop-App, Vorschlag</span>
+    <ul class="vorgaben">
+      <li><span class="item">Schaltflächen ab 44 px</span><p class="body">Bleibt, angehoben auf 48 px für Knöpfe und Felder, 64 px für die Ampel. Das trägt auch den Weg am Hang.</p></li>
+      <li><span class="item">Hoher Kontrast</span><p class="body">Bleibt: Text mindestens 4,5:1, Kanten von Bedienelementen mindestens 3:1. Die Zahlen stehen an den Farbmustern.</p></li>
+      <li><span class="item">Mit Handschuhen bedienbar</span><p class="body">Kein Maßstab mehr, weil überwiegend drinnen bewertet wird. Die großen Flächen bleiben trotzdem.</p></li>
+      <li><span class="item">Video beim Bewerten immer sichtbar</span><p class="body">Bleibt: am Handy oben über die volle Breite, am PC links (Ticket 19).</p></li>
+      <li><span class="item">Tasten mit Unterkante</span><p class="body">Offen, siehe Ampelwahl A und B. Die Marke kennt keine Schatten.</p></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const html = document.documentElement;
+  // Entwurfssteuerung
+  document.querySelectorAll('.steuer .gruppe').forEach((g) => {
+    const achse = g.dataset.achse;
+    const knoepfe = g.querySelectorAll('button');
+    const setze = (wert) => {
+      html.dataset[achse] = wert;
+      knoepfe.forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.wert === wert)));
+      requestAnimationFrame(groessen);
+    };
+    knoepfe.forEach((k) => k.addEventListener('click', () => setze(k.dataset.wert)));
+    setze(new URLSearchParams(location.search).get(achse) || html.dataset[achse]);
+  });
+
+  // Ampelwahl: eine Stufe je Gruppe, erneutes Tippen hebt auf
+  document.querySelectorAll('[data-wahl]').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('.stufe');
+      if (!b) return;
+      const an = b.getAttribute('aria-pressed') === 'true';
+      g.querySelectorAll('.stufe').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+      if (!an) b.setAttribute('aria-pressed', 'true');
+    });
+  });
+
+  // Kontraste live aus den Tokens
+  const lum = (hex) => {
+    const c = hex.replace('#', '').slice(0, 6).match(/../g).map((x) => parseInt(x, 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const tok = (n) => getComputedStyle(html).getPropertyValue(n).trim();
+  document.querySelectorAll('[data-kontrast]').forEach((el) => {
+    const [a, b, was] = el.dataset.kontrast.split('|');
+    const la = lum(tok(a)), lb = lum(tok(b));
+    const r = (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    el.textContent = `${tok(a)} · ${was} ${r.toFixed(2).replace('.', ',')}:1`;
+  });
+
+  // Schriftgrößen live
+  function groessen() {
+    document.querySelectorAll("[data-probe]").forEach((el) => {
+      const ziel = document.querySelector(el.dataset.probe);
+      const s = getComputedStyle(ziel);
+      const fam = s.fontFamily.split(',')[0].replace(/"/g, '');
+      el.textContent = `${el.textContent.split(' ·')[0]} · ${fam} ${Math.round(parseFloat(s.fontSize))} px / ${s.fontWeight}`;
+    });
+  }
+  document.fonts.ready.then(groessen);
+</script>
+</body>
+</html>

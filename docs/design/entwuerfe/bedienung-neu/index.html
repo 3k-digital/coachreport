@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de" data-schema="hell">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<title>Coachreport, Entwurf „Bedienung neu“</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="seiten.css">
+<script>
+	// Scheme before the first paint, so that dark never starts with a white flash.
+	(() => {
+		const q = new URLSearchParams(location.search).get('schema') ?? localStorage.getItem('entwurf-schema') ?? 'geraet';
+		const dunkel = q === 'dunkel' || (q === 'geraet' && matchMedia('(prefers-color-scheme: dark)').matches);
+		document.documentElement.dataset.schema = dunkel ? 'dunkel' : 'hell';
+	})();
+</script>
+</head>
+<body>
+<svg width="0" height="0" class="zeichensatz" aria-hidden="true" focusable="false">
+	<symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+	<symbol id="i-links" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+	<symbol id="i-rechts" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+	<symbol id="i-winkel" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+	<symbol id="i-hoch" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+	<symbol id="i-haken" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+	<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+	<symbol id="i-info" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM12 11v6M12 7v1"/></symbol>
+	<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 17.5v1"/></symbol>
+	<symbol id="i-fehler" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+	<symbol id="i-abspielen" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+	<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+	<symbol id="i-bild-zurueck" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z"/></symbol>
+	<symbol id="i-bild-vor" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z"/></symbol>
+	<symbol id="i-kamera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+	<symbol id="i-video" viewBox="0 0 24 24"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/></symbol>
+	<symbol id="i-datei" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+	<symbol id="i-teilen" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></symbol>
+	<symbol id="i-holen" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+	<symbol id="i-drehen" viewBox="0 0 24 24"><path d="M3 9h10v12H3zM7 18h2M9 3h2a8 8 0 0 1 8 8v3M16 11l3 3 3-3"/></symbol>
+	<symbol id="i-weg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+	<symbol id="i-inhalt" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h3M3 12h3M3 18h3"/></symbol>
+	<symbol id="i-menue" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+	<symbol id="i-griff" viewBox="0 0 24 24"><path d="M8 6h2M14 6h2M8 12h2M14 12h2M8 18h2M14 18h2"/></symbol>
+</svg>
+
+<div class="steuerplatz" id="steuerplatz">
+	<section class="steuer" id="steuer" aria-label="Entwurf einstellen">
+		<label class="feld nur-leiste"><span class="legende">Ansicht</span>
+			<select name="ansicht">
+				<option value="pc">PC, ganzes Fenster</option>
+				<option value="390">Handy 390 × 732</option>
+				<option value="360">Handy 360 × 680</option>
+				<option value="quer">Handy quer 680 × 360</option>
+			</select>
+		</label>
+		<label class="feld"><span class="legende">Zustand</span>
+			<select name="zustand">
+				<option value="normal">Fünf Reports, einer halb bewertet</option>
+				<option value="erster">Erster Start ohne Report</option>
+				<option value="eins">Ein Report</option>
+				<option value="zwoelf">Zwölf Reports</option>
+				<option value="leer">Bewerten: noch nichts bewertet</option>
+				<option value="sechzehn">Bewerten: ein Merkmal offen</option>
+				<option value="fertig">Bewerten: alles bewertet</option>
+				<option value="lang">Bewerten: längster Kurztitel</option>
+				<option value="kopie">Bewerten: Video wird kopiert</option>
+				<option value="ohne">Bewerten: ohne Video</option>
+				<option value="fehlt">Bewerten: Video fehlt</option>
+				<option value="voll">Bewerten: Speicher voll</option>
+				<option value="lesen">Bewerten: nur lesen</option>
+				<option value="namenlos">Teilen: Name fehlt</option>
+			</select>
+		</label>
+		<fieldset>
+			<legend>Video</legend>
+			<label><input type="radio" name="video" value="hoch"><span>Hoch</span></label>
+			<label><input type="radio" name="video" value="quer"><span>Quer</span></label>
+			<label class="datei"><input type="file" id="datei" accept="video/*"><span>Eigenes</span></label>
+		</fieldset>
+		<fieldset>
+			<legend>Schema</legend>
+			<label><input type="radio" name="schema" value="geraet"><span>Gerät</span></label>
+			<label><input type="radio" name="schema" value="hell"><span>Hell</span></label>
+			<label><input type="radio" name="schema" value="dunkel"><span>Dunkel</span></label>
+		</fieldset>
+		<fieldset>
+			<legend>Automatisch weiter</legend>
+			<label><input type="radio" name="auto" value="an"><span>An</span></label>
+			<label><input type="radio" name="auto" value="aus"><span>Aus</span></label>
+		</fieldset>
+		<p class="steuer-satz" id="video-meldung" role="status">Ein eigenes Video bleibt in diesem Browser.</p>
+	</section>
+</div>
+
+<div class="schirm" id="schirm">
+	<main class="app starr" id="app" data-layout="hand" data-station="start">
+
+		<!-- The report: one stage, one sheet, one bar for all four stations -->
+		<div class="report" id="report">
+			<header class="kopf" id="kopf">
+				<div class="band" id="band" role="alert" hidden></div>
+				<div class="kopf-zeile">
+					<button type="button" class="kopf-zu" id="schliessen" aria-label="Zur Startseite"><svg class="ic"><use href="#i-zu"/></svg></button>
+					<button type="button" class="kopf-inhalt" id="kopf-inhalt" aria-label="Inhalt des Reports öffnen">
+						<span class="kopf-titel" id="kopf-titel">Bewerten</span>
+						<span class="kopf-wer" id="kopf-wer"></span>
+						<span class="zaehler" id="zaehler"></span>
+					</button>
+					<nav class="reiter" id="reiter" aria-label="Stationen"></nav>
+					<div class="streifenplatz" id="kopf-streifen"><div class="streifen" id="streifen" aria-hidden="true"></div></div>
+				</div>
+			</header>
+
+			<section class="buehne" id="buehne" aria-label="Video">
+				<video id="video" muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"></video>
+				<div class="kein-video" id="kein-video" hidden></div>
+				<div class="pdf-halter" id="pdf-halter" aria-label="Vorschau der ersten Seite" role="img" hidden></div>
+			</section>
+
+			<div class="ampel" id="ampel" role="group" aria-label="Ampel">
+				<button type="button" data-s="gruen" aria-pressed="false" aria-label="Grün"><span><svg class="ic"><use href="#i-haken"/></svg><em>Grün</em><kbd>1</kbd></span></button>
+				<button type="button" data-s="gelb" aria-pressed="false" aria-label="Gelb"><span><svg class="ic"><use href="#i-haken"/></svg><em>Gelb</em><kbd>2</kbd></span></button>
+				<button type="button" data-s="orange" aria-pressed="false" aria-label="Orange"><span><svg class="ic"><use href="#i-haken"/></svg><em>Orange</em><kbd>3</kbd></span></button>
+				<button type="button" data-s="rot" aria-pressed="false" aria-label="Rot"><span><svg class="ic"><use href="#i-haken"/></svg><em>Rot</em><kbd>4</kbd></span></button>
+			</div>
+
+			<section class="blatt" id="blatt" aria-label="Eingabe">
+				<div class="zeitleiste" id="zeitleiste">
+					<button type="button" id="bild-zurueck" aria-label="Ein Bild zurück"><svg class="ic"><use href="#i-bild-zurueck"/></svg><kbd>←</kbd></button>
+					<div class="spur" id="spur" role="slider" tabindex="0" aria-label="Stelle im Video" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+						<span class="spur-bahn"><span class="spur-voll" id="spur-voll"></span></span>
+						<span class="spur-bilder" id="spur-bilder"></span>
+						<span class="spur-marke" id="spur-marke"></span>
+					</div>
+					<button type="button" id="bild-vor" aria-label="Ein Bild vor"><svg class="ic"><use href="#i-bild-vor"/></svg><kbd>→</kbd></button>
+					<span class="zeit" id="zeit">0,00</span>
+				</div>
+				<div class="titelzeile" id="titelzeile">
+					<span class="griff" aria-hidden="true"></span>
+					<button type="button" class="inhalt-knopf" id="inhalt-knopf" aria-label="Alle Merkmale und Stationen"><svg class="ic"><use href="#i-inhalt"/></svg></button>
+					<div class="fenster" id="titel-fenster"><div class="reihe" id="titel-reihe"></div></div>
+					<div class="blattreiter" id="blattreiter" role="tablist" hidden></div>
+					<div class="angebot" id="angebot" hidden>
+						<span>Alle Merkmale bewertet</span>
+						<button type="button" id="zum-fazit"><span>Zum Fazit</span></button>
+						<small>Fürs Fazit hochkant drehen</small>
+					</div>
+					<span class="weiterlauf" id="weiterlauf" aria-hidden="true"></span>
+				</div>
+				<div class="fenster eingabe" id="eingabe"><div class="reihe" id="eingabe-reihe"></div></div>
+				<div class="stationsflaeche" id="stationsflaeche"></div>
+			</section>
+
+			<section class="spalte" id="spalte" aria-label="Merkmal">
+				<button type="button" class="sp-stand" id="sp-stand" aria-label="Alle Merkmale"><span id="sp-zahl"></span><span class="sp-alle"><svg class="ic"><use href="#i-inhalt"/></svg>Alle Merkmale</span></button>
+				<div class="streifenplatz" id="sp-streifen"></div>
+				<div class="sp-merkmal" id="sp-merkmal"></div>
+				<div class="sp-ampel" id="sp-ampel"></div>
+				<div class="sp-eingabe" id="sp-eingabe"></div>
+				<nav class="sp-fuss" aria-label="Merkmal wechseln">
+					<button type="button" id="sp-voriges"><kbd>↑</kbd><span></span></button>
+					<button type="button" id="sp-naechstes"><span></span><kbd>↓</kbd></button>
+				</nav>
+			</section>
+			<aside class="sp-liste" id="sp-liste" aria-label="Alle Merkmale"></aside>
+
+			<nav class="werkzeug" id="werkzeug" aria-label="Werkzeuge">
+				<button type="button" id="voriges"><svg class="ic"><use href="#i-links"/></svg><small id="voriges-name"></small></button>
+				<button type="button" id="zeitlupe" aria-pressed="false"><b aria-hidden="true">½×</b><small>Zeitlupe</small><kbd>Z</kbd></button>
+				<button type="button" id="abspielen" aria-label="Abspielen"><svg class="ic gross"><use href="#i-abspielen"/></svg><kbd>Leer</kbd></button>
+				<button type="button" id="standbild"><svg class="ic"><use href="#i-kamera"/></svg><small id="standbild-name">Standbild</small><kbd>S</kbd></button>
+				<button type="button" id="naechstes"><svg class="ic"><use href="#i-rechts"/></svg><small id="naechstes-name"></small></button>
+				<button type="button" id="pdf-knopf" class="kupfer" hidden><svg class="ic"><use href="#i-teilen"/></svg><span>PDF weitergeben</span></button>
+			</nav>
+		</div>
+
+		<section class="start" id="start" aria-label="Startseite" hidden></section>
+
+		<div class="schleier" id="schleier" hidden></div>
+		<section class="bogen" id="bogen" role="dialog" aria-modal="true" aria-labelledby="bogen-titel" hidden>
+			<div class="bogen-kopf" id="bogen-kopf">
+				<span class="griff" aria-hidden="true"></span>
+				<h2 id="bogen-titel" tabindex="-1"></h2>
+				<button type="button" id="bogen-zu" aria-label="Schließen"><svg class="ic"><use href="#i-zu"/></svg></button>
+			</div>
+			<div class="bogen-inhalt" id="bogen-inhalt"></div>
+		</section>
+
+		<div class="drehen" id="drehen" role="alert">
+			<svg class="ic"><use href="#i-drehen"/></svg>
+			<p>Bitte halte das Handy hochkant. Quer geht nur beim Bewerten.</p>
+			<button type="button" class="leise" id="drehen-zurueck">Zurück zum Bewerten</button>
+		</div>
+
+		<input type="file" id="waehler" accept="video/*" hidden>
+		<p class="ansage" id="ansage" role="status"></p>
+		<span class="probe" id="probe" aria-hidden="true"></span>
+	</main>
+</div>
+
+<script src="daten.js"></script>
+<script src="entwurf.js"></script>
+<script src="seiten.js"></script>
+</body>
+</html>

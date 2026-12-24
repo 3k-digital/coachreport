@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coachreport: Handy-Oberfläche (Entwurf)</title>
+<style>
+/* ---------- Schriften (OFL, aus dem Entwurf der Design-Richtung) ---------- */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../design-richtung/fonts/hanken-grotesk-latin.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../design-richtung/fonts/bricolage-grotesque-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../design-richtung/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
+/* ---------- Tokens: unverändert aus Ticket 17 ---------- */
+:root {
+  color-scheme: light;
+  --ground: #ffffff; --surface: #faf6f2; --surface-2: #f3ebe4;
+  --border: #939393; --border-soft: #efe6de;
+  --text: #2a3138; --text-strong: #14181c; --text-muted: #56606b; --text-faint: #626c77;
+  --offen: #ddd3c9;
+  --signal: #b65c25; --signal-text: #a65422; --on-signal: #ffffff;
+  --pulse: #527fa5; --pulse-text: #3e678a; --pulse-weak: #527fa51f;
+  --state-error: #b3323f; --state-success: #2f7048; --state-warning: #7d5d10;
+  --ampel-gruen: #157f3b;  --ampel-gruen-auf: #ffffff;  --ampel-gruen-kante: #0b4f24;
+  --ampel-gelb: #ffcc00;   --ampel-gelb-auf: #14181c;   --ampel-gelb-kante: #a88600;
+  --ampel-orange: #f5820a; --ampel-orange-auf: #14181c; --ampel-orange-kante: #a35500;
+  --ampel-rot: #d0281c;    --ampel-rot-auf: #ffffff;    --ampel-rot-kante: #861810;
+  --footage: #0d1013; --footage-text: #d5dae0; --footage-linie: #3a434c;
+  --r-micro: 2px; --chamfer: 8px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px;
+  --ziel: 48px;
+  --ease-cine: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 160ms; --dur-2: 280ms;
+  --f-body: "Hanken Grotesk", system-ui, sans-serif;
+  --f-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: #23292f; color: var(--text); font-family: var(--f-body); font-size: 16px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; line-height: 1.5; min-height: 100dvh; }
+::selection { background: var(--pulse-weak); color: var(--text-strong); }
+:focus-visible { outline: 2px solid var(--pulse); outline-offset: 2px; }
+p { margin: 0; text-wrap: pretty; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+a { color: var(--pulse-text); text-underline-offset: 3px; }
+svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: square; stroke-linejoin: miter; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Typo-Rollen ---------- */
+.title { font-family: var(--f-display); font-weight: 500; font-size: 25px; line-height: 1.15; letter-spacing: -0.02em; color: var(--text-strong); }
+.item { font-weight: 600; font-size: 16px; line-height: 1.35; color: var(--text-strong); }
+.muted { color: var(--text-muted); }
+.klein { font-size: 15px; line-height: 1.45; }
+.label { font-family: var(--f-mono); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-faint); line-height: 1.3; }
+.meta { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.04em; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+
+/* ---------- Entwurfssteuerung (nicht Teil der App) ---------- */
+.steuer { background: var(--text-strong); color: #e9ecef; font-family: var(--f-mono); font-size: 12px; }
+.steuer summary { padding: 10px 16px; cursor: pointer; color: #9aa2ac; letter-spacing: .08em; text-transform: uppercase; }
+.steuer-in { max-width: 1100px; margin: 0 auto; padding: 4px 16px 12px; display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+.steuer b { font-weight: 500; color: #9aa2ac; letter-spacing: .08em; text-transform: uppercase; margin-right: 8px; }
+.steuer .gruppe { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.steuer button, .steuer select { background: transparent; border: 1px solid #3b434c; color: #c9cfd6; padding: 6px 10px; border-radius: 2px; font: inherit; }
+.steuer select option { color: #14181c; }
+.steuer button[aria-pressed="true"] { background: #e9ecef; color: var(--text-strong); border-color: #e9ecef; }
+.steuer :focus-visible { outline-color: #80a5c7; }
+
+/* ---------- Handy-Rahmen ---------- */
+.buehne { display: grid; place-items: start center; padding: 24px 16px 48px; }
+.schirm { position: relative; width: 390px; height: 800px; background: var(--ground); display: flex; flex-direction: column; overflow: hidden; isolation: isolate; container-type: size; }
+@media (max-width: 520px) {
+  .buehne { padding: 0; }
+  .schirm { width: 100vw; height: 100dvh; }
+  .steuer:not([open]) { position: fixed; right: 0; top: 40%; z-index: 50; opacity: .7; width: 22px; height: 76px; overflow: hidden; }
+  .steuer:not([open]) summary { padding: 6px 4px; writing-mode: vertical-rl; font-size: 10px; list-style: none; white-space: nowrap; }
+  .steuer[open] { position: fixed; inset: auto 0 0 0; z-index: 50; max-height: 70dvh; overflow: auto; }
+}
+
+/* ---------- Kopfzeile ---------- */
+.kopfzeile { flex: none; min-height: 52px; display: flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3) 0 var(--sp-1); border-bottom: 1px solid var(--border-soft); background: var(--ground); }
+.kopfzeile.marke { padding-left: var(--sp-4); min-height: 56px; }
+.kopfzeile .item { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wortmarke { font-family: var(--f-display); font-weight: 600; font-size: 20px; letter-spacing: -0.01em; color: var(--text-strong); }
+.zaehler { font-family: var(--f-mono); font-variant-numeric: tabular-nums; color: var(--text-faint); font-size: 12px; padding-right: var(--sp-1); white-space: nowrap; }
+.zaehler strong { font-family: var(--f-body); font-weight: 750; font-size: 22px; color: var(--text-strong); letter-spacing: -0.01em; margin-right: 2px; }
+.stand { flex: none; display: block; width: 100%; border: 0; background: var(--ground); padding: 8px var(--sp-4) 10px; }
+
+/* ---------- Knöpfe ---------- */
+.knopf { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--ziel); padding: 0 18px; border: 1px solid transparent; border-radius: var(--r-micro); background: transparent; font-family: var(--f-display); font-weight: 500; font-size: 15px; letter-spacing: .01em; line-height: 1.15; text-decoration: none; transition: border-color var(--dur-1) var(--ease-cine), color var(--dur-1) var(--ease-cine), transform 90ms ease-out, background-color var(--dur-1); }
+.knopf:active:not([disabled]) { transform: scale(.97); }
+.knopf[disabled] { opacity: .4; cursor: not-allowed; }
+.voll { width: 100%; }
+.knopf-marke { color: var(--on-signal); }
+.knopf-marke::before { content: ""; position: absolute; inset: -1px; z-index: -1; background: var(--signal); border-radius: var(--r-micro); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%); transition: filter var(--dur-1); }
+@media (hover: hover) { .knopf-marke:hover::before { filter: brightness(1.08); } }
+.knopf-tinte { background: var(--text-strong); color: #fff; }
+@media (hover: hover) { .knopf-tinte:hover { background: #2a3138; } }
+.knopf-leise { background: var(--ground); border-color: var(--border); color: var(--text-strong); }
+@media (hover: hover) { .knopf-leise:hover { border-color: var(--pulse); } }
+.knopf-weg { background: var(--ground); border-color: var(--state-error); color: var(--state-error); }
+.knopf-symbol { width: var(--ziel); padding: 0; flex: none; }
+.knopf-flach { color: var(--text-strong); }
+.knopf-klein { min-height: 44px; padding: 0 12px; font-size: 14px; }
+.kreisel { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dreh .8s linear infinite; }
+@keyframes dreh { to { transform: rotate(360deg); } }
+
+/* ---------- Seitenkörper ---------- */
+.rolle { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); scrollbar-width: thin; scrollbar-color: var(--offen) transparent; }
+.rolle.weit { padding-top: var(--sp-6); gap: var(--sp-6); }
+.fuss { flex: none; display: grid; grid-template-columns: var(--ziel) 1fr; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--border-soft); background: var(--ground); }
+.fuss.eins { grid-template-columns: 1fr; }
+.block { display: flex; flex-direction: column; gap: var(--sp-3); }
+.block-eng { display: flex; flex-direction: column; gap: 6px; }
+.trenner { border: 0; border-top: 1px solid var(--border-soft); margin: 0; }
+
+/* ---------- Ampel ---------- */
+.ampel { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
+.stufe { --f: var(--ampel-gruen); --auf: var(--ampel-gruen-auf); --k: var(--ampel-gruen-kante); position: relative; min-height: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: var(--sp-2) var(--sp-2) 7px 10px; border: 0; border-radius: var(--r-micro); background: var(--f); color: var(--auf); box-shadow: inset 0 0 0 1px var(--k); font-family: var(--f-body); font-weight: 700; font-size: 15px; line-height: 1.1; text-align: left; transition: transform 90ms ease-out, box-shadow 120ms ease-out; }
+.stufe:active { transform: scale(.97); }
+[data-s="gelb"] { --f: var(--ampel-gelb); --auf: var(--ampel-gelb-auf); --k: var(--ampel-gelb-kante); }
+[data-s="orange"] { --f: var(--ampel-orange); --auf: var(--ampel-orange-auf); --k: var(--ampel-orange-kante); }
+[data-s="rot"] { --f: var(--ampel-rot); --auf: var(--ampel-rot-auf); --k: var(--ampel-rot-kante); }
+[data-s="gruen"] { --f: var(--ampel-gruen); --auf: var(--ampel-gruen-auf); --k: var(--ampel-gruen-kante); }
+.stufe .haken { position: absolute; top: 6px; right: 6px; display: none; }
+.stufe[aria-pressed="true"] .haken { display: block; }
+.stufe[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--k), 0 0 0 3px var(--ground), 0 0 0 6px var(--text-strong); z-index: 1; }
+.stufe:focus-visible { outline-offset: 7px; }
+.chip { display: inline-block; min-width: 58px; text-align: center; padding: 3px 8px; background: var(--f); color: var(--auf); box-shadow: inset 0 0 0 1px var(--k); font-weight: 700; font-size: 13px; line-height: 1.2; border-radius: var(--r-micro); }
+.chip.leer { background: var(--ground); color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--border); font-weight: 500; }
+
+.streifen { display: flex; gap: 3px; }
+.streifen span { flex: 1; height: 8px; background: var(--offen); }
+.streifen span[data-s] { background: var(--f); }
+.streifen span[data-s="gelb"] { box-shadow: inset 0 0 0 1px var(--ampel-gelb-kante); }
+.streifen span.jetzt { outline: 2px solid var(--text-strong); outline-offset: 1px; }
+
+/* ---------- Felder ---------- */
+.feld { display: flex; flex-direction: column; gap: 6px; }
+.feld > label, .feld > .kopf { display: flex; align-items: baseline; gap: var(--sp-2); }
+.feld textarea, .feld input { width: 100%; min-height: var(--ziel); padding: 11px 14px; border: 1px solid var(--border); border-radius: var(--r-micro); background: var(--ground); color: var(--text-strong); font: inherit; line-height: 1.45; resize: none; transition: border-color var(--dur-1), box-shadow var(--dur-1); caret-color: var(--pulse); }
+.feld textarea::placeholder, .feld input::placeholder { color: var(--text-faint); }
+.feld textarea:focus, .feld input:focus { outline: none; border-color: var(--pulse); box-shadow: 0 0 0 3px var(--pulse-weak); }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.wahl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0; }
+.wahl button { min-height: var(--ziel); border: 1px solid var(--border); background: var(--ground); font-weight: 600; font-size: 15px; color: var(--text-strong); }
+.wahl button + button { border-left: 0; }
+.wahl button[aria-pressed="true"] { background: var(--text-strong); border-color: var(--text-strong); color: #fff; }
+
+/* ---------- Listen ---------- */
+.liste { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--border-soft); }
+.liste > li { border-top: 1px solid var(--border-soft); }
+.zeile { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-3); align-items: center; width: 100%; min-height: 72px; padding: var(--sp-3) 0; border: 0; background: transparent; text-align: left; color: inherit; }
+.zeile.niedrig { min-height: 56px; padding: var(--sp-2) 0; }
+.zeile .text { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.zeile > .i { color: var(--text-faint); }
+.zeile .streifen { max-width: 260px; }
+@media (hover: hover) { button.zeile:hover .item { text-decoration: underline; text-underline-offset: 3px; } }
+.zeile.drei { grid-template-columns: auto 1fr auto; }
+.kasten { width: 26px; height: 26px; border: 2px solid var(--border); display: grid; place-items: center; color: #fff; border-radius: var(--r-micro); }
+.kasten .i { width: 18px; height: 18px; visibility: hidden; }
+[aria-pressed="true"] > .kasten { background: var(--text-strong); border-color: var(--text-strong); }
+[aria-pressed="true"] > .kasten .i { visibility: visible; }
+.rang { width: 30px; height: 30px; display: grid; place-items: center; background: var(--text-strong); color: #fff; font-family: var(--f-mono); font-size: 14px; border-radius: var(--r-micro); }
+.rang.frei { background: var(--ground); color: var(--text-faint); box-shadow: inset 0 0 0 1px var(--border); }
+.werkzeug { display: flex; }
+
+/* ---------- Meldung ---------- */
+.meldung { --m: var(--pulse-text); display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: start; padding: var(--sp-3) var(--sp-4); border: 1px solid color-mix(in srgb, var(--m) 55%, transparent); background: color-mix(in srgb, var(--m) 6%, var(--ground)); color: var(--text-strong); }
+.meldung > .i { color: var(--m); margin-top: 1px; }
+.meldung[data-art="erfolg"] { --m: var(--state-success); }
+.meldung[data-art="warnung"] { --m: var(--state-warning); }
+.meldung[data-art="fehler"] { --m: var(--state-error); }
+.meldung strong { font-weight: 650; }
+.meldung .inhalt { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.meldung ul { margin: 0; padding-left: 18px; }
+.meldung .knopf { align-self: flex-start; }
+.banner { flex: none; border-width: 0 0 1px; padding: var(--sp-2) var(--sp-4); align-items: center; }
+.banner .inhalt { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: 14px; line-height: 1.3; }
+
+/* ---------- Bogen von unten ---------- */
+.vorhang { position: absolute; inset: 0; background: rgb(20 24 28 / .45); display: grid; align-items: end; z-index: 5; animation: ein var(--dur-1) ease-out; }
+.bogen { position: relative; background: var(--ground); padding: var(--sp-8) var(--sp-6) calc(var(--sp-6) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--sp-3); max-height: 88cqh; overflow-y: auto; animation: hoch var(--dur-2) var(--ease-cine); }
+.bogen .ecke { position: absolute; top: 8px; width: 14px; height: 14px; border: 0 solid var(--text-strong); border-top-width: 2px; }
+.bogen .ecke.ol { left: 8px; border-left-width: 2px; }
+.bogen .ecke.or { right: 8px; border-right-width: 2px; }
+.bogen.entwurf { background: var(--surface); font-family: var(--f-mono); font-size: 13px; }
+.bogen.entwurf .knopf { font-family: var(--f-mono); font-size: 13px; justify-content: flex-start; text-align: left; }
+@keyframes ein { from { opacity: 0; } }
+@keyframes hoch { from { transform: translateY(24px); opacity: 0; } }
+
+/* ---------- Video (Footage bleibt dunkel) ---------- */
+.video { position: relative; flex: none; background: var(--footage); color: var(--footage-text); display: grid; place-items: center; overflow: hidden; }
+.bild { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; overflow: hidden; background: linear-gradient(180deg, #1c2329 0%, #11161a 16%, #dfe5ea 16.3%, #c3ccd4 100%); }
+.video[data-f="hoch"] { height: clamp(250px, 43cqh, 360px); }
+.video[data-f="hoch"] .bild { width: auto; height: 100%; aspect-ratio: 9 / 16; }
+.bild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bild .punkt { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 12px; height: 12px; margin: -6px; background: var(--text-strong); border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+.bild .platzhalter { position: absolute; left: 8px; top: 8px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--footage-text); background: rgb(13 16 19 / .85); padding: 3px 6px; }
+.video.fehlt { padding: var(--sp-4); min-height: 132px; }
+.video.fehlt .innen { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; width: 100%; }
+.video.fehlt p { color: #e9ecef; }
+.video.fehlt code { font-family: var(--f-mono); font-size: 13px; }
+
+.leiste { flex: none; background: var(--footage); color: #e9ecef; padding: 0 var(--sp-2) 6px; }
+.leiste .zeit-zeile { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-2); }
+.spur { position: relative; height: 32px; touch-action: none; cursor: pointer; }
+.spur::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 4px; background: var(--footage-linie); }
+.spur::after { content: ""; position: absolute; left: 0; top: 14px; height: 4px; width: calc(var(--p) * 100%); background: #e9ecef; }
+.spur i { position: absolute; left: calc(var(--p) * 100%); top: 6px; width: 3px; height: 20px; margin-left: -1px; background: #fff; }
+.spur b { position: absolute; top: 11px; width: 2px; height: 10px; background: #8d98a3; left: calc(var(--q) * 100%); }
+.zeit { font-family: var(--f-mono); font-size: 12px; color: #aab3bd; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.zeit strong { color: #fff; font-weight: 500; }
+.tasten { display: flex; align-items: center; gap: 2px; }
+.tasten button { height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border: 1px solid transparent; color: #e9ecef; border-radius: var(--r-micro); font-family: var(--f-display); font-weight: 500; font-size: 14px; padding: 0 10px; transition: background-color var(--dur-1), transform 90ms ease-out; }
+.tasten button:active:not([disabled]) { transform: scale(.94); }
+.tasten button[aria-pressed="true"] { background: #e9ecef; color: var(--text-strong); }
+.tasten button[disabled] { opacity: .4; }
+.tasten .luecke { flex: 1; }
+.tasten .standbild { border-color: #6b7681; padding: 0 12px; }
+.leiste :focus-visible, .video :focus-visible { outline-color: #9dc0e0; }
+
+/* ---------- Bewerten ---------- */
+.merkmal { display: flex; flex-direction: column; gap: 4px; }
+.merkmal .kurz { font-weight: 650; font-size: 18px; line-height: 1.3; color: var(--text-strong); }
+.oben-b { flex: none; display: grid; grid-template-columns: auto 1fr; height: clamp(300px, 47cqh, 384px); }
+.oben-b .video { height: 100%; }
+.oben-b .video.fehlt { width: 46cqw; }
+.oben-b .rechts { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); min-width: 0; }
+.oben-b .kurz { font-weight: 650; font-size: 15px; line-height: 1.3; color: var(--text-strong); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.oben-b .ampel { flex: 1; grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+.oben-b .stufe { min-height: 48px; justify-content: center; }
+.oben-b .stufe .haken { top: 50%; margin-top: -11px; right: 10px; }
+.daumen-reihe { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+.daumen { display: flex; flex-direction: column; gap: 4px; }
+.daumen .bild { width: 132px; border: 1px solid var(--border-soft); }
+.daumen[data-f="hoch"] .bild { width: 74px; height: auto; aspect-ratio: 9 / 16; }
+.daumen .bild .punkt { width: 7px; height: 7px; margin: -3.5px; box-shadow: 0 0 0 1px #fff; }
+.daumen .unter { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.daumen .unter button { width: 44px; height: 44px; margin: -8px -12px -8px 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--text-muted); }
+.daumen .unter .i { width: 18px; height: 18px; }
+.tastatur { flex: none; height: 290px; background: #cfd3d9; display: grid; place-items: center; font-family: var(--f-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #56606b; }
+.tast .fuss, .tast .leiste { display: none; }
+.tast .video[data-f="hoch"], .tast .oben-b { height: 27cqh; }
+.tast .oben-b .kurz { display: none; }
+.tast .oben-b .stufe { min-height: 0; }
+
+/* ---------- Übersicht, Fuß ---------- */
+.kopfreihe { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.speicher { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -11px -4px -11px 0; padding: 0 4px; border: 0; background: transparent; }
+.speicher .i { width: 16px; height: 16px; color: var(--text-faint); }
+.seitenfuss { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-4); border-top: 1px solid var(--border-soft); margin-top: auto; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); }
+.links button { min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--pulse-text); text-decoration: underline; text-underline-offset: 3px; font-size: 15px; }
+.zustand { display: flex; align-items: center; gap: 6px; }
+.zustand .i { width: 16px; height: 16px; color: var(--state-success); }
+.video-karte { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); align-items: center; }
+.video-karte .bild { width: 96px; }
+.video-karte[data-f="hoch"] .bild { width: 54px; height: auto; aspect-ratio: 9 / 16; }
+.video-karte .bild .punkt { width: 6px; height: 6px; margin: -3px; box-shadow: 0 0 0 1px #fff; }
+.balken { height: 4px; background: var(--offen); }
+.balken i { display: block; height: 100%; width: 64%; background: var(--text-strong); }
+.schritte { counter-reset: s; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.schritte li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: var(--sp-3); }
+.schritte li::before { content: counter(s); width: 30px; height: 30px; display: grid; place-items: center; background: var(--text-strong); color: #fff; font-family: var(--f-mono); font-size: 14px; border-radius: var(--r-micro); }
+.schritte .i { width: 18px; height: 18px; vertical-align: -3px; }
+.pdf-inhalt { margin: 0; }
+.pdf-inhalt div { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-3); padding: 10px 0; border-top: 1px solid var(--border-soft); }
+.pdf-inhalt div:last-child { border-bottom: 1px solid var(--border-soft); }
+.pdf-inhalt dt { color: var(--text-strong); }
+.pdf-inhalt dd { margin: 0; }
+.platz { border: 1px dashed var(--border); padding: var(--sp-3); font-family: var(--f-mono); font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-links" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-rechts" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-winkel" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-hoch" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+  <symbol id="i-runter" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-haken" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+  <symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-weg" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-teilen" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v8h14v-8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-datei" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3 6h13v12H3zM16 10l5-3v10l-5-3"/></symbol>
+  <symbol id="i-abspielen" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="i-bild-zurueck" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z"/></symbol>
+  <symbol id="i-bild-vor" viewBox="0 0 24 24"><path d="M18 5v14M6 6l8 6-8 6z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M12 11v6M12 7v1"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M7.5 12.5l3 3 6-6.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 17.5v1"/></symbol>
+  <symbol id="i-fehler" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></symbol>
+  <symbol id="i-holen" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<details class="steuer" open>
+  <summary>Entwurf · Ticket 18 · Steuerung (nicht Teil der App)</summary>
+  <div class="steuer-in">
+    <div class="gruppe"><b>Seite</b><select id="st-seite" aria-label="Seite"></select></div>
+    <div class="gruppe" data-achse="geraet"><b>Gerät</b><button data-wert="android">Android, Tab</button><button data-wert="ios">iPhone, Web-App</button><button data-wert="iostab">iPhone, Tab</button></div>
+    <div class="gruppe" data-achse="video"><b>Video</b><button data-wert="quer">quer</button><button data-wert="hoch">hoch</button></div>
+    <div class="gruppe" data-achse="hoch"><b>Hochkant-Video</b><button data-wert="B">A Video links, Ampel rechts</button><button data-wert="A">B Bühne oben</button></div>
+    <div class="gruppe" data-achse="wort"><b>Wortlaut</b><button data-wert="A">A weitergeben / laden</button><button data-wert="B">B teilen / öffnen</button></div>
+    <div class="gruppe" data-achse="lage"><b>Lage</b><button data-wert="normal">normal</button><button data-wert="leer">erster Start</button><button data-wert="update">neue Version</button><button data-wert="voll">Speicher voll</button></div>
+    <div class="gruppe" data-achse="tast"><b>Tastatur</b><button data-wert="aus">aus</button><button data-wert="an">offen</button></div>
+  </div>
+</details>
+
+<div class="buehne"><div class="schirm" id="schirm"></div></div>
+
+<script>
+/* Wegwerf-Entwurf: Beispieldaten, kein Speicher, kein echtes Video. */
+const K = [
+  ['gb1', 'Gesamtbild und hochwertige Kurven', 'Rhythmische, dem Kurvenverlauf angepasste Aktionen', 'Dem Kurvenverlauf angepasste, rhythmische Aktionen', 'Die Aktionen sind nicht rhythmisch dem Kurvenverlauf angepasst.'],
+  ['gb2', 'Gesamtbild und hochwertige Kurven', 'Aktionen aus den Beinen', 'Aktionen werden aus den Beinen initiiert', 'Die Aktionen werden nicht aus den Beinen initiiert.'],
+  ['gb3', 'Gesamtbild und hochwertige Kurven', 'Skienden folgen den Skispitzen', 'Die Skienden folgen der Bahn der Skispitzen', 'Die Skienden folgen nicht der Bahn der Skispitzen.'],
+  ['gb4', 'Gesamtbild und hochwertige Kurven', 'Früh nach vorne, früher Druck auf dem Außenski', 'Der Körper bewegt sich zum Kurvenwechsel nach vorne (außen) & Druckaufbau so früh wie möglich auf der Innenkante des neuen Außenskis', 'Der Körper bewegt sich zum Kurvenwechsel nicht nach vorne (außen) oder der Druck auf der Innenkante des neuen Außenskis baut sich zu spät auf.'],
+  ['gb5', 'Gesamtbild und hochwertige Kurven', 'Knie und Becken ohne Verwindung zur Kurvenmitte', 'Knie und Becken werden ohne Verwindung seitwärts zur Kurvenmitte bewegt; der Oberkörper gleicht angemessen aus', 'Knie und Becken werden nicht ohne Verwindung zur Kurvenmitte bewegt oder der Oberkörper gleicht nicht angemessen aus.'],
+  ['rgp1', 'Regulierende Grundposition', 'Beugung in Sprung-, Knie- und Hüftgelenk', 'Angemessene Beugung/Regulation im Sprung-, Knie- und Hüftgelenk', 'Die Beugung im Sprung-, Knie- und Hüftgelenk ist nicht angemessen (zu stark, zu gering oder ohne Regulation).'],
+  ['rgp2', 'Regulierende Grundposition', 'Ruhige Arm- und Stockarbeit', 'Ruhige, regulative Arm-/Stockarbeit (Arme seitlich vor dem Körper)', 'Die Arm-/Stockarbeit ist unruhig und nicht regulativ (Arme nicht seitlich vor dem Körper).'],
+  ['rgp3', 'Regulierende Grundposition', 'Oberkörper passend zur Skistellung', 'Achsparallelität bzw. leicht taloffener Oberkörper entsprechend der Skistellung (je sportlicher die Fahrweise und je kleiner die Kurven, desto stärker ist der Oberkörper talwärts ausgerichtet)', 'Der Oberkörper ist nicht entsprechend der Skistellung ausgerichtet (nicht achsparallel bzw. nicht passend taloffen).'],
+  ['rgp4', 'Regulierende Grundposition', 'Offene, unabhängige Beinstellung', 'Offene, unabhängige Beinstellung (nachgebend regulierendes Innenbein)', 'Die Beinstellung ist nicht offen und nicht unabhängig (das Innenbein reguliert nicht nachgebend).'],
+  ['rgp5', 'Regulierende Grundposition', 'Regulative Grundspannung', 'Regulative Grundspannung (Rumpf stabil, Beine agil)', 'Die Grundspannung ist nicht regulativ (Rumpf instabil, Beine nicht agil).'],
+  ['ksp1', 'Körperschwerpunktverlagerungen', 'Hoch-tief', 'Hoch-tief', 'Der KSP wird nicht angemessen hoch-tief verlagert (fehlt, zu stark oder zur falschen Zeit).'],
+  ['ksp2', 'Körperschwerpunktverlagerungen', 'Vor-zurück', 'Vor-zurück', 'Der KSP wird nicht angemessen vor-zurück verlagert (z. B. Rücklage).'],
+  ['ksp3', 'Körperschwerpunktverlagerungen', 'Innen-außen', 'Innen-außen', 'Der KSP wird nicht angemessen zum Kurvenwechsel verlagert.'],
+  ['kant1', 'Aktionen zum Kanten', 'Kanten aus Füßen und Knien', 'Kantaktionen aus den Füßen/Knien', 'Die Kantaktionen erfolgen nicht angemessen aus den Füßen/Knien.'],
+  ['kant2', 'Aktionen zum Kanten', 'Kanten aus der Hüfte', 'Kantaktionen aus der Hüfte', 'Die Kantaktionen erfolgen nicht angemessen aus der Hüfte.'],
+  ['dreh1', 'Aktionen zum Drehen', 'Drehen aus den Beinen', 'Drehen aus den Beinen', 'Das Drehen erfolgt nicht aus den Beinen.'],
+  ['dreh2', 'Aktionen zum Drehen', 'Drehen aus dem ganzen Körper', 'Drehen aus dem ganzen Körper (Vorausdrehen, Gegendrehen)', 'Das Drehen erfolgt aus dem ganzen Körper (Vorausdrehen/Gegendrehen).'],
+].map(([id, gruppe, kurz, text, fehler]) => ({ id, gruppe, kurz, text, fehler }));
+const STUFEN = ['gruen', 'gelb', 'orange', 'rot'];
+const NAME = { gruen: 'grün', gelb: 'gelb', orange: 'orange', rot: 'rot' };
+const SCHRITTE = [['angaben', 'Angaben und Video'], ['auswahl', 'Merkmale wählen'], ['bewerten', 'Merkmale bewerten'], ['fehler', 'Fehler in Rangfolge'], ['gesamtbild', 'Gesamtbild'], ['massnahmen', 'Korrekturmaßnahmen'], ['weitergeben', 'Weitergeben']];
+const WORT = {
+  A: { pdf: 'PDF weitergeben', datei: 'Report-Datei weitergeben', laden: 'Report-Datei laden' },
+  B: { pdf: 'PDF teilen', datei: 'Report-Datei teilen', laden: 'Report-Datei öffnen' },
+};
+const alle = () => K.map(() => true);
+const ampeln = (s) => s.split('').map((c) => ({ g: 'gruen', y: 'gelb', o: 'orange', r: 'rot', '-': null }[c]));
+
+let REPORTS = [
+  { id: 'r1', fahrer: 'Mara K.', coach: 'Kim L.', datum: '2026-12-14', dis: 'Ski alpin', aufgabe: 'Kurzschwung im Steilhang',
+    video: { name: 'VID_20261214_1032.mp4', dauer: 21.0, mb: 412 }, auswahl: alle(), amp: ampeln('ggyoygrygoy-----'.padEnd(17, '-')),
+    hin: { gb4: 'Druck kommt erst nach der Falllinie, Hüfte bleibt hinten.' }, bilder: { gb4: [7.4], rgp2: [12.1, 15.8] },
+    rang: ['rgp2', 'gb4'], gesamt: 'Sicherer Rhythmus, der Steilhang wird kontrolliert gefahren. Im Kurvenwechsel fehlt der Zug nach vorne.', mass: ['Kurvenwechsel mit Stockeinsatz weit vorne', 'Fahren ohne Stöcke, Hände auf den Knien'] },
+  { id: 'r2', fahrer: 'Jonas T.', coach: 'Kim L.', datum: '2026-12-12', dis: 'Snowboard', aufgabe: 'Carven, mittelsteil',
+    video: { name: 'IMG_2038.MOV', dauer: 34.0, mb: 968 }, auswahl: alle(), amp: ampeln('gyyggoggyggrygggy'), hin: {}, bilder: { gb1: [3.0] }, rang: ['ksp2'], gesamt: 'Runde, saubere Kurven.', mass: ['Vorderes Knie aktiv in die Kurve'] },
+  { id: 'r3', fahrer: 'Elif S.', coach: 'Kim L.', datum: '2026-12-09', dis: 'Ski alpin', aufgabe: 'Fahrt im Buckelfeld',
+    video: null, auswahl: alle(), amp: ampeln('-'.repeat(17)), hin: {}, bilder: {}, rang: [], gesamt: '', mass: [] },
+];
+
+const S = { seite: 'uebersicht', rid: 'r1', idx: 4, geraet: 'android', video: 'quer', hoch: 'B', wort: 'A', lage: 'normal', tast: 'aus',
+  bogen: null, meld: null, t: 7.4, spielt: false, langsam: false, kopie: false, arbeitet: false, recht: 'Impressum', bestaetige: null };
+new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in S) S[k] = k === 'idx' ? +v : v; });
+
+/* ---------- Helfer ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ic = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const R = () => REPORTS.find((r) => r.id === S.rid) || REPORTS[0];
+const datum = (d) => d.split('-').reverse().join('.');
+const zeit = (t, zehntel = true) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${(zehntel ? s.toFixed(1) : String(Math.floor(s))).padStart(zehntel ? 4 : 2, '0').replace('.', ',')}`; };
+const groesse = (mb) => (mb >= 1000 ? `${(mb / 1000).toFixed(1).replace('.', ',')} GB` : `${mb < 10 ? mb.toFixed(1).replace('.', ',') : Math.round(mb)} MB`);
+const bilderZahl = (r) => Object.values(r.bilder).reduce((n, b) => n + b.length, 0);
+const mbVon = (r) => (r.video ? r.video.mb : 0) + bilderZahl(r) * 0.18 + 0.1;
+const gewaehlt = (r) => K.map((k, i) => i).filter((i) => r.auswahl[i]);
+const bewertet = (r) => gewaehlt(r).filter((i) => r.amp[i]);
+const streifen = (r, jetzt = -1) => `<span class="streifen" aria-hidden="true">${gewaehlt(r).map((i) => `<span ${r.amp[i] ? `data-s="${r.amp[i]}"` : ''} ${i === jetzt ? 'class="jetzt"' : ''}></span>`).join('')}</span>`;
+const chip = (s) => (s ? `<span class="chip" data-s="${s}">${NAME[s]}</span>` : '<span class="chip leer">offen</span>');
+const meldung = (art, symbol, inhalt, extra = '') => `<div class="meldung ${extra}" data-art="${art}" role="${art === 'fehler' ? 'alert' : 'status'}">${ic(symbol)}<div class="inhalt">${inhalt}</div></div>`;
+const ort = (t) => { const u = t / (R().video?.dauer || 21); return `--x:${(50 + 26 * Math.sin(u * Math.PI * 6)).toFixed(2)};--y:${(22 + 70 * u).toFixed(2)}`; };
+const SPUR_PFAD = Array.from({ length: 81 }, (_, n) => { const u = n / 80; return `${(50 + 26 * Math.sin(u * Math.PI * 6)).toFixed(1)},${(22 + 70 * u).toFixed(1)}`; }).join(' ');
+const bildInnen = (t, marke = true) => `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${SPUR_PFAD}" fill="none" stroke="#8d98a3" stroke-width="1" vector-effect="non-scaling-stroke"/></svg><span class="punkt"></span>${marke ? '<span class="platzhalter">Platzhalter</span>' : ''}`;
+const rechtLinks = (namen) => `<div class="links">${namen.map((n) => `<button data-a="recht" data-v="${n}">${n}</button>`).join('')}</div>`;
+const feedbackLink = () => '<div class="links"><button data-a="bogen" data-v="feedback">Feedback geben</button></div>';
+
+/* ---------- Seiten ---------- */
+function kopfSchritt(titel, rechts = '') {
+  return `<header class="kopfzeile"><button class="knopf knopf-flach knopf-symbol" data-a="geh" data-v="report" aria-label="Zurück zum Report">${ic('links')}</button><span class="item">${titel}</span>${rechts}</header>`;
+}
+function fussSchritt(name) {
+  const n = SCHRITTE.findIndex((s) => s[0] === name), vor = SCHRITTE[n - 1], nach = SCHRITTE[n + 1];
+  return `<footer class="fuss"><button class="knopf knopf-leise knopf-symbol" data-a="geh" data-v="${vor ? vor[0] : 'report'}" aria-label="${vor ? 'Zurück: ' + vor[1] : 'Zurück zum Report'}">${ic('links')}</button>
+    <button class="knopf knopf-tinte" data-a="geh" data-v="${nach[0]}">Weiter: ${nach[1]}${ic('rechts')}</button></footer>`;
+}
+const nr = (name) => `<span class="zaehler">${SCHRITTE.findIndex((s) => s[0] === name) + 1} / 7</span>`;
+
+const SEITEN = {
+  uebersicht() {
+    const leer = S.lage === 'leer', liste = leer ? [] : REPORTS;
+    const gesamt = liste.reduce((n, r) => n + mbVon(r), 0);
+    const zeilen = liste.map((r) => `<li><button class="zeile" data-a="oeffne" data-v="${r.id}"><span class="text">
+        <span class="item">${esc(r.fahrer) || 'Ohne Namen'}</span>
+        <span class="klein muted">${esc(r.aufgabe)}</span>
+        <span class="meta">${r.dis} · ${datum(r.datum)} · ${r.video ? groesse(mbVon(r)) : r.fehlt ? 'Video fehlt' : 'kein Video'}</span>
+        ${streifen(r)}<span class="sr">${bewertet(r).length} von ${gewaehlt(r).length} Merkmalen bewertet</span></span>${ic('winkel')}</button></li>`).join('');
+    const m = { keine: meldung('fehler', 'fehler', '<p><strong>Das ist keine Report-Datei von Coachreport.</strong> Es wurde nichts angelegt.</p>'),
+      neuer: meldung('fehler', 'fehler', '<p><strong>Diese Datei stammt aus einer neueren Version.</strong> Aktualisiere Coachreport.</p>') }[S.meld] || '';
+    return `<header class="kopfzeile marke"><span class="wortmarke">Coachreport</span></header>
+    <main class="rolle weit">
+      ${S.lage === 'update' ? meldung('info', 'info', '<p><strong>Neue Version bereit.</strong> Deine Reports bleiben erhalten.</p><button class="knopf knopf-leise knopf-klein" data-a="aktualisieren">Jetzt aktualisieren</button>') : ''}
+      ${m}
+      ${leer ? `<div class="block"><h1 class="title">Noch kein Report</h1>
+        <p>Ein Report entsteht aus dem Video einer Fahrt: Merkmale mit der Ampel bewerten, Standbilder übernehmen, Fehler und Korrekturmaßnahmen festhalten, als PDF weitergeben.</p>
+        <p class="muted">Videos bleiben auf diesem Gerät. Es gibt kein Konto und keinen Server.</p></div>`
+      : `<div class="block"><div class="kopfreihe"><h1 class="title">Reports</h1>
+          <button class="speicher meta" data-a="bogen" data-v="speicher" aria-label="Speicher: ${groesse(gesamt)} belegt, Einzelheiten zeigen">${liste.length} · ${groesse(gesamt)} belegt${ic('winkel')}</button></div>
+          ${S.geraet === 'ios' ? '<p class="klein muted">Wer Coachreport vom Home-Bildschirm entfernt, löscht alle Reports.</p>' : ''}
+          <ul class="liste">${zeilen}</ul></div>`}
+      <div class="block-eng"><button class="knopf knopf-leise voll" data-a="bogen" data-v="import-wahl">${ic('datei')}${WORT[S.wort].laden}</button>
+        <p class="klein muted">Übernimmt einen Report von einem anderen Gerät, ohne Video.</p></div>
+      <footer class="seitenfuss">
+        ${S.geraet === 'android' ? `<div class="block-eng"><p class="klein muted">Der Browser kann Reports bei Platzmangel löschen. Die Installation schützt sie.</p>
+          <button class="knopf knopf-leise knopf-klein" style="align-self:flex-start" data-a="nichts">${ic('holen')}Installieren</button></div>` : ''}
+        <p class="meta zustand">${ic('ok')}Offline bereit · Version 1.0.0</p>
+        ${rechtLinks(['Impressum', 'Datenschutz', 'Über'])}
+        ${feedbackLink()}
+        <p class="meta">Coachreport · ein Projekt von 3K</p>
+      </footer>
+    </main>
+    <footer class="fuss eins"><button class="knopf knopf-marke voll" data-a="neu">${ic('plus')}Neuer Report</button></footer>`;
+  },
+
+  report() {
+    const r = R(), offen = gewaehlt(r).length - bewertet(r).length;
+    const stand = {
+      angaben: `${r.dis} · ${r.video ? 'Video ' + zeit(r.video.dauer, false) : r.fehlt ? 'Video fehlt' : 'kein Video'}`,
+      auswahl: `${gewaehlt(r).length} von ${K.length} gewählt`,
+      bewerten: `${bewertet(r).length} von ${gewaehlt(r).length} bewertet`,
+      fehler: `${r.rang.length} von 3`, gesamtbild: r.gesamt ? 'ausgefüllt' : 'noch offen',
+      massnahmen: r.mass.length ? `${r.mass.length} eingetragen` : 'noch offen', weitergeben: 'PDF und Report-Datei',
+    };
+    return `<header class="kopfzeile"><button class="knopf knopf-flach knopf-symbol" data-a="geh" data-v="uebersicht" aria-label="Zurück zur Übersicht">${ic('links')}</button><span class="item">Report</span></header>
+    <main class="rolle">
+      <div class="block-eng"><h1 class="title">${esc(r.fahrer) || 'Ohne Namen'}</h1><p class="muted">${esc(r.aufgabe)}</p>
+        <p class="meta">${r.dis} · ${datum(r.datum)} · ${groesse(mbVon(r))}</p></div>
+      <ul class="liste">${SCHRITTE.map(([id, titel]) => `<li><button class="zeile niedrig" data-a="geh" data-v="${id}"><span class="text"><span class="item">${titel}</span><span class="meta">${stand[id]}</span>${id === 'bewerten' ? streifen(r) : ''}</span>${ic('winkel')}</button></li>`).join('')}</ul>
+      <button class="knopf knopf-weg voll" data-a="bogen" data-v="loeschen">${ic('weg')}Report löschen</button>
+      <footer class="seitenfuss">${rechtLinks(['Impressum', 'Datenschutz', 'Über'])}${feedbackLink()}</footer>
+    </main>
+    <footer class="fuss eins">${offen || !bewertet(r).length
+      ? `<button class="knopf knopf-tinte voll" data-a="weiterbewerten">${bewertet(r).length ? 'Weiter bewerten' : 'Bewerten beginnen'}${ic('rechts')}</button>`
+      : `<button class="knopf knopf-tinte voll" data-a="geh" data-v="weitergeben">Zum Weitergeben${ic('rechts')}</button>`}</footer>`;
+  },
+
+  angaben() {
+    const r = R(), v = r.video;
+    const m = {
+      spieltnicht: meldung('fehler', 'fehler', `<p><strong>Dieses Video spielt hier nicht ab.</strong> Der Browser zeigt kein Bild daraus, es wurde nicht übernommen.</p><ul class="klein"><li>Öffne den Report auf dem Handy, mit dem gefilmt wurde.</li><li>Kommt das Video aus einer Kamera (.mts)? Wandle es am PC in MP4 um, etwa mit HandBrake.</li></ul><button class="knopf knopf-leise knopf-klein" data-a="bogen" data-v="video-wahl">Anderes Video wählen</button>`),
+      voll: meldung('fehler', 'fehler', `<p><strong>Das Video (1,3 GB) passt nicht mehr auf dieses Gerät.</strong> Der Report bleibt vorerst ohne Video.</p><button class="knopf knopf-leise knopf-klein" data-a="bogen" data-v="speicher">Speicher freigeben</button>`),
+      gross: meldung('warnung', 'warn', `<p><strong>Das Video ist 1,3 GB groß.</strong> Eine Fahrt reicht, kürzere Videos laden schneller.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf knopf-leise knopf-klein" data-a="video-ok">Trotzdem nehmen</button><button class="knopf knopf-flach knopf-klein" data-a="meld-weg">Anderes wählen</button></div>`),
+      dauer: meldung('warnung', 'warn', `<p><strong>Dieses Video ist 0:34 lang, das frühere war 0:21 lang.</strong> Die Standbilder dieses Reports stammen vielleicht aus einem anderen Video.</p>`),
+    }[S.meld] || '';
+    const videoTeil = v ? `<div class="video-karte" data-f="${S.video}"><span class="bild" style="${ort(S.t)}">${bildInnen(S.t, false)}</span>
+        <div class="block-eng"><span class="item" style="word-break:break-all">${esc(v.name)}</span><span class="meta">${zeit(v.dauer, false)} · ${groesse(v.mb)}</span></div></div>
+        ${S.kopie ? `<div class="block-eng" role="status"><div class="balken"><i></i></div><p class="klein muted">Wird auf diesem Gerät gespeichert, 64 %. Du kannst schon bewerten.</p></div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf knopf-leise knopf-klein" data-a="bogen" data-v="video-wahl">Anderes Video wählen</button><button class="knopf knopf-weg knopf-klein" data-a="bogen" data-v="videoweg">Video entfernen</button></div>`
+      : `${r.fehlt ? `<p><strong>Video fehlt:</strong> <span class="meta">${esc(r.fehlt.name)}, ${zeit(r.fehlt.dauer, false)}</span></p><p class="klein muted">Die Report-Datei bringt kein Video mit. Wähle es auf diesem Gerät neu.</p>` : ''}
+        <button class="knopf knopf-marke voll" data-a="bogen" data-v="video-wahl">${ic('video')}Video wählen</button>`;
+    return `${kopfSchritt('Angaben und Video', nr('angaben'))}
+    <main class="rolle">
+      <div class="feld"><label for="f-fahrer"><span class="item">Fahrer*in</span></label><input id="f-fahrer" data-in="fahrer" value="${esc(r.fahrer)}" autocomplete="off" placeholder="Name, wie er im PDF steht"></div>
+      <div class="paar"><div class="feld"><label for="f-coach"><span class="item">Coach</span></label><input id="f-coach" data-in="coach" value="${esc(r.coach)}" autocomplete="off"></div>
+        <div class="feld"><label for="f-datum"><span class="item">Datum der Fahrt</span></label><input id="f-datum" type="date" data-in="datum" value="${r.datum}"></div></div>
+      <div class="feld"><div class="kopf"><span class="item" id="l-dis">Disziplin</span></div><div class="wahl" role="group" aria-labelledby="l-dis">${['Ski alpin', 'Snowboard'].map((d) => `<button data-a="dis" data-v="${d}" aria-pressed="${r.dis === d}">${d}</button>`).join('')}</div></div>
+      <div class="feld"><label for="f-aufgabe"><span class="item">Fahraufgabe</span></label><input id="f-aufgabe" data-in="aufgabe" value="${esc(r.aufgabe)}" placeholder="z. B. Kurzschwung im Steilhang"></div>
+      <hr class="trenner">
+      <div class="block"><h2 class="item">Video der Fahrt</h2>${m}${videoTeil}
+        <p class="klein muted">Filme nur, wer einverstanden ist. Das Video bleibt auf diesem Gerät, wem du das PDF gibst, entscheidest du.</p></div>
+    </main>${fussSchritt('angaben')}`;
+  },
+
+  auswahl() {
+    const r = R(); let g = '';
+    const zeilen = K.map((k, i) => `${k.gruppe !== g ? `${g ? '</ul>' : ''}<span class="label" style="margin-top:8px">${(g = k.gruppe)}</span><ul class="liste">` : ''}
+      <li><button class="zeile niedrig drei" data-a="wahl" data-v="${i}" aria-pressed="${r.auswahl[i]}"><span class="kasten">${ic('haken')}</span><span class="text"><span class="item" style="font-weight:500">${k.kurz}</span></span>${r.amp[i] ? chip(r.amp[i]) : ''}</button></li>`).join('') + '</ul>';
+    return `${kopfSchritt('Merkmale wählen', nr('auswahl'))}
+    <main class="rolle">
+      <div class="kopfreihe"><p class="muted klein">${gewaehlt(r).length} von ${K.length} gewählt. Nur gewählte Merkmale werden bewertet.</p></div>
+      <div class="wahl"><button data-a="wahl-alle" data-v="1">Alle</button><button data-a="wahl-alle" data-v="0">Keines</button></div>
+      <div class="block-eng">${zeilen}</div>
+    </main>${fussSchritt('auswahl')}`;
+  },
+
+  bewerten() {
+    const r = R(), sel = gewaehlt(r);
+    if (!sel.length) return `${kopfSchritt('Merkmale bewerten')}<main class="rolle"><p>Es ist kein Merkmal gewählt.</p><button class="knopf knopf-leise" data-a="geh" data-v="auswahl">Merkmale wählen</button></main>`;
+    if (!sel.includes(S.idx)) S.idx = sel[0];
+    const i = S.idx, k = K[i], pos = sel.indexOf(i), bilder = r.bilder[k.id] || [];
+    const hochB = S.video === 'hoch' && S.hoch === 'B';
+    const ampel = `<div class="ampel" role="group" aria-label="Ampel">${STUFEN.map((s) => `<button class="stufe" data-s="${s}" data-a="ampel" data-v="${s}" aria-pressed="${r.amp[i] === s}">${ic('haken', 'haken')}${NAME[s]}</button>`).join('')}</div>`;
+    const video = r.video
+      ? `<div class="video" data-f="${S.video}"><button class="bild" data-a="spiel" style="${ort(S.t)}" aria-label="Video der Fahrt, antippen hält an oder spielt ab">${bildInnen(S.t)}</button></div>`
+      : `<div class="video fehlt"><div class="innen"><p><strong>${r.fehlt ? 'Video fehlt' : 'Kein Video'}</strong></p>${r.fehlt ? `<p><code>${esc(r.fehlt.name)}</code>, ${zeit(r.fehlt.dauer, false)}</p>` : '<p class="klein">Ampel und Hinweis gehen auch ohne, Standbilder nicht.</p>'}
+          <div class="tasten"><button class="standbild" data-a="geh" data-v="angaben">${ic('video')}Video wählen</button></div></div></div>`;
+    const leiste = r.video ? `<div class="leiste" role="group" aria-label="Videoleiste">
+        <div class="zeit-zeile"><div class="spur" id="spur" style="--p:${S.t / r.video.dauer}" role="slider" tabindex="0" aria-label="Zeitleiste" aria-valuemin="0" aria-valuemax="${r.video.dauer}" aria-valuenow="${S.t.toFixed(1)}"><i></i>${bilder.map((b) => `<b style="--q:${b / r.video.dauer}"></b>`).join('')}</div>
+          <span class="zeit"><strong id="zeit">${zeit(S.t)}</strong> / ${zeit(r.video.dauer)}</span></div>
+        <div class="tasten">
+          <button data-a="schritt" data-v="-1" aria-label="Bild zurück">${ic('bild-zurueck')}</button>
+          <button data-a="spiel" id="spielknopf" aria-label="${S.spielt ? 'Anhalten' : 'Abspielen'}">${ic(S.spielt ? 'pause' : 'abspielen')}</button>
+          <button data-a="schritt" data-v="1" aria-label="Bild vor">${ic('bild-vor')}</button>
+          <button data-a="langsam" aria-pressed="${S.langsam}">Zeitlupe</button>
+          <span class="luecke"></span>
+          <button class="standbild" data-a="standbild" ${bilder.length >= 2 ? 'disabled' : ''}>${ic('kamera')}Standbild</button>
+        </div></div>` : '';
+    const text = k.text !== k.kurz ? `<p class="klein muted">${esc(k.text)}</p>` : '';
+    const letzte = pos === sel.length - 1;
+    return `<header class="kopfzeile"><button class="knopf knopf-flach knopf-symbol" data-a="geh" data-v="report" aria-label="Zurück zum Report">${ic('links')}</button><span class="item">Bewerten</span>
+      <span class="zaehler" role="img" aria-label="Merkmal ${pos + 1} von ${sel.length}"><strong>${pos + 1}</strong>/ ${sel.length}</span></header>
+    <button class="stand" data-a="bogen" data-v="merkmale" aria-label="Alle Merkmale zeigen">${streifen(r, i)}</button>
+    ${hochB ? `<div class="oben-b">${video}<div class="rechts"><span class="kurz">${k.kurz}</span>${ampel}</div></div>${leiste}` : `${video}${leiste}`}
+    <main class="rolle">
+      ${S.meld === 'bildvoll' ? meldung('fehler', 'fehler', '<p><strong>Das Standbild wurde nicht übernommen.</strong> Der Speicher dieses Geräts ist voll.</p><button class="knopf knopf-leise knopf-klein" data-a="bogen" data-v="speicher">Speicher freigeben</button>') : ''}
+      ${hochB ? `<div class="merkmal"><span class="label">${k.gruppe}</span>${text}</div>` : S.video === 'hoch' ? `<div class="merkmal"><span class="label">${k.gruppe}</span><span class="kurz">${k.kurz}</span></div>${ampel}${text}`
+        : `<div class="merkmal"><span class="label">${k.gruppe}</span><span class="kurz">${k.kurz}</span>${text}</div>${ampel}`}
+      <div class="feld"><label for="f-hin"><span class="item">Hinweis</span><span class="meta">freiwillig</span></label><textarea id="f-hin" rows="2" data-in="hin" placeholder="Was genau ist zu sehen?">${esc(r.hin[k.id])}</textarea></div>
+      <div class="block-eng"><div class="kopfreihe"><span class="item">Standbilder</span><span class="meta">${bilder.length} von 2</span></div>
+        ${bilder.length ? `<div class="daumen-reihe">${bilder.map((b, n) => `<div class="daumen" data-f="${S.video}"><button class="bild" data-a="springe" data-v="${b}" style="${ort(b)}" aria-label="Zum Standbild bei ${zeit(b)} springen">${bildInnen(b, false)}</button>
+          <div class="unter"><span class="meta">${zeit(b)}</span><button data-a="bildweg" data-v="${n}" aria-label="Standbild bei ${zeit(b)} entfernen">${ic('zu')}</button></div></div>`).join('')}</div>`
+        : `<p class="klein muted">${r.video ? 'Halte das Video an der passenden Stelle an und tippe auf „Standbild“.' : 'Standbilder gehen erst wieder mit Video.'}</p>`}</div>
+    </main>
+    <footer class="fuss"><button class="knopf knopf-leise knopf-symbol" data-a="merkmal" data-v="-1" aria-label="${pos ? 'Vorheriges Merkmal' : 'Zurück: Merkmale wählen'}">${ic('links')}</button>
+      <button class="knopf knopf-tinte" data-a="merkmal" data-v="1">${letzte ? 'Weiter: Fehler in Rangfolge' : 'Weiter'}${ic('rechts')}</button></footer>
+    ${S.tast === 'an' ? '<div class="tastatur">Tastatur des Geräts</div>' : ''}`;
+  },
+
+  fehler() {
+    const r = R(), ord = { rot: 0, orange: 1, gelb: 2, gruen: 3 };
+    const kandidaten = bewertet(r).filter((i) => !r.rang.includes(K[i].id)).sort((a, b) => ord[r.amp[a]] - ord[r.amp[b]]);
+    const plaetze = [0, 1, 2].map((n) => { const k = K.find((x) => x.id === r.rang[n]);
+      return k ? `<li><div class="zeile drei"><span class="rang">${n + 1}</span><span class="text">${n === 0 ? '<span class="label">Hauptfehler</span>' : ''}<span class="klein" style="color:var(--text-strong)">${esc(k.fehler)}</span></span>
+          <span class="werkzeug"><button class="knopf knopf-flach knopf-symbol" data-a="rang-hoch" data-v="${n}" ${n ? '' : 'disabled'} aria-label="Einen Rang nach oben">${ic('hoch')}</button><button class="knopf knopf-flach knopf-symbol" data-a="rang-weg" data-v="${n}" aria-label="Aus der Rangfolge nehmen">${ic('zu')}</button></span></div></li>`
+        : `<li><div class="zeile niedrig drei"><span class="rang frei">${n + 1}</span><span class="text"><span class="klein muted">frei</span></span><span></span></div></li>`; }).join('');
+    return `${kopfSchritt('Fehler in Rangfolge', nr('fehler'))}
+    <main class="rolle">
+      <p class="klein muted">Höchstens drei Fehler, der wichtigste zuerst. Im PDF stehen sie im Wortlaut der Fehlerfassung.</p>
+      <ul class="liste">${plaetze}</ul>
+      <div class="block-eng"><span class="label" style="margin-top:8px">Bewertete Merkmale</span>
+        ${kandidaten.length ? `<ul class="liste">${kandidaten.map((i) => `<li><button class="zeile niedrig drei" data-a="rang-dazu" data-v="${K[i].id}" ${r.rang.length >= 3 ? 'disabled' : ''}>${chip(r.amp[i])}<span class="text"><span class="item" style="font-weight:500">${K[i].kurz}</span></span>${ic('plus')}</button></li>`).join('')}</ul>` : '<p class="klein muted">Noch kein Merkmal bewertet.</p>'}</div>
+    </main>${fussSchritt('fehler')}`;
+  },
+
+  gesamtbild() {
+    const r = R();
+    return `${kopfSchritt('Gesamtbild', nr('gesamtbild'))}
+    <main class="rolle">
+      <div class="feld"><label for="f-gesamt"><span class="item">Gesamtbild</span></label><textarea id="f-gesamt" rows="7" data-in="gesamt" placeholder="Kurze Einschätzung der ganzen Fahrt">${esc(r.gesamt)}</textarea></div>
+      <div class="block-eng"><span class="label">Stand der Bewertung</span>${streifen(r)}<p class="meta">${bewertet(r).length} von ${gewaehlt(r).length} bewertet</p></div>
+    </main>${fussSchritt('gesamtbild')}`;
+  },
+
+  massnahmen() {
+    const r = R();
+    return `${kopfSchritt('Korrekturmaßnahmen', nr('massnahmen'))}
+    <main class="rolle">
+      <p class="klein muted">Was soll ${esc(r.fahrer) || 'die Fahrer*in'} tun, um die Fehler zu beheben? Höchstens sechs.</p>
+      ${r.mass.map((m, n) => `<div class="feld"><div style="display:grid;grid-template-columns:1fr auto;gap:4px"><input data-in="mass" data-n="${n}" value="${esc(m)}" aria-label="Korrekturmaßnahme ${n + 1}" placeholder="Korrekturmaßnahme ${n + 1}"><button class="knopf knopf-flach knopf-symbol" data-a="mass-weg" data-v="${n}" aria-label="Korrekturmaßnahme ${n + 1} entfernen">${ic('zu')}</button></div></div>`).join('')}
+      <button class="knopf knopf-leise voll" data-a="mass-dazu" ${r.mass.length >= 6 ? 'disabled' : ''}>${ic('plus')}Korrekturmaßnahme hinzufügen</button>
+      <p class="meta">${r.mass.length} von 6</p>
+    </main>${fussSchritt('massnahmen')}`;
+  },
+
+  weitergeben() {
+    const r = R(), offen = gewaehlt(r).length - bewertet(r).length, w = WORT[S.wort];
+    const datei = `Report-${(r.fahrer || 'Ohne-Namen').replace(/[^\wäöüÄÖÜß]+/g, '-').replace(/-$/, '')}-${r.datum}`;
+    return `${kopfSchritt('Weitergeben', nr('weitergeben'))}
+    <main class="rolle weit">
+      <div class="block"><h1 class="title">Report für ${esc(r.fahrer) || '…'}</h1>
+        ${offen ? meldung('warnung', 'warn', `<p><strong>${offen} ${offen === 1 ? 'Merkmal ist' : 'Merkmale sind'} noch offen.</strong> Das PDF lässt sie weg.</p>`) : ''}
+        <dl class="pdf-inhalt"><div><dt>Bewertete Merkmale mit Ampel und Hinweis</dt><dd class="meta">${bewertet(r).length}</dd></div><div><dt>Standbilder</dt><dd class="meta">${bilderZahl(r)}</dd></div>
+          <div><dt>Fehler in Rangfolge</dt><dd class="meta">${r.rang.length}</dd></div><div><dt>Gesamtbild</dt><dd class="meta">${r.gesamt ? 'ja' : 'leer'}</dd></div><div><dt>Korrekturmaßnahmen</dt><dd class="meta">${r.mass.length}</dd></div></dl>
+        <p class="klein muted">Das PDF ist ein Abzug von jetzt. Der Report bleibt bearbeitbar.</p></div>
+      <div class="block"><h2 class="item">Auf einem anderen Gerät weiterarbeiten</h2>
+        <p class="klein muted">Die Datei enthält Namen, Texte und Standbilder dieses Reports, aber kein Video.</p>
+        <button class="knopf knopf-leise voll" data-a="teilen" data-v="${datei}.coachreport.txt">${ic('datei')}${w.datei}</button></div>
+    </main>
+    <footer class="fuss"><button class="knopf knopf-leise knopf-symbol" data-a="geh" data-v="massnahmen" aria-label="Zurück: Korrekturmaßnahmen">${ic('links')}</button>
+      <button class="knopf knopf-marke" data-a="pdf" data-v="${datei}.pdf" ${S.arbeitet ? 'aria-busy="true"' : ''}>${S.arbeitet ? '<span class="kreisel" aria-hidden="true"></span>PDF wird erstellt' : ic('teilen') + w.pdf}</button></footer>`;
+  },
+
+  recht() {
+    const mehr = S.recht === 'Über' ? `<ul class="liste">${['Drittlizenzen', 'Zusatzerlaubnis'].map((n) => `<li><button class="zeile niedrig" data-a="recht" data-v="${n}"><span class="text"><span class="item">${n}</span></span>${ic('winkel')}</button></li>`).join('')}</ul>` : '';
+    return `<header class="kopfzeile"><button class="knopf knopf-flach knopf-symbol" data-a="zurueck" aria-label="Zurück">${ic('links')}</button><span class="item">${S.recht}</span></header>
+    <main class="rolle weit"><h1 class="title">${S.recht}</h1>
+      <p class="platz">Platz für den Wortlaut. Er kommt aus „Welche Pflichtangaben braucht die Instanz, und wo stehen sie?“ (Ticket 14). Die Seite ist Fließtext in der Textschrift, eine Spalte, offline lesbar.</p>${mehr}</main>`;
+  },
+
+  installation() {
+    return `<header class="kopfzeile marke"><span class="wortmarke">Coachreport</span></header>
+    <main class="rolle weit">
+      <div class="block"><h1 class="title">Erst installieren, dann bewerten</h1>
+        <p>Mit Coachreport bewertest du die Fahrt einer Person auf Video und gibst das Ergebnis als PDF weiter.</p>
+        <p>Auf dem iPhone bleiben Reports nur in der installierten Web-App erhalten, und nur sie läuft offline. Ihr erster Start braucht Netz.</p></div>
+      <ol class="schritte">
+        <li><p>Tippe auf <strong>Teilen</strong> ${ic('teilen')}, bei kompakter Leiste vorher auf „…“.</p></li>
+        <li><p>Wähle <strong>Zum Home-Bildschirm</strong>.</p></li>
+        <li><p>Erscheint „Als Web-App öffnen“, bleibt der Schalter an. Tippe auf <strong>Hinzufügen</strong>.</p></li>
+        <li><p>Öffne Coachreport vom Home-Bildschirm.</p></li>
+      </ol>
+      <p class="platz">Platz: Der Wortlaut der Schritte je Browser kommt aus Ticket 12 und wird in der Schlussrunde geprüft.</p>
+      <div class="block-eng"><p class="klein muted">Kein „Zum Home-Bildschirm“ im Menü? Dann läuft die Seite in einer anderen App. Öffne sie in Safari.</p>
+        <button class="knopf knopf-leise knopf-klein" style="align-self:flex-start" data-a="nichts">Adresse kopieren</button></div>
+      <footer class="seitenfuss">${rechtLinks(['Impressum', 'Datenschutz', 'Über', 'Drittlizenzen', 'Zusatzerlaubnis'])}${feedbackLink()}<p class="meta">Coachreport · ein Projekt von 3K</p></footer>
+    </main>`;
+  },
+};
+
+/* ---------- Bögen ---------- */
+const bogenHuelle = (inhalt, entwurf = false) => `<div class="vorhang" data-a="bogen-zu"><div class="bogen ${entwurf ? 'entwurf' : ''}" role="dialog" aria-modal="true" aria-labelledby="b-titel">${entwurf ? '' : '<span class="ecke ol"></span><span class="ecke or"></span>'}${inhalt}</div></div>`;
+const BOEGEN = {
+  loeschen: () => bogenHuelle(`<h2 class="title" id="b-titel">Report löschen?</h2><p class="muted">Der Report von ${esc(R().fahrer) || 'ohne Namen'} wird mit Video, Standbildern und allen Eingaben von diesem Gerät gelöscht. Das lässt sich nicht rückgängig machen.</p>
+    <button class="knopf knopf-weg voll" data-a="loeschen">Report löschen</button><button class="knopf knopf-leise voll" data-a="bogen-zu!">Behalten</button>`),
+  videoweg: () => bogenHuelle(`<h2 class="title" id="b-titel">Video entfernen?</h2><p class="muted">Eingaben, Standbilder und PDF bleiben. Neue Standbilder gehen erst wieder, wenn du ein Video lädst. Frei werden ${groesse(R().video?.mb || 0)}.</p>
+    <button class="knopf knopf-weg voll" data-a="videoweg">Video entfernen</button><button class="knopf knopf-leise voll" data-a="bogen-zu!">Behalten</button>`),
+  speicher: () => { const mit = REPORTS.filter((r) => r.video).sort((a, b) => b.video.mb - a.video.mb), ges = REPORTS.reduce((n, r) => n + mbVon(r), 0);
+    return bogenHuelle(`<h2 class="title" id="b-titel">Speicher</h2><p><strong>${groesse(ges)}</strong> belegt Coachreport auf diesem Gerät. Fast alles davon sind Videos.</p>
+    <p class="klein muted">Entfernst du ein Video, bleiben Eingaben, Standbilder und PDF des Reports erhalten.</p>
+    ${mit.length ? `<ul class="liste">${mit.map((r) => `<li><div class="zeile niedrig"><span class="text"><span class="item">${esc(r.fahrer)}</span><span class="meta">${datum(r.datum)} · Video ${groesse(r.video.mb)}</span></span>
+      ${S.bestaetige === r.id ? `<span style="display:flex;gap:4px"><button class="knopf knopf-weg knopf-klein" data-a="speicher-weg" data-v="${r.id}">Entfernen</button><button class="knopf knopf-flach knopf-klein" data-a="speicher-frage" data-v="">Behalten</button></span>` : `<button class="knopf knopf-leise knopf-klein" data-a="speicher-frage" data-v="${r.id}">Video entfernen</button>`}</div></li>`).join('')}</ul>` : '<p class="klein muted">Kein Report hat ein Video.</p>'}
+    <button class="knopf knopf-leise voll" data-a="bogen-zu!">Schließen</button>`); },
+  feedback: () => bogenHuelle(`<h2 class="title" id="b-titel">Feedback</h2>
+    <div class="feld"><label for="fb-t"><span class="item">Was fällt dir auf?</span></label><textarea id="fb-t" rows="4"></textarea></div>
+    <div class="feld"><label for="fb-n"><span class="item">Name</span><span class="meta">freiwillig</span></label><input id="fb-n" autocomplete="off"></div>
+    <p class="klein muted">Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen Reports, kein Video. <a href="#" data-a="recht" data-v="Datenschutz">Datenschutz</a></p>
+    <button class="knopf knopf-tinte voll" data-a="bogen-zu!">Senden</button><button class="knopf knopf-flach voll" data-a="bogen-zu!">Schließen</button>`),
+  merkmale: () => { const r = R(); return bogenHuelle(`<h2 class="title" id="b-titel">Merkmale</h2>
+    <ul class="liste">${gewaehlt(r).map((i) => `<li><button class="zeile niedrig drei" data-a="zu-merkmal" data-v="${i}" ${i === S.idx ? 'aria-current="true"' : ''}>${chip(r.amp[i])}<span class="text"><span class="item" style="font-weight:${i === S.idx ? 700 : 500}">${K[i].kurz}</span></span>${ic('winkel')}</button></li>`).join('')}</ul>
+    <button class="knopf knopf-leise voll" data-a="bogen-zu!">Schließen</button>`); },
+  rueckfrage: () => bogenHuelle(`<h2 class="title" id="b-titel">Diesen Report gibt es schon</h2>
+    <p>Mara K., Kurzschwung im Steilhang</p>
+    <dl class="pdf-inhalt"><div><dt>Auf diesem Gerät, geändert</dt><dd class="meta">14.12.2026, 18:20</dd></div><div><dt>In der Datei, geändert</dt><dd class="meta">14.12.2026, 16:05</dd></div></dl>
+    ${meldung('warnung', 'warn', '<p><strong>Die Datei ist älter als der Report auf diesem Gerät.</strong> Ersetzen verwirft die neueren Eingaben. Das Video bleibt.</p>')}
+    <button class="knopf knopf-leise voll" data-a="import-kopie">Als Kopie anlegen</button><button class="knopf knopf-weg voll" data-a="bogen-zu!">Ersetzen</button><button class="knopf knopf-flach voll" data-a="bogen-zu!">Abbrechen</button>`),
+  teilen: () => bogenHuelle(`<p id="b-titel">Entwurf: Hier öffnet das Gerät sein Teilen-Menü mit der Datei</p><p><strong>${esc(S.datei)}</strong></p>
+    <p>Abbrechen ist kein Fehler und bleibt ohne Meldung. Scheitert das Teilen, steht in der App: „Teilen ging nicht. Du kannst die Datei stattdessen speichern.“ mit dem Knopf „Speichern“.</p>
+    <button class="knopf knopf-leise voll" data-a="bogen-zu!">Schließen</button>`, true),
+  'video-wahl': () => bogenHuelle(`<p id="b-titel">Entwurf: Hier öffnet das Gerät die Videoauswahl. Was soll passieren?</p>
+    ${[['ok', 'Video wird angenommen und im Hintergrund gespeichert'], ['spieltnicht', 'Der Browser zeigt kein Bild aus dem Video'], ['gross', 'Das Video ist größer als 1 GB'], ['voll', 'Der Speicher ist voll'], ['dauer', 'Die Dauer weicht vom früheren Video ab']].map(([v, t]) => `<button class="knopf knopf-leise voll" data-a="video-fall" data-v="${v}">${t}</button>`).join('')}
+    <button class="knopf knopf-flach voll" data-a="bogen-zu!">Abbrechen</button>`, true),
+  'import-wahl': () => bogenHuelle(`<p id="b-titel">Entwurf: Hier öffnet das Gerät die Dateiauswahl. Was soll passieren?</p>
+    ${[['neu', 'Unbekannter Report: Er entsteht und öffnet sich'], ['gleich', 'Der Report existiert schon auf diesem Gerät'], ['keine', 'Die Datei ist keine Report-Datei'], ['neuer', 'Die Datei stammt aus einer neueren Version'], ['voll', 'Der Speicher ist voll']].map(([v, t]) => `<button class="knopf knopf-leise voll" data-a="import-fall" data-v="${v}">${t}</button>`).join('')}
+    <button class="knopf knopf-flach voll" data-a="bogen-zu!">Abbrechen</button>`, true),
+};
+
+/* ---------- Zeichnen ---------- */
+const schirm = document.getElementById('schirm');
+let letzteSeite = null, vorRecht = 'uebersicht';
+function zeichne() {
+  let seite = S.seite;
+  if (S.geraet === 'iostab' && !['recht'].includes(seite)) seite = 'installation';
+  if (S.geraet !== 'iostab' && seite === 'installation') seite = S.seite = 'uebersicht';
+  const alt = schirm.querySelector('.rolle'), oben = alt && letzteSeite === seite ? alt.scrollTop : 0;
+  const banner = S.lage === 'voll' && seite !== 'installation' ? meldung('fehler', 'fehler', '<span><strong>Änderungen werden nicht gespeichert.</strong> Der Speicher ist voll.</span><button class="knopf knopf-leise knopf-klein" data-a="bogen" data-v="speicher">Freigeben</button>', 'banner') : '';
+  schirm.className = 'schirm' + (S.tast === 'an' && seite === 'bewerten' ? ' tast' : '');
+  schirm.innerHTML = banner + SEITEN[seite]() + (S.bogen ? BOEGEN[S.bogen]() : '');
+  const neu = schirm.querySelector('.rolle'); if (neu) neu.scrollTop = oben;
+  letzteSeite = seite;
+  const p = new URLSearchParams(); ['seite', 'rid', 'idx', 'geraet', 'video', 'hoch', 'wort', 'lage', 'tast'].forEach((k) => p.set(k, S[k]));
+  history.replaceState(null, '', '#' + p);
+  document.querySelectorAll('.steuer [data-achse]').forEach((g) => g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(S[g.dataset.achse] === b.dataset.wert))));
+  document.getElementById('st-seite').value = seite;
+  spurBinden();
+}
+function geh(seite) { S.seite = seite; S.bogen = null; S.meld = null; S.spielt = false; zeichne(); }
+
+/* ---------- Video-Attrappe ---------- */
+let takt = null, letzter = 0;
+function videoTakt() {
+  const r = R(); if (!r.video) return;
+  const bild = schirm.querySelector('.video .bild'), spur = document.getElementById('spur'), z = document.getElementById('zeit');
+  if (bild) bild.style.cssText = ort(S.t);
+  if (spur) { spur.style.setProperty('--p', S.t / r.video.dauer); spur.setAttribute('aria-valuenow', S.t.toFixed(1)); }
+  if (z) z.textContent = zeit(S.t);
+}
+function lauf(jetzt) {
+  if (!S.spielt) return;
+  const d = R().video.dauer; S.t = (S.t + ((jetzt - letzter) / 1000) * (S.langsam ? 0.5 : 1)) % d; letzter = jetzt; videoTakt(); takt = requestAnimationFrame(lauf);
+}
+function spiel(an) { S.spielt = an; cancelAnimationFrame(takt); if (an) { letzter = performance.now(); takt = requestAnimationFrame(lauf); }
+  const k = document.getElementById('spielknopf'); if (k) { k.innerHTML = ic(an ? 'pause' : 'abspielen'); k.setAttribute('aria-label', an ? 'Anhalten' : 'Abspielen'); } }
+function spurBinden() {
+  const spur = document.getElementById('spur'); if (!spur) return;
+  const setze = (e) => { const b = spur.getBoundingClientRect(); S.t = Math.min(0.999, Math.max(0, (e.clientX - b.left) / b.width)) * R().video.dauer; videoTakt(); };
+  spur.addEventListener('pointerdown', (e) => { spiel(false); spur.setPointerCapture(e.pointerId); setze(e); spur.onpointermove = setze; });
+  spur.addEventListener('pointerup', () => { spur.onpointermove = null; });
+  spur.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { spiel(false); S.t = Math.min(R().video.dauer - 0.01, Math.max(0, S.t + (e.key === 'ArrowLeft' ? -1 : 1) / 30)); videoTakt(); } });
+}
+
+/* ---------- Aktionen ---------- */
+const A = {
+  geh, nichts() {},
+  oeffne(v) { S.rid = v; S.idx = 0; S.t = 0; geh('report'); },
+  neu() { const letzterR = REPORTS[0]; const r = { id: 'n' + Date.now(), fahrer: '', coach: letzterR?.coach || '', datum: '2026-12-16', dis: letzterR?.dis || 'Ski alpin', aufgabe: letzterR?.aufgabe || '', video: null, auswahl: alle(), amp: ampeln('-'.repeat(17)), hin: {}, bilder: {}, rang: [], gesamt: '', mass: [] };
+    REPORTS.unshift(r); S.rid = r.id; if (S.lage === 'leer') S.lage = 'normal'; geh('angaben'); },
+  weiterbewerten() { const r = R(), o = gewaehlt(r).find((i) => !r.amp[i]); S.idx = o ?? gewaehlt(r)[0] ?? 0; geh('bewerten'); },
+  bogen(v) { S.bogen = v; S.bestaetige = null; spiel(false); zeichne(); },
+  'bogen-zu'(v, e) { if (e.target.classList.contains('vorhang')) { S.bogen = null; zeichne(); } },
+  'bogen-zu!'() { S.bogen = null; zeichne(); },
+  recht(v, e) { e.preventDefault(); if (S.seite !== 'recht') vorRecht = S.geraet === 'iostab' ? 'installation' : S.seite; S.recht = v; geh('recht'); },
+  zurueck() { geh(S.recht === 'Drittlizenzen' || S.recht === 'Zusatzerlaubnis' ? (S.recht = 'Über', 'recht') : vorRecht); },
+  aktualisieren() { S.lage = 'normal'; zeichne(); },
+  loeschen() { REPORTS = REPORTS.filter((r) => r.id !== S.rid); S.rid = REPORTS[0]?.id; if (!REPORTS.length) S.lage = 'leer'; geh('uebersicht'); },
+  videoweg() { R().video = null; S.bogen = null; S.meld = null; zeichne(); },
+  'speicher-frage'(v) { S.bestaetige = v || null; zeichne(); },
+  'speicher-weg'(v) { REPORTS.find((r) => r.id === v).video = null; S.bestaetige = null; if (S.meld === 'voll') S.meld = null; zeichne(); },
+  dis(v) { R().dis = v; zeichne(); },
+  wahl(v) { const r = R(); r.auswahl[v] = !r.auswahl[v]; zeichne(); },
+  'wahl-alle'(v) { R().auswahl = K.map(() => v === '1'); zeichne(); },
+  ampel(v) { const r = R(); r.amp[S.idx] = r.amp[S.idx] === v ? null : v; zeichne(); },
+  merkmal(v) { const sel = gewaehlt(R()), pos = sel.indexOf(S.idx) + +v; S.meld = null;
+    if (pos < 0) return geh('auswahl'); if (pos >= sel.length) return geh('fehler'); S.idx = sel[pos]; zeichne(); schirm.querySelector('.rolle').scrollTop = 0; },
+  'zu-merkmal'(v) { S.idx = +v; S.bogen = null; zeichne(); },
+  spiel() { spiel(!S.spielt); },
+  langsam() { S.langsam = !S.langsam; schirm.querySelector('[data-a="langsam"]').setAttribute('aria-pressed', S.langsam); },
+  schritt(v) { spiel(false); S.t = Math.min(R().video.dauer - 0.01, Math.max(0, S.t + +v / 30)); videoTakt(); },
+  springe(v) { spiel(false); S.t = +v; videoTakt(); },
+  standbild() { spiel(false); if (S.lage === 'voll') { S.meld = 'bildvoll'; return zeichne(); } const r = R(), id = K[S.idx].id; (r.bilder[id] ||= []).push(+S.t.toFixed(1)); r.bilder[id].sort((a, b) => a - b); zeichne(); },
+  bildweg(v) { R().bilder[K[S.idx].id].splice(+v, 1); zeichne(); },
+  'rang-dazu'(v) { const r = R(); if (r.rang.length < 3) r.rang.push(v); zeichne(); },
+  'rang-weg'(v) { R().rang.splice(+v, 1); zeichne(); },
+  'rang-hoch'(v) { const g = R().rang, n = +v; [g[n - 1], g[n]] = [g[n], g[n - 1]]; zeichne(); },
+  'mass-dazu'() { R().mass.push(''); zeichne(); const f = schirm.querySelectorAll('[data-in="mass"]'); f[f.length - 1].focus(); },
+  'mass-weg'(v) { R().mass.splice(+v, 1); zeichne(); },
+  'meld-weg'() { S.meld = null; zeichne(); },
+  'video-ok'() { A['video-fall']('ok'); },
+  'video-fall'(v) { const r = R(); S.bogen = null; S.meld = null;
+    if (v === 'ok' || v === 'dauer') { r.video = v === 'dauer' ? { name: 'IMG_2044.MOV', dauer: 34, mb: 705 } : { name: r.fehlt?.name || 'VID_20261216_0914.mp4', dauer: r.fehlt?.dauer || 21, mb: 388 }; r.fehlt = null; S.t = 0; S.kopie = true; setTimeout(() => { S.kopie = false; if (S.seite === 'angaben' && !S.bogen) zeichne(); }, 3500); if (v === 'dauer') S.meld = 'dauer'; }
+    else S.meld = v; zeichne(); },
+  'import-fall'(v) { S.bogen = null; S.meld = null;
+    if (v === 'neu') return A['import-kopie']();
+    if (v === 'gleich') S.bogen = 'rueckfrage'; else if (v === 'voll') { S.bogen = 'speicher'; } else S.meld = v; zeichne(); },
+  'import-kopie'() { const r = { ...structuredClone(REPORTS.find((x) => x.id === 'r1') || REPORTS[0]), id: 'i' + Date.now(), video: null, fehlt: { name: 'IMG_2041.MOV', dauer: 42 } }; REPORTS.unshift(r); S.rid = r.id; if (S.lage === 'leer') S.lage = 'normal'; geh('report'); },
+  teilen(v) { S.datei = v; S.bogen = 'teilen'; zeichne(); },
+  pdf(v) { if (S.arbeitet) return; S.arbeitet = true; zeichne(); setTimeout(() => { S.arbeitet = false; S.datei = v; S.bogen = 'teilen'; zeichne(); }, 700); },
+};
+schirm.addEventListener('click', (e) => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset.v, e); });
+schirm.addEventListener('input', (e) => { const el = e.target, k = el.dataset.in, r = R(); if (!k) return;
+  if (k === 'hin') r.hin[K[S.idx].id] = el.value; else if (k === 'mass') r.mass[+el.dataset.n] = el.value; else r[k] = el.value; });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.bogen) { S.bogen = null; zeichne(); } });
+
+/* ---------- Entwurfssteuerung ---------- */
+const stSeite = document.getElementById('st-seite');
+stSeite.innerHTML = [['uebersicht', 'Übersicht'], ['report', 'Report'], ...SCHRITTE, ['installation', 'Installationsseite'], ['recht', 'Pflichtangaben']].map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+stSeite.addEventListener('change', () => { if (stSeite.value === 'installation') S.geraet = 'iostab'; else if (S.geraet === 'iostab') S.geraet = 'ios'; geh(stSeite.value); });
+document.querySelectorAll('.steuer [data-achse]').forEach((g) => g.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S[g.dataset.achse] = b.dataset.wert; S.meld = null; zeichne(); }));
+if (matchMedia('(max-width: 520px)').matches) document.querySelector('.steuer').open = false;
+zeichne();
+</script>
+</body>
+</html>

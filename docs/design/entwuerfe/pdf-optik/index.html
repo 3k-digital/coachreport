@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coachreport · Muster-PDF (Ticket 20)</title>
+<style>
+	@font-face { font-family: 'Bricolage'; src: url('../design-richtung/fonts/bricolage-grotesque-latin.woff2') format('woff2'); font-weight: 200 800; }
+	@font-face { font-family: 'Hanken'; src: url('../design-richtung/fonts/hanken-grotesk-latin.woff2') format('woff2'); font-weight: 100 900; }
+	@font-face { font-family: 'Mono'; src: url('../design-richtung/fonts/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 100 800; }
+	:root { --ink: #14181c; --text: #2a3138; --leise: #626c77; --kante: #939393; --flaeche: #faf6f2; --fokus: #527fa5; }
+	* { box-sizing: border-box; }
+	body { margin: 0; font: 15px/1.45 'Hanken', system-ui, sans-serif; color: var(--text); background: #fff; display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
+	aside { padding: 24px; border-right: 1px solid #efe6de; overflow: auto; }
+	h1 { font: 600 22px/1.2 'Bricolage', sans-serif; color: var(--ink); margin: 0 0 4px; }
+	.meta { font: 12px/1.4 'Mono', monospace; color: var(--leise); letter-spacing: .02em; margin: 0 0 20px; }
+	.wahl { display: grid; gap: 6px; margin-bottom: 20px; }
+	button { font: 600 15px 'Bricolage', sans-serif; text-align: left; min-height: 48px; padding: 10px 14px; border: 2px solid var(--kante); background: #fff; color: var(--ink); cursor: pointer; }
+	button[aria-pressed="true"] { border-color: var(--ink); background: var(--flaeche); }
+	button:focus-visible { outline: 3px solid var(--fokus); outline-offset: 2px; }
+	button small { display: block; font: 400 13px/1.35 'Hanken', sans-serif; color: var(--leise); margin-top: 2px; }
+	label.schalter { display: flex; gap: 10px; align-items: center; min-height: 48px; font-weight: 600; color: var(--ink); cursor: pointer; }
+	label.schalter input { width: 20px; height: 20px; accent-color: var(--ink); }
+	table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+	th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #efe6de; }
+	th { font: 11px 'Mono', monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--leise); font-weight: 400; }
+	td.zahl { font-family: 'Mono', monospace; text-align: right; }
+	p.hinweis { font-size: 13px; color: var(--leise); }
+	main { background: #56606b; }
+	iframe { width: 100%; height: 100%; border: 0; display: block; }
+	main.grau iframe { filter: grayscale(1); }
+	main.handy { display: grid; place-items: center; }
+	main.handy iframe { width: 390px; height: 780px; border: 8px solid #0d1013; }
+</style>
+</head>
+<body>
+<aside>
+	<h1>Muster-PDF</h1>
+	<p class="meta">Ticket 20 · abgenommen 15.12.2026 · Beispieldaten erfunden</p>
+
+	<div class="wahl" role="group" aria-label="Variante">
+		<button data-pdf="abgenommen-quer" aria-pressed="true">Abgenommen · quer gefilmt<small>einspaltig, Ampel als Feld, Markenschriften</small></button>
+		<button data-pdf="abgenommen-hoch" aria-pressed="false">Abgenommen · hoch gefilmt<small>Standbilder links, Hinweis daneben</small></button>
+		<button data-pdf="verworfen-ampelleiste" aria-pressed="false">Verworfen · Ampelleiste<small>vier Felder, gewähltes gefüllt</small></button>
+		<button data-pdf="verworfen-anordnung-wie-heute" aria-pressed="false">Verworfen · Anordnung wie heute<small>Ampelfeld rechts, Standbild links, Hinweis rechts</small></button>
+		<button data-pdf="vergleich-eingebaute-schrift" aria-pressed="false">Vergleich · eingebaute Schrift<small>Helvetica und Courier aus jsPDF</small></button>
+	</div>
+
+	<label class="schalter"><input type="checkbox" id="grau"> Graustufen</label>
+	<label class="schalter"><input type="checkbox" id="handy"> Handybreite (390 px)</label>
+
+	<table>
+		<thead><tr><th>Variante</th><th>Seiten</th><th>Größe</th></tr></thead>
+		<tbody id="groessen"></tbody>
+	</table>
+	<p class="hinweis">Die acht Platzhalter-Standbilder machen rund 640 KB aus (je etwa 107 KB, 960 px). Die Markenschriften kosten gegenüber der eingebauten Schrift rund 43 KB, weil jsPDF nur die benutzten Zeichen einbettet.</p>
+</aside>
+<main id="ansicht"><iframe id="pdf" title="Muster-PDF" src="muster/abgenommen-quer.pdf#view=FitH"></iframe></main>
+<script>
+	const groessen = { 'abgenommen-quer': [4, 702], 'abgenommen-hoch': [4, 692], 'verworfen-ampelleiste': [4, 703], 'verworfen-anordnung-wie-heute': [4, 703], 'vergleich-eingebaute-schrift': [4, 659] };
+	document.getElementById('groessen').innerHTML = Object.entries(groessen)
+		.map(([n, [s, kb]]) => `<tr><td>${n}</td><td class="zahl">${s}</td><td class="zahl">${kb} KB</td></tr>`).join('');
+	const knoepfe = document.querySelectorAll('button[data-pdf]');
+	knoepfe.forEach((k) => k.addEventListener('click', () => {
+		knoepfe.forEach((x) => x.setAttribute('aria-pressed', String(x === k)));
+		document.getElementById('pdf').src = `muster/${k.dataset.pdf}.pdf#view=FitH`;
+	}));
+	const ansicht = document.getElementById('ansicht');
+	document.getElementById('grau').addEventListener('change', (e) => ansicht.classList.toggle('grau', e.target.checked));
+	document.getElementById('handy').addEventListener('change', (e) => ansicht.classList.toggle('handy', e.target.checked));
+</script>
+</body>
+</html>

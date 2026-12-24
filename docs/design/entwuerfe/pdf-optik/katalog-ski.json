@@ -1,0 +1,104 @@
+[
+ {
+  "id": "gb1",
+  "gruppe": "Gesamtbild und hochwertige Kurven",
+  "text": "Dem Kurvenverlauf angepasste, rhythmische Aktionen",
+  "fehler": "Die Aktionen sind nicht rhythmisch dem Kurvenverlauf angepasst."
+ },
+ {
+  "id": "gb2",
+  "gruppe": "Gesamtbild und hochwertige Kurven",
+  "text": "Aktionen werden aus den Beinen initiiert",
+  "fehler": "Die Aktionen werden nicht aus den Beinen initiiert."
+ },
+ {
+  "id": "gb3",
+  "gruppe": "Gesamtbild und hochwertige Kurven",
+  "text": "Die Skienden folgen der Bahn der Skispitzen",
+  "fehler": "Die Skienden folgen nicht der Bahn der Skispitzen."
+ },
+ {
+  "id": "gb4",
+  "gruppe": "Gesamtbild und hochwertige Kurven",
+  "text": "Der Körper bewegt sich zum Kurvenwechsel nach vorne (außen) & Druckaufbau so früh wie möglich auf der Innenkante des neuen Außenskis",
+  "fehler": "Der Körper bewegt sich zum Kurvenwechsel nicht nach vorne (außen) oder der Druck auf der Innenkante des neuen Außenskis baut sich zu spät auf."
+ },
+ {
+  "id": "gb5",
+  "gruppe": "Gesamtbild und hochwertige Kurven",
+  "text": "Knie und Becken werden ohne Verwindung seitwärts zur Kurvenmitte bewegt; der Oberkörper gleicht angemessen aus",
+  "fehler": "Knie und Becken werden nicht ohne Verwindung zur Kurvenmitte bewegt oder der Oberkörper gleicht nicht angemessen aus."
+ },
+ {
+  "id": "rgp1",
+  "gruppe": "Regulierende Grundposition",
+  "text": "Angemessene Beugung/Regulation im Sprung-, Knie- und Hüftgelenk",
+  "fehler": "Die Beugung im Sprung-, Knie- und Hüftgelenk ist nicht angemessen (zu stark, zu gering oder ohne Regulation)."
+ },
+ {
+  "id": "rgp2",
+  "gruppe": "Regulierende Grundposition",
+  "text": "Ruhige, regulative Arm-/Stockarbeit (Arme seitlich vor dem Körper)",
+  "fehler": "Die Arm-/Stockarbeit ist unruhig und nicht regulativ (Arme nicht seitlich vor dem Körper)."
+ },
+ {
+  "id": "rgp3",
+  "gruppe": "Regulierende Grundposition",
+  "text": "Achsparallelität bzw. leicht taloffener Oberkörper entsprechend der Skistellung (je sportlicher die Fahrweise und je kleiner die Kurven, desto stärker ist der Oberkörper talwärts ausgerichtet)",
+  "fehler": "Der Oberkörper ist nicht entsprechend der Skistellung ausgerichtet (nicht achsparallel bzw. nicht passend taloffen)."
+ },
+ {
+  "id": "rgp4",
+  "gruppe": "Regulierende Grundposition",
+  "text": "Offene, unabhängige Beinstellung (nachgebend regulierendes Innenbein)",
+  "fehler": "Die Beinstellung ist nicht offen und nicht unabhängig (das Innenbein reguliert nicht nachgebend)."
+ },
+ {
+  "id": "rgp5",
+  "gruppe": "Regulierende Grundposition",
+  "text": "Regulative Grundspannung (Rumpf stabil, Beine agil)",
+  "fehler": "Die Grundspannung ist nicht regulativ (Rumpf instabil, Beine nicht agil)."
+ },
+ {
+  "id": "ksp1",
+  "gruppe": "Körperschwerpunktverlagerungen",
+  "text": "Hoch-tief",
+  "fehler": "Der KSP wird nicht angemessen hoch-tief verlagert (fehlt, zu stark oder zur falschen Zeit)."
+ },
+ {
+  "id": "ksp2",
+  "gruppe": "Körperschwerpunktverlagerungen",
+  "text": "Vor-zurück",
+  "fehler": "Der KSP wird nicht angemessen vor-zurück verlagert (z. B. Rücklage)."
+ },
+ {
+  "id": "ksp3",
+  "gruppe": "Körperschwerpunktverlagerungen",
+  "text": "Innen-außen",
+  "fehler": "Der KSP wird nicht angemessen zum Kurvenwechsel verlagert."
+ },
+ {
+  "id": "kant1",
+  "gruppe": "Aktionen zum Kanten",
+  "text": "Kantaktionen aus den Füßen/Knien",
+  "fehler": "Die Kantaktionen erfolgen nicht angemessen aus den Füßen/Knien."
+ },
+ {
+  "id": "kant2",
+  "gruppe": "Aktionen zum Kanten",
+  "text": "Kantaktionen aus der Hüfte",
+  "fehler": "Die Kantaktionen erfolgen nicht angemessen aus der Hüfte."
+ },
+ {
+  "id": "dreh1",
+  "gruppe": "Aktionen zum Drehen",
+  "text": "Drehen aus den Beinen",
+  "fehler": "Das Drehen erfolgt nicht aus den Beinen."
+ },
+ {
+  "id": "dreh2",
+  "gruppe": "Aktionen zum Drehen",
+  "text": "Drehen aus dem ganzen Körper (Vorausdrehen, Gegendrehen)",
+  "fehler": "Das Drehen erfolgt aus dem ganzen Körper (Vorausdrehen/Gegendrehen)."
+ }
+]

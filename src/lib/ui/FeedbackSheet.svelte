@@ -1,0 +1,91 @@
+<script lang="ts" module>
+	// The draft lives with the app, not with the footer: it stays while the app is open (spec 11.2).
+	const draft = $state({ text: '', name: '' });
+</script>
+
+<script lang="ts">
+	import { go, openSheet, sheets } from '#lib/app/nav.svelte.ts';
+	import { activeFeedback, MAX_NAME, MAX_TEXT, sendFeedback } from '#lib/feedback.ts';
+	import Button from './Button.svelte';
+	import Message from './Message.svelte';
+	import Sheet from './Sheet.svelte';
+	import TextArea from './TextArea.svelte';
+	import TextField from './TextField.svelte';
+
+	/**
+	 * The sheet „Feedback geben“ (spec 11.2) with the text, the voluntary name and „Senden“. In the foot of a page
+	 * it brings a link-like button that opens it; on the start page the menu opens it (`button={false}`). Absent
+	 * without a feedback service.
+	 */
+	let { button = true }: { button?: boolean } = $props();
+
+	const enabled = activeFeedback() !== null;
+
+	let sending = $state(false);
+	let result = $state<'gesendet' | 'fehler' | null>(null);
+
+	async function send(): Promise<void> {
+		sending = true;
+		result = null;
+		try {
+			result = await sendFeedback(draft.text, draft.name);
+		} finally {
+			sending = false;
+		}
+		if (result === 'gesendet') {
+			draft.text = '';
+			draft.name = '';
+		}
+	}
+
+	// The answer to the last text is gone when the sheet opens again.
+	$effect(() => {
+		if (sheets.has('feedback')) result = null;
+	});
+
+	/** The page takes the entry of the sheet, so „Zurück“ there leads to the page below it. */
+	function toPrivacy(event: MouseEvent): void {
+		if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+		event.preventDefault();
+		if (!sending) void go('/datenschutz');
+	}
+</script>
+
+{#if enabled}
+	{#if button}<button type="button" class="ausloeser" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
+	<Sheet name="feedback" title="Feedback geben" busy={sending}>
+		{#if result === 'gesendet'}
+			<Message art="erfolg"><p>Danke, dein Feedback ist angekommen.</p></Message>
+		{:else if result === 'fehler'}
+			<Message art="fehler"><p>Senden ging nicht. Bist du offline?</p></Message>
+		{/if}
+		<TextArea label="Dein Feedback" limit={MAX_TEXT} rows={5} bind:value={draft.text} />
+		<TextField label="Name (freiwillig)" limit={MAX_NAME} autocomplete="name" bind:value={draft.name} />
+		<p class="klein muted">
+			Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen
+			Reports, kein Video. Mehr in der <a href="/datenschutz" onclick={toPrivacy}>Datenschutzerklärung</a>.
+		</p>
+		<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={draft.text.trim() === ''} onclick={send}>Senden</Button>
+	</Sheet>
+{/if}
+
+<style>
+	p {
+		margin: 0;
+	}
+	/* A link in the footer by look, a button by role: it opens the sheet (DESIGN.md › Knöpfe, 44 px). */
+	.ausloeser {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		font: inherit;
+		font-size: 15px;
+		color: var(--color-pulse-text);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+</style>

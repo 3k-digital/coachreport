@@ -1,0 +1,176 @@
+<script lang="ts">
+	import { followLink, openSheet } from '#lib/app/nav.svelte.ts';
+	import { scheme, setScheme } from '#lib/app/scheme.svelte.ts';
+	import type { SchemeChoice } from '#lib/app/scheme.ts';
+	import { versions, VERSION_LABEL, type OfflineState } from '#lib/app/versions.svelte.ts';
+	import { config } from '#lib/config.ts';
+	import { activeFeedback } from '#lib/feedback.ts';
+	import Sheet from './Sheet.svelte';
+
+	/**
+	 * The menu of the start page (spec 2, 5.2): what is needed most lies at the bottom, next to the thumb, so in a low
+	 * window it opens at its end. A sheet opened from here takes its place (8.3), and a legal page takes its entry in
+	 * the history, so Back leads from each of them to the start page.
+	 */
+	type Props = {
+		/** The storage in use as `storageLine` writes it; null while the reports are being read. */
+		storage: string | null;
+		/** Whether the sheet „Installieren“ has something to offer or to say. */
+		install: boolean;
+	};
+
+	let { storage, install }: Props = $props();
+
+	const feedback = activeFeedback() !== null;
+
+	/** The offline line (spec 9.4), followed by the version in every state. */
+	const OFFLINE: Record<OfflineState, string> = {
+		vorbereiten: 'Wird für offline vorbereitet …',
+		bereit: 'Offline bereit',
+		'nicht-verfuegbar': 'Offline in diesem Browser nicht verfügbar'
+	};
+	const SCHEMES: [SchemeChoice, string][] = [
+		['geraet', 'Gerät'],
+		['hell', 'Hell'],
+		['dunkel', 'Dunkel']
+	];
+</script>
+
+<Sheet name="menue" title="Menü" fromEnd>
+	<div class="menue">
+		<div class="stand">
+			<p class="meta">{config.name}{config.zusatz ? ` · ${config.zusatz}` : ''}</p>
+			<p class="meta">{OFFLINE[versions.offlineState]} · Version {VERSION_LABEL}</p>
+		</div>
+		<nav aria-label="Rechtliches">
+			<a class="zeile" href="/impressum" onclick={followLink}>Impressum</a>
+			<a class="zeile" href="/datenschutz" onclick={followLink}>Datenschutz</a>
+			<a class="zeile" href="/ueber" onclick={followLink}>Über</a>
+		</nav>
+		{#if feedback}<button type="button" class="zeile" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
+		{#if install}<button type="button" class="zeile" onclick={() => openSheet('installieren')}>Installieren</button>{/if}
+		<button type="button" class="zeile" onclick={() => openSheet('speicher')}>Speicher {#if storage}<span>{storage}</span>{/if}</button>
+		<fieldset>
+			<legend>Schema</legend>
+			<div class="wahl">
+				{#each SCHEMES as [value, label] (value)}
+					<label>
+						<input type="radio" name="schema" {value} checked={scheme.choice === value} onchange={() => setScheme(value)} />
+						<span>{label}</span>
+					</label>
+				{/each}
+			</div>
+		</fieldset>
+	</div>
+</Sheet>
+
+<style>
+	/* The rows reach the edges of the sheet, over the padding of its content. */
+	.menue {
+		--innen: 12px;
+		display: flex;
+		flex-direction: column;
+		margin: -4px calc(-1 * var(--innen)) 0;
+	}
+	.stand {
+		padding: 0 var(--innen) 10px;
+	}
+	p {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.zeile {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		width: 100%;
+		min-height: 44px;
+		padding: 0 var(--innen);
+		border: 0;
+		border-top: 1px solid var(--color-border-soft);
+		background: transparent;
+		text-align: left;
+		text-decoration: none;
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--color-text-strong);
+	}
+	.zeile:focus-visible {
+		outline-offset: -2px;
+	}
+	.zeile > span {
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--color-text-muted);
+	}
+	fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 12px var(--innen) 0;
+		border: 0;
+		border-top: 1px solid var(--color-border-soft);
+	}
+	/* Out of the edge of the fieldset, where the browser puts it. */
+	legend {
+		float: left;
+		width: 100%;
+		margin-bottom: 8px;
+		padding: 0;
+		font-size: 13px;
+		font-weight: 600;
+		line-height: 16px;
+		color: var(--color-text-muted);
+	}
+	.wahl {
+		clear: both;
+		display: flex;
+	}
+	label {
+		position: relative;
+		flex: 1;
+	}
+	/* The radio button lies over its field: the whole field takes the tap. */
+	input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	label > span {
+		display: grid;
+		place-items: center;
+		min-height: max(36px, var(--ziel));
+		border: 1px solid var(--color-border);
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--color-text);
+	}
+	label + label > span {
+		margin-left: -1px;
+	}
+	:checked + span {
+		border-color: var(--color-text-strong);
+		background: var(--color-text-strong);
+		color: var(--color-ground);
+	}
+	:focus-visible + span {
+		position: relative;
+		outline: 2px solid var(--fokus);
+		outline-offset: 2px;
+	}
+
+	@media (min-width: 900px) and (min-height: 500px) {
+		.menue {
+			--innen: 24px;
+		}
+	}
+	@media (hover: hover) {
+		.zeile:hover {
+			background: var(--color-surface);
+		}
+	}
+</style>

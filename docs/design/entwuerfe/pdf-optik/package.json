@@ -1,0 +1,8 @@
+{
+ "name": "pdf-optik-muster",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "jspdf": "^4.2.1"
+ }
+}

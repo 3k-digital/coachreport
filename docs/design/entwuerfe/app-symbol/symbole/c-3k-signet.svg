@@ -1,0 +1,18 @@
+<svg width="256" height="256" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3K Signet">
+  <title>Richtung C: 3K-Signet, auf 80 % verkleinert, damit die Eckmarken in der sicheren Zone liegen</title>
+  <rect width="256" height="256" fill="#090b0c"/>
+  <g transform="translate(25.6 25.6) scale(0.8)">
+  <!-- Kamera-Sucher: vier Eck-Crop-Marks (kupfer) -->
+  <path d="M44 68 V44 H68"    fill="none" stroke="#c47d52" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M188 44 H212 V68"  fill="none" stroke="#c47d52" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M44 188 V212 H68"  fill="none" stroke="#c47d52" stroke-width="3.5" stroke-linecap="square"/>
+  <path d="M188 212 H212 V188" fill="none" stroke="#c47d52" stroke-width="3.5" stroke-linecap="square"/>
+
+  <!-- Fokuspunkt (stahlblau) -->
+  <circle cx="128" cy="68" r="5" fill="#80a5c7"/>
+
+  <!-- 3K: "3" stahlblau (die Zahl / Auflösung), "K" hell -->
+  <path fill="#80a5c7" d="M112.416 150.540L112.416 150.540Q108.582 150.540 105.747 149.136Q102.912 147.732 101.346 145.194Q99.780 142.656 99.780 139.200L99.780 139.200L106.584 139.200Q106.584 141.846 108.123 143.331Q109.662 144.816 112.470 144.816L112.470 144.816Q115.278 144.816 116.790 143.304Q118.302 141.792 118.302 139.200L118.302 139.200L118.302 136.122Q118.302 133.476 116.790 131.991Q115.278 130.506 112.470 130.506L112.470 130.506L108.042 130.506L108.042 124.404L116.736 116.358L101.562 116.358L101.562 110.580L123.594 110.580L123.594 116.682L112.470 126.888L112.470 124.728Q118.302 124.728 121.704 127.806Q125.106 130.884 125.106 136.122L125.106 136.122L125.106 139.200Q125.106 142.656 123.540 145.194Q121.974 147.732 119.112 149.136Q116.250 150.540 112.416 150.540Z"/>
+  <path fill="#e5e7eb" d="M138.854 150L132.104 150L132.104 110.580L138.854 110.580L138.854 126.510L143.552 126.510L150.950 110.580L158.294 110.580L149.492 129.480L158.726 150L151.220 150L143.444 132.666L138.854 132.666L138.854 150Z"/>
+</g>
+</svg>

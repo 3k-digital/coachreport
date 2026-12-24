@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App-Symbol · Coachreport (Entwurf zu Ticket 34)</title>
+<link rel="icon" type="image/svg+xml" href="symbole/a-buchstabe-favicon.svg" id="page-icon">
+<style>
+/* Wegwerf-Entwurf zum Reagieren, kein Produktionscode. Schriften und Farben aus ../design-richtung/. */
+@font-face { font-family: "Hanken Grotesk"; font-weight: 100 900; font-display: swap; src: url("../design-richtung/fonts/hanken-grotesk-latin.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; font-display: swap; src: url("../design-richtung/fonts/bricolage-grotesque-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../design-richtung/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+  --ground: #ffffff; --surface: #faf6f2; --surface-2: #f3ebe4;
+  --edge: #939393; --hair: #efe6de;
+  --text: #2a3138; --strong: #14181c; --muted: #56606b;
+  --copper: #b65c25; --copper-text: #a65422;
+  --focus: #527fa5; --link: #3e678a;
+  --display: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: "Hanken Grotesk", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--ground); }
+body { margin: 0; font: 16px/1.5 var(--body); color: var(--text); }
+::selection { background: #f0d9c8; color: var(--strong); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: var(--link); text-underline-offset: 3px; }
+
+.page { max-width: 1120px; margin: 0 auto; padding: 40px 24px 96px; }
+h1 { font: 600 25px/1.2 var(--display); color: var(--strong); margin: 0 0 8px; text-wrap: balance; }
+.lead { max-width: 68ch; margin: 0 0 24px; }
+
+.bar { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 12px 0; border-block: 1px solid var(--hair); margin-bottom: 8px; position: sticky; top: 0; background: var(--ground); z-index: 2; }
+.bar label { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.bar input { width: 18px; height: 18px; accent-color: var(--strong); }
+.bar nav { display: flex; gap: 16px; margin-left: auto; font: 500 12px/1 var(--mono); }
+
+.rec { border: 1px solid var(--edge); background: var(--surface); padding: 16px 20px; margin: 24px 0 8px; max-width: 78ch; }
+.rec h2 { font: 600 18px/1.3 var(--display); color: var(--strong); margin: 0 0 4px; }
+.rec p { margin: 0; }
+
+.dir { padding: 40px 0 32px; border-bottom: 1px solid var(--hair); }
+.dir-head { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: start; margin-bottom: 24px; }
+.dir-head img { width: 96px; height: 96px; display: block; }
+.dir h2 { font: 600 22px/1.2 var(--display); color: var(--strong); margin: 0 0 6px; }
+.dir h2 .tag { font: 500 12px/1 var(--mono); color: var(--copper-text); border: 1px solid currentColor; padding: 3px 6px; margin-left: 8px; vertical-align: 3px; }
+.dir h2 .tag.contra { color: var(--muted); }
+.dir-head p { margin: 0; max-width: 70ch; }
+.dir-head p + p { margin-top: 6px; color: var(--muted); }
+
+.uses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px 20px; }
+.use { grid-column: span 6; min-width: 0; }
+.use.narrow { grid-column: span 4; }
+.use.wide { grid-column: span 8; }
+.use h3 { font: 500 12px/1.3 var(--mono); color: var(--muted); margin: 0 0 8px; font-weight: 500; }
+@media (max-width: 860px) { .use, .use.narrow, .use.wide { grid-column: 1 / -1; } }
+
+/* Startbildschirm */
+.home { display: flex; gap: 22px; padding: 22px 20px 16px; justify-content: center; }
+.home.light { background: linear-gradient(160deg, #e9edf1, #cfd8e0 60%, #d9d2cb); color: #14181c; }
+.home.dark { background: linear-gradient(160deg, #1a2230, #0f141b 60%, #231c18); color: #ffffff; }
+.app { width: 64px; text-align: center; font: 500 11px/1.2 system-ui, sans-serif; }
+.app .ic { width: 60px; height: 60px; margin: 0 auto 6px; border-radius: 22.4%; overflow: hidden; display: block; }
+.app .ic > * { width: 100%; height: 100%; display: block; }
+.app span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-inline: -6px; }
+.home.dark .app span { text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+
+/* Masken */
+.masks { display: flex; gap: 28px; align-items: flex-end; padding: 22px 20px 16px; background: var(--surface-2); flex-wrap: wrap; }
+.masks figure { margin: 0; text-align: center; font: 500 11px/1.3 var(--mono); color: var(--muted); }
+.mask { position: relative; display: block; margin: 0 auto 8px; overflow: hidden; }
+.mask img { width: 100%; height: 100%; display: block; }
+.mask.circle { border-radius: 50%; }
+.mask.squircle { border-radius: 30%; }
+.mask.s60 { width: 60px; height: 60px; }
+.mask.s120 { width: 120px; height: 120px; }
+.mask::after { content: ""; position: absolute; inset: 10%; border: 1px dashed #00e0ff; border-radius: 50%; display: none; }
+body.safe .mask::after { display: block; }
+.white-pad { background: #fff; }
+.white-pad img { width: 62%; height: 62%; margin: 19%; }
+
+/* Browser-Tab */
+.tabs { padding: 10px 10px 0; display: flex; gap: 2px; font: 400 12px/1 system-ui, sans-serif; }
+.tabs.light { background: #dee1e6; color: #1f2328; }
+.tabs.dark { background: #202124; color: #e8eaed; }
+.tab { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; width: 190px; min-width: 0; }
+.tab img { width: 16px; height: 16px; flex: none; }
+.tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tabs.light .tab.on { background: #ffffff; }
+.tabs.dark .tab.on { background: #35363a; }
+.tabs + .tabs { margin-top: 10px; }
+
+.tiles { display: flex; gap: 0; }
+.tile { flex: 1; display: flex; gap: 16px; align-items: center; justify-content: center; padding: 20px 12px; }
+.tile.light { background: #f1f3f4; }
+.tile.dark { background: #1c1c1c; }
+.tile img.f32 { width: 32px; height: 32px; }
+.tile img.f16 { width: 16px; height: 16px; }
+.tile img.f48 { width: 48px; height: 48px; }
+
+.note { font-size: 14px; color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+
+.facts { padding-top: 40px; }
+.facts h2 { font: 600 22px/1.2 var(--display); color: var(--strong); margin: 0 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--hair); }
+th { font: 500 12px/1.3 var(--mono); color: var(--muted); }
+td code, .mono { font: 500 13px/1.4 var(--mono); }
+td:first-child { white-space: nowrap; color: var(--strong); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Welches Symbol zeigt Coachreport auf dem Startbildschirm und im Browser-Tab?</h1>
+  <p class="lead">Fünf Richtungen, jede in den Lagen, in denen das Symbol wirklich erscheint: auf dem Startbildschirm in 60 px zwischen anderen Symbolen, unter den Masken von Android und als Favicon in 16 und 32 px, jeweils hell und dunkel hinterlegt. Die Nachbarsymbole sind neutrale Platzhalter.</p>
+
+  <div class="bar">
+    <label><input type="checkbox" id="safe"> Sichere Zone zeigen (Kreis mit 80 % Durchmesser)</label>
+    <nav aria-label="Richtungen"><a href="#a">A Buchstabe</a><a href="#b">B Schwung</a><a href="#c">C 3K-Signet</a><a href="#d">D Ampel</a><a href="#e">E Spur-C</a><a href="#fakten">Größen</a></nav>
+  </div>
+
+  <div class="rec" id="empfehlung">
+    <h2>Abgenommen: E, das Spur-C (16.12.2026)</h2>
+    <p>Das „C“ aus den zwei Spuren eines Schwungs verbindet A und B: Es bleibt in 16 px als Buchstabe lesbar und erzählt in 60 px vom Schneesport, ohne an einer Schrift zu hängen. A ist die sichere, unauffälligere Wahl. B wird als Favicon zum Schnörkel, C zeigt 3K statt Coachreport, D trägt die Bewertung aus der App hinaus.</p>
+  </div>
+
+  <div id="dirs"></div>
+
+  <section class="facts" id="fakten">
+    <h2>Welche Größen und Formate gebraucht werden</h2>
+    <table>
+      <thead><tr><th>Ort</th><th>Datei</th><th>Quelle</th></tr></thead>
+      <tbody>
+        <tr><td>Chrome und Edge, Installation</td><td>PNG 192 × 192 und 512 × 512 im Manifest, <code>purpose</code> „any“. Ohne beide Größen gilt die App nicht als installierbar.</td><td><a href="https://web.dev/articles/install-criteria">web.dev, Install criteria</a></td></tr>
+        <tr><td>Android, maskiert</td><td>PNG 512 × 512 mit <code>purpose</code> „maskable“, deckender Grund bis zum Rand, Inhalt im Kreis mit 40 % Radius. Eigene Datei, nicht „any maskable“. Ohne sie verkleinert Android das Symbol auf weißem Grund.</td><td><a href="https://web.dev/articles/maskable-icon">web.dev, Maskable icons</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons">MDN, Define app icons</a></td></tr>
+        <tr><td>iPhone und iPad</td><td>PNG 180 × 180 als <code>apple-touch-icon</code> im Kopf der Seite, quadratisch und deckend, ohne eigene Rundung. Es geht dem Manifest vor. Transparenz füllt iOS mit einer Farbe, die man nicht bestimmt.</td><td><a href="https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html">Apple, Configuring Web Applications</a>, <a href="https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/">WebKit, Safari 15.4</a>, <a href="https://web.dev/learn/pwa/web-app-manifest">web.dev, Web app manifest</a></td></tr>
+        <tr><td>Browser-Tab</td><td>SVG als <code>rel="icon"</code> für Chrome, Edge und Firefox, dazu <code>favicon.ico</code> mit 16, 32 und 48 px im Wurzelordner. Safari kennt SVG-Favicons erst ab Version 26, iOS 17 braucht also die ICO- oder PNG-Fassung.</td><td><a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel#icon">MDN, rel=icon</a>, <a href="https://caniuse.com/link-icon-svg">caniuse, SVG favicons</a></td></tr>
+      </tbody>
+    </table>
+    <p class="note">Abgerufen am 16.12.2026. Die Maße der Human Interface Guidelines von Apple ließen sich nicht per Werkzeug lesen, die 180 px stammen aus dem Beispiel der Apple-Seite oben.</p>
+  </section>
+</div>
+
+<script>
+const dirs = [
+  { id: "a", name: "A · Buchstabe", file: "a-buchstabe",
+    text: "Das „C“ aus Bricolage Grotesque, der Schrift des Namens in der Kopfzeile, weiß auf Kupfer. Als Favicon mit der Fase der Marke.",
+    note: "Leise, in jeder Größe eindeutig. Ein einzelner Buchstabe ist das unauffälligste der vier Symbole." },
+  { id: "b", name: "B · Schwung", file: "b-schwung",
+    text: "Zwei Spuren im Hang, oben fern und schmal, unten nah und breit, weiß auf Kupfer. Gilt für Ski, beim Snowboard wäre es eine Spur.",
+    note: "Das eigenständigste Bild und das einzige, das vom Schneesport erzählt. In 16 px trägt die Doppelspur nicht mehr, das Favicon zeigt deshalb eine einzelne kräftige Spur, und die wird dort zum Schnörkel." },
+  { id: "c", name: "C · 3K-Signet", file: "c-3k-signet",
+    text: "Das Signet der Dachmarke, unverändert. Für die Masken auf 80 % verkleinert, weil die Eckmarken sonst außerhalb der sicheren Zone liegen.",
+    note: "Sagt „3K“, nicht „Coachreport“: Jede weitere App von 3K sähe gleich aus, und fremde Instanzen dürften es nicht führen. In 16 px sind Ziffer und Buchstabe nicht mehr lesbar." },
+  { id: "d", name: "D · Ampel", tag: "Gegenbeispiel", contra: true, file: "d-ampel",
+    text: "Die vier Stufen der Bewertung als Symbol, so wie sie in der Ampelwahl stehen.",
+    note: "Sofort wiedererkennbar und das lauteste der vier. Die Ampel verlässt damit die Bewertung und steht für die Marke, und zwischen anderen Symbolen wirkt sie wie ein Farbfächer." },
+  { id: "e", name: "E · Spur-C", tag: "Abgenommen", file: "e-spur-c",
+    text: "Ein Schwung aus zwei Spuren, der das „C“ bildet, oben fern und schmal, unten nah und breit, weiß auf Kupfer. Verbindet A und B.",
+    note: "Buchstabe und Motiv zugleich, und als gezeichnete Form von keiner Schrift abhängig. Wer das Motiv nicht kennt, sieht ein doppeltes „C“. Gleichlaufende Bögen kennt man auch von Funk- und Bezahlsymbolen, die wachsende Breite hält Abstand dazu." },
+];
+
+const dummy = {
+  cam: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#8e9399"/><rect x="13" y="20" width="34" height="24" fill="#2b2f33"/><circle cx="30" cy="32" r="8" fill="#8e9399"/><rect x="24" y="16" width="12" height="5" fill="#2b2f33"/></svg>',
+  notes: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fdfcf7"/><rect width="60" height="16" fill="#f2c230"/><path d="M12 28h36M12 37h36M12 46h22" stroke="#b9b6ab" stroke-width="2.5"/></svg>',
+  weather: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#3f8fd8"/><circle cx="24" cy="24" r="9" fill="#ffd84d"/><path d="M20 42a8 8 0 0 1 3-15 11 11 0 0 1 21 3 6.5 6.5 0 0 1-1 12z" fill="#fff"/></svg>',
+  maps: '<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#e9efe4"/><path d="M0 40L60 14" stroke="#fff" stroke-width="9"/><path d="M18 0L34 60" stroke="#f6d36b" stroke-width="6"/><circle cx="40" cy="22" r="6" fill="#d8453b"/></svg>',
+};
+const app = (icon, label) => `<div class="app"><span class="ic">${icon}</span><span>${label}</span></div>`;
+const home = (scheme, f) => `<div class="home ${scheme}">
+  ${app(dummy.cam, "Kamera")}${app(dummy.notes, "Notizen")}
+  ${app(`<img src="symbole/${f}.svg" alt="">`, "Coachreport")}
+  ${app(dummy.weather, "Wetter")}${app(dummy.maps, "Karten")}</div>`;
+const tabs = (scheme, f) => `<div class="tabs ${scheme}">
+  <div class="tab on"><img src="symbole/${f}-favicon.svg" alt=""><span>Coachreport</span></div>
+  <div class="tab"><img src="symbole/${f}-favicon.svg" alt=""><span>Über · Coachreport</span></div></div>`;
+const tile = (scheme, f) => `<div class="tile ${scheme}"><img class="f16" src="symbole/${f}-favicon.svg" alt=""><img class="f32" src="symbole/${f}-favicon.svg" alt=""><img class="f48" src="symbole/${f}-favicon.svg" alt=""></div>`;
+const mask = (shape, size, f, label) => `<figure><span class="mask ${shape} ${size}"><img src="symbole/${f}.svg" alt=""></span>${label}</figure>`;
+
+document.getElementById("dirs").innerHTML = dirs.map(d => `
+<section class="dir" id="${d.id}">
+  <div class="dir-head">
+    <img src="symbole/${d.file}.svg" alt="Symbol ${d.name}">
+    <div><h2>${d.name}${d.tag ? `<span class="tag${d.contra ? " contra" : ""}">${d.tag}</span>` : ""}</h2><p>${d.text}</p><p>${d.note}</p></div>
+  </div>
+  <div class="uses">
+    <div class="use"><h3>Startbildschirm, 60 px, heller Hintergrund</h3>${home("light", d.file)}</div>
+    <div class="use"><h3>Startbildschirm, 60 px, dunkler Hintergrund</h3>${home("dark", d.file)}</div>
+    <div class="use wide"><h3>Android: maskiert als Kreis und als abgerundetes Quadrat, 60 und 120 px</h3>
+      <div class="masks">
+        ${mask("circle", "s60", d.file, "Kreis")}${mask("squircle", "s60", d.file, "abgerundet")}
+        ${mask("circle", "s120", d.file, "Kreis")}${mask("squircle", "s120", d.file, "abgerundet")}
+        <figure><span class="mask circle s60 white-pad"><img src="symbole/${d.file}-favicon.svg" alt=""></span>ohne Maskendatei</figure>
+      </div></div>
+    <div class="use narrow"><h3>Favicon 16, 32 und 48 px</h3><div class="tiles">${tile("light", d.file)}${tile("dark", d.file)}</div></div>
+    <div class="use"><h3>Browser-Tab, 16 px, hell</h3>${tabs("light", d.file)}</div>
+    <div class="use"><h3>Browser-Tab, 16 px, dunkel</h3>${tabs("dark", d.file)}</div>
+  </div>
+</section>`).join("");
+
+document.getElementById("safe").addEventListener("change", e => document.body.classList.toggle("safe", e.target.checked));
+</script>
+</body>
+</html>

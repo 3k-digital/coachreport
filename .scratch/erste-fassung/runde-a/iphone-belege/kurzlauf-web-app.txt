@@ -1,0 +1,22 @@
+Kurzlauf Coachreport
+2026-12-17T06:37:20.554Z (Thu Dec 17 2026 07:37:20 GMT+0100 (Mitteleuropäische Normalzeit))
+User-Agent: Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1
+Anzeige-Modus: standalone, standalone true
+Bildschirm-Sperre: gehalten; Seite war im Hintergrund: nein
+Ergebnis: alle Schritte gelungen, Dauer 3 s
+1. Umgebung: gelungen (display-mode standalone, standalone true, Touch 5, 393x852 @3, Safari-artig, iOS-UA)
+2. Schnittstellen: gelungen (OPFS ja, rVFC ja, share ja, canShare ja, locks ja, BroadcastChannel ja, persist ja, createSyncAccessHandle im Worker ja)
+3. Service Worker: gelungen (Zustand activated, Seite gesteuert ja)
+4. persisted(): gelungen (false)
+5. persist(): gelungen (Antwort true, danach persisted() true)
+6. estimate() vorher: gelungen (usage 2.5 MB, quota 39321.6 MB)
+7. 500 MB nach OPFS schreiben: gelungen (500.0 MB in 1.0 s, 517 MB/s, Größe stimmt true, usage währenddessen 515.5 MB, danach gelöscht (gesamt 1.2 s))
+8. estimate() nachher: gelungen (usage 515.5 MB, quota 39321.6 MB)
+9. Testvideo nach OPFS kopieren: gelungen (h264-30fps.mp4, 3.4 MB, Größe stimmt true)
+10. Abspielen aus OPFS (getFile): gelungen (1280x720, 10.0 s, Bild bei mediaTime 0.000)
+11. Standbild: gelungen (JPEG 51 KB, 960x540, Helligkeit 129.5)
+12. Einzelbildschritt: gelungen (neues Bild ja, rVFC mediaTime 1.000)
+13. IndexedDB (1 MB Blob): gelungen (1.0 MB gespeichert, gelesen, gelöscht)
+14. Web Locks: gelungen (exklusiv geholt und freigegeben, zweiter Zugriff abgewiesen, danach gehalten 0)
+15. BroadcastChannel: gelungen (Nachricht empfangen: hallo)
+16. Aufräumen: gelungen (OPFS-Dateien, IndexedDB-Eintrag, Video entfernt)

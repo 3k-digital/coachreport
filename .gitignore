@@ -1,0 +1,12 @@
+node_modules
+.svelte-kit
+dist
+.env.instanz
+.env.deploy
+test-results
+playwright-report
+tests/output
+.superpowers
+.e2e-builds
+.env.deploy.bak
+.env.instanz.bak

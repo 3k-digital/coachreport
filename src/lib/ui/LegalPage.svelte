@@ -1,0 +1,72 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import Header from './Header.svelte';
+
+	/**
+	 * A page of the legal information (spec 11.1): running text in one column with the arrow back. Back
+	 * returns to the page it came from in the app (a report keeps its fragment); opened directly, it goes
+	 * to `fallback`.
+	 */
+	type Props = { title: string; fallback?: string; children: Snippet };
+
+	let { title, fallback = '/', children }: Props = $props();
+
+	let fromApp = false;
+	afterNavigate(({ from, to }) => {
+		// A sheet that opens or closes on this page counts as a navigation too, but leads nowhere.
+		if (from?.url.href !== to?.url.href) fromApp = from !== null;
+	});
+
+	function back(): void {
+		// After a reload only the entry knows that the start page lies before it (nav.svelte.ts).
+		if (fromApp || page.state.tiefe) history.back();
+		else void goto(fallback);
+	}
+</script>
+
+<Header {title} back={{ label: 'Zurück', onclick: back }} />
+<main class="rolle">
+	<article class="text">
+		{@render children()}
+	</article>
+</main>
+
+<style>
+	.text {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		/* An address has no place to break. */
+		overflow-wrap: anywhere;
+	}
+	.text :global(h2),
+	.text :global(p),
+	.text :global(ul) {
+		margin: 0;
+	}
+	.text :global(h2:not(:first-child)) {
+		margin-top: 12px;
+	}
+	.text :global(h2) {
+		font-weight: 600;
+		font-size: 16px;
+		line-height: 1.35;
+		color: var(--color-text-strong);
+	}
+	.text :global(ul) {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding-left: 20px;
+		list-style: square;
+	}
+	.text :global(pre) {
+		margin: 0;
+		font-family: var(--font-body);
+		font-size: 13px;
+		line-height: 1.45;
+		white-space: pre-wrap;
+	}
+</style>

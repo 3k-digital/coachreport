@@ -1,0 +1,322 @@
+<script lang="ts">
+	import { onDestroy, tick } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { openSheet } from '#lib/app/nav.svelte.ts';
+	import { app } from '#lib/app/startup.svelte.ts';
+	import { LIMITS } from '#lib/format/limits.ts';
+	import type { StillRecord } from '#lib/format/types.ts';
+	import { current } from '#lib/report/current.svelte.ts';
+	import { useFrame } from '#lib/report/frame.svelte.ts';
+	import { selected } from '#lib/rules.ts';
+	import { broadcast } from '#lib/storage/channel.ts';
+	import { addStill, deleteStill, listStills } from '#lib/storage/stills.ts';
+	import Button from '#lib/ui/Button.svelte';
+	import FeatureRow from '#lib/ui/FeatureRow.svelte';
+	import { focusStation } from '#lib/ui/focus.ts';
+	import Message from '#lib/ui/Message.svelte';
+	import RatingColumn from '#lib/ui/RatingColumn.svelte';
+	import RatingInput from '#lib/ui/RatingInput.svelte';
+	import StillThumbs from '#lib/ui/StillThumbs.svelte';
+	import { canJumpTo } from '#lib/video/frame.ts';
+	import { canCapture, captureStill } from '#lib/video/still.ts';
+
+	// „Bewerten“ (spec 2, 6.1 and 6.3; spec 1, 5.5): the input of one feature at a time. The frame knows which one,
+	// because it stays through the other stations; on the phone the traffic light and the short title belong to it too.
+
+	const frame = useFrame();
+	const { player } = frame;
+	const report = $derived(frame.report);
+	const list = $derived(report ? selected(report) : []);
+	const merkmal = $derived(list[frame.index]);
+	const nameOf = (n: number) => `Merkmal ${n + 1} von ${list.length}`;
+
+	function saveNow(): void {
+		current.session?.flush().catch(reportError);
+	}
+
+	// ---- Stills (spec 5.5).
+
+	// Read again with every change of the stored report: another window may take or remove some (spec 4.8).
+	let stills = $state<StillRecord[]>([]);
+	$effect(() => {
+		const db = app.db;
+		void current.stored;
+		if (!db) return;
+		listStills(db, frame.id).then(
+			(found) => (stills = found),
+			() => {}
+		);
+	});
+
+	const stillsOf = (id: string) => stills.filter((s) => s.merkmal === id).sort((a, b) => a.zeit - b.zeit);
+	const own = $derived(merkmal ? stillsOf(merkmal.id) : []);
+	const hidden = $derived(stills.filter((s) => !list.some((m) => m.id === s.merkmal)).length);
+	const check = $derived(canCapture({ amMerkmal: own.length, imReport: stills.length, verborgen: hidden }));
+	const VOLL = 'Der Report ist voll: 50 Standbilder. Lösche zuerst ein anderes Standbild.';
+	const reportFull = $derived(
+		!check.ok && check.grund === 'report-voll'
+			? VOLL +
+					(hidden === 1 ? ' 1 davon gehört zu einem abgewählten Merkmal.' : hidden > 1 ? ` ${hidden} davon gehören zu abgewählten Merkmalen.` : '')
+			: null
+	);
+
+	/** Why the last still was not taken or shown; it stays until the next action on the stills or another feature. */
+	let note = $state<'merkmal-voll' | 'voll' | 'kein-bild' | 'zu-klein' | 'fehler' | 'stelle' | null>(null);
+	/** What a screen reader hears of a still, also while the sheet is small. A region that comes with its text would not be read out. */
+	let ansage = $state('');
+	/** The same on a phone held sideways, where the sheet is out of sight: it stands in the lower bar for a moment (spec 2, 6.4). */
+	let kurz = $state<string | null>(null);
+	const KURZ_MS = 4000;
+	let ausblenden: ReturnType<typeof setTimeout> | undefined;
+	const NICHT = 'Das Standbild wurde nicht übernommen.';
+	const SAETZE: Partial<Record<NonNullable<typeof note>, string>> = {
+		'merkmal-voll': 'Höchstens zwei Standbilder. Entferne zuerst eines.',
+		stelle: 'Diese Stelle gibt es im jetzigen Video nicht.'
+	};
+	const satz = $derived(note && SAETZE[note]);
+	/** A message in one sentence or two, without its button. */
+	const KURZ: Partial<Record<NonNullable<typeof note>, string>> = {
+		...SAETZE,
+		voll: `${NICHT} Der Speicher dieses Geräts ist voll.`,
+		'kein-bild': `${NICHT} Versuche es noch einmal.`,
+		'zu-klein': `${NICHT} Das Video ist dafür zu klein.`,
+		fehler: 'Das Standbild ließ sich nicht speichern. Versuche es noch einmal.'
+	};
+	let taking = $state(false);
+	/** The place of the stills at the current feature, their messages first. */
+	let platz: HTMLElement | undefined = $state();
+
+	// A note about a still belongs to the feature it came from.
+	$effect.pre(() => {
+		void frame.merkmal;
+		vergiss();
+	});
+
+	function vergiss(): void {
+		note = null;
+		ansage = '';
+		clearTimeout(ausblenden);
+		kurz = null;
+	}
+	onDestroy(() => clearTimeout(ausblenden));
+
+	/** The messages stand in the sheet, so it opens for them (spec 2, 6.3). Without a `neu` the report is full. */
+	async function melde(neu: typeof note): Promise<void> {
+		vergiss();
+		note = neu;
+		if (frame.quer) {
+			kurz = (neu ? KURZ[neu] : VOLL) ?? null;
+			ausblenden = setTimeout(() => (kurz = null), KURZ_MS);
+		}
+		frame.zeigeBlatt();
+		await tick();
+		ansage = (frame.quer ? kurz : neu ? satz : reportFull) ?? '';
+		// The message last: it counts where both do not fit.
+		for (const el of [platz, platz?.firstElementChild]) el?.scrollIntoView({ block: 'nearest' });
+	}
+
+	const isQuota = (error: unknown) => (error as { name?: string } | null)?.name === 'QuotaExceededError';
+	/** „Dasselbe Bild“: the same place to a hundredth of a second, as the time bar shows it. */
+	const sameTime = (a: number, b: number) => Math.round(a * 100) === Math.round(b * 100);
+
+	/**
+	 * A change of the report like any input: „geändert“ and the counter rise (spec 4.2). Not of another one that the user
+	 * has opened meanwhile.
+	 */
+	function stillsChanged(): void {
+		if (current.id === frame.id) current.session?.stillsChanged();
+		broadcast({ kind: 'reports-geaendert' });
+	}
+
+	async function takeStill(): Promise<void> {
+		const db = app.db;
+		const merkmalId = merkmal?.id;
+		if (!db || !player.video || !merkmalId || frame.nurLesen || taking) return;
+		// On the PC the button is blocked, on the phone it says why (spec 2, 6.3).
+		if (!check.ok) return frame.pc ? undefined : melde(check.grund === 'merkmal-voll' ? 'merkmal-voll' : null);
+		taking = true;
+		vergiss();
+		try {
+			const capture = await captureStill(player.video);
+			if (!capture.ok) return void melde(capture.grund);
+			const { still } = capture;
+			if (stillsOf(merkmalId).some((s) => sameTime(s.zeit, still.zeit))) {
+				ansage = 'Dieses Bild ist schon übernommen.';
+				return;
+			}
+			const record: StillRecord = {
+				reportKennung: frame.id,
+				kennung: crypto.randomUUID(),
+				merkmal: merkmalId,
+				zeit: still.zeit,
+				breite: still.breite,
+				hoehe: still.hoehe,
+				jpeg: still.blob
+			};
+			await addStill(db, record);
+			stills = [...stills, record];
+			ansage = `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
+			// Like a shutter: with the sheet small the still itself is out of sight.
+			if (!prefersReducedMotion.current) player.video?.animate({ opacity: [0.25, 1] }, 200);
+			stillsChanged();
+		} catch (error) {
+			void melde(isQuota(error) ? 'voll' : 'fehler');
+		} finally {
+			taking = false;
+		}
+	}
+
+	async function removeStill(still: StillRecord): Promise<void> {
+		const db = app.db;
+		if (!db || frame.nurLesen) return;
+		vergiss();
+		try {
+			await deleteStill(db, still.reportKennung, still.kennung);
+			stills = stills.filter((s) => s.kennung !== still.kennung);
+			stillsChanged();
+		} catch {
+			void melde('fehler');
+		}
+	}
+
+	function jump(still: StillRecord): void {
+		if (!player.video) return;
+		if (!canJumpTo(still.zeit, player.duration)) return void melde('stelle');
+		vergiss();
+		player.seekTo(still.zeit, true);
+	}
+
+	/** The window of the sheet on the phone. */
+	let fenster: HTMLElement | undefined = $state();
+	const zu = $derived(frame.faltbar && !frame.gross);
+	// Folded away it takes no focus, and the one inside would fall to the page.
+	$effect(() => {
+		const active = document.activeElement;
+		if (!zu || !(active instanceof HTMLElement) || !fenster?.contains(active)) return;
+		active.blur();
+		focusStation();
+	});
+
+	/** „H“ (spec 2, 7.5). On the phone the sheet opens for it. */
+	async function schreibe(): Promise<void> {
+		frame.zeigeBlatt();
+		await tick();
+		platz?.closest('section')?.querySelector('textarea')?.focus();
+	}
+
+	$effect(() => {
+		if (!merkmal) return;
+		frame.schreibe = schreibe;
+		frame.standbild = {
+			take: takeStill,
+			get anzahl() {
+				return own.length;
+			},
+			get gesperrt() {
+				return (frame.pc && !check.ok) || taking;
+			},
+			get grund() {
+				return reportFull ? 'standbild-voll' : undefined;
+			},
+			get marken() {
+				return own.map((s) => s.zeit);
+			},
+			get meldung() {
+				return kurz;
+			}
+		};
+		return () => (frame.standbild = frame.schreibe = null);
+	});
+</script>
+
+{#snippet meldungen()}
+	<div class="meldungen">
+		{#if satz}
+			<p>{satz}</p>
+		{:else if note === 'voll'}
+			<Message art="fehler">
+				<p><strong>Das Standbild wurde nicht übernommen.</strong> Der Speicher dieses Geräts ist voll.</p>
+				<Button variant="leise" onclick={() => openSheet('speicher')}>Speicher freigeben</Button>
+			</Message>
+		{:else if note === 'kein-bild'}
+			<Message art="warnung"><p><strong>Das Standbild wurde nicht übernommen.</strong> Das Video hat kein Bild gezeigt. Versuche es noch einmal.</p></Message>
+		{:else if note === 'zu-klein'}
+			<Message art="warnung"><p><strong>Das Standbild wurde nicht übernommen.</strong> Das Video ist dafür zu klein.</p></Message>
+		{:else if note === 'fehler'}
+			<Message art="fehler"><p>Das Standbild ließ sich nicht speichern. Versuche es noch einmal.</p></Message>
+		{/if}
+		{#if reportFull && player.src}<p id="standbild-voll">{reportFull}</p>{/if}
+	</div>
+{/snippet}
+
+{#snippet eingabe(id: string | null, jetzt: boolean)}
+	{@const n = list.findIndex((m) => m.id === id)}
+	{#if report && id && n >= 0}
+		<RatingInput
+			fassung={list[n].fassungen[report.disziplin]}
+			hinweis={report.bewertungen.find((b) => b.merkmal === id)?.hinweis ?? ''}
+			onhinweis={(value) => current.session?.edit(`hinweis:${id}`, value)}
+			onfocusin={() => frame.holeZurueck(id)}
+			onblur={saveNow}
+		>
+			{#if frame.pc && frame.feld}<p class="ruhen">Die Tasten fürs Video ruhen, solange du schreibst. Esc verlässt das Feld.</p>{/if}
+			<div {@attach jetzt && ((el) => void (platz = el))}>
+				{#if jetzt}{@render meldungen()}{/if}
+				<StillThumbs
+					stills={stillsOf(id)}
+					video={!player.src ? null : player.hoehe > player.breite ? 'hoch' : 'quer'}
+					onjump={jump}
+					onremove={frame.nurLesen ? undefined : (still) => void removeStill(still)}
+				/>
+			</div>
+		</RatingInput>
+	{/if}
+{/snippet}
+
+{#if report && merkmal && frame.pc}
+	<RatingColumn name={nameOf(frame.index)} gruppe={merkmal.gruppe}>
+		{#key merkmal.id}{@render eingabe(merkmal.id, true)}{/key}
+	</RatingColumn>
+{:else if merkmal}
+	<div class="fenster" bind:this={fenster} inert={zu}>
+		<FeatureRow>
+			{#snippet children(id, jetzt)}
+				<section aria-label={nameOf(list.findIndex((m) => m.id === id))}>{@render eingabe(id, jetzt)}</section>
+			{/snippet}
+		</FeatureRow>
+	</div>
+{:else if report}
+	<!-- Only reports of version 1.0 and report files come without a feature (spec 2, 8.2). -->
+	<section class="teil" aria-label="Merkmale">
+		{#if frame.pc}<p class="keine">Noch keine Merkmale gewählt.</p>{/if}
+		{#if !frame.nurLesen}<Button variant="leise" full aria-haspopup="dialog" onclick={() => openSheet('auswahl')}>Merkmale wählen</Button>{/if}
+	</section>
+{/if}
+<p class="sr" role="status">{ansage}</p>
+
+<style>
+	/* Its height is the one of the station in the sheet (Panel.svelte). */
+	.fenster {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+	}
+	.fenster section {
+		height: 100%;
+	}
+	.keine {
+		margin: 0;
+	}
+	.ruhen,
+	.meldungen > p {
+		font-size: 14px;
+		line-height: 1.4;
+		color: var(--color-text-muted);
+	}
+	.ruhen {
+		margin: 8px 0 0;
+	}
+	.meldungen > :global(*) {
+		margin: 10px 0 0;
+	}
+</style>

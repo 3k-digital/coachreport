@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<meta name="referrer" content="no-referrer" />
+		<!-- Manifest and symbols of the instance, served by build/manifest.ts under the same paths in every
+		     instance (src/lib/symbole.ts). Title, theme colour and noindex come from +layout.svelte.
+		     The paths start at the root, where every instance runs: the head stays when the app moves to
+		     another page, and a relative path would then point below it (ticket 94). -->
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" type="image/svg+xml" href="/symbole/favicon.svg" />
+		<link rel="apple-touch-icon" href="/symbole/apple-touch-icon.png" />
+		<script>
+			// A code chunk that fails to load reloads the page once instead of running half (spec 15): on the
+			// first visit without service worker and after `current` moved during a visit. The mark in
+			// sessionStorage holds the time of the reload; within a minute there is no second one, so a file
+			// that stays missing cannot loop.
+			(function () {
+				var KEY = 'coachreport-neu-geladen';
+				var FAILED = /dynamically imported module|Importing a module script failed|error loading dynamically imported module/i;
+				function reloadOnce() {
+					try {
+						var last = Number(sessionStorage.getItem(KEY));
+						if (last && Date.now() - last < 60000) return false;
+						sessionStorage.setItem(KEY, String(Date.now()));
+					} catch (e) {
+						return false;
+					}
+					location.reload();
+					return true;
+				}
+				addEventListener('vite:preloadError', function (event) {
+					if (reloadOnce()) event.preventDefault();
+				});
+				addEventListener('unhandledrejection', function (event) {
+					var reason = event.reason;
+					if (reason && FAILED.test(String(reason.message || reason))) reloadOnce();
+				});
+			})();
+		</script>
+		%sveltekit.head%
+		<script>
+			// The colour scheme before the first picture, so a page at night never flashes white (spec 2, 4.2). It
+			// stands after the head of the page, to find the theme-colour meta, and decides as lib/app/scheme.ts.
+			(function () {
+				var stored = null;
+				try {
+					stored = localStorage.getItem('coachreport-farbschema');
+				} catch (e) {}
+				var scheme =
+					stored === 'hell' || stored === 'dunkel' ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dunkel' : 'hell';
+				document.documentElement.setAttribute('data-schema', scheme);
+				var meta = document.querySelector('meta[name=theme-color]');
+				if (meta) meta.setAttribute('content', meta.getAttribute('data-' + scheme));
+			})();
+		</script>
+	</head>
+	<body data-sveltekit-preload-data="tap">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

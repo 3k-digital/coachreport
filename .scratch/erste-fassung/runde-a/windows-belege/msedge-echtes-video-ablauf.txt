@@ -1,0 +1,73 @@
+Edge 159.0.4402.55, 2026-12-20T10:44:21.566Z, http://localhost:8787
+### env
+    Zeit: Sun Dec 20 2026 11:44:22 GMT+0100 (Mitteleuropäische Normalzeit)
+    URL: http://localhost:8787
+    User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0
+    Erkannt: Edge, Windows
+    platform: Win32, vendor: Google Inc., maxTouchPoints: 0
+    userAgentData: {"mobile":false,"platform":"Windows","platformVersion":"19.0.0","model":"","architecture":"x86","brands":["Microsoft Edge 159.0.4402.55","Not/A)Brand 8.0.0.0","Chromium 159.0.8154.59"]}
+    display-mode: browser
+    navigator.standalone: fehlt
+    isSecureContext: true, crossOriginIsolated: false
+    Bildschirm: 1400x1000 @1, Fenster 1400x1000, Sprache de
+    online: true, Service-Worker-Steuerung: ja
+### sw
+    Registrierung: scope http://localhost:8787/, active activated, waiting nein
+    Seite gesteuert: ja, online true
+    Cache geraetetest-v2: 11 Einträge
+    Cache gt-marks: 0 Einträge
+    sw-ping: {"fromServiceWorker":true,"cache":"geraetetest-v2","installedAt":"2026-12-20T10:44:21.630Z"}
+### opfs-clear-all (66 ms)
+    OPFS geleert
+    IndexedDB geleert
+    Danach usage 0.5 MB, quota 10240.5 MB, Details {"caches":"0.5 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+
+## Zeile 10: künstliche 500 MB nach OPFS
+### opfs-write künstlich 500 MB (343 ms)
+    Geschrieben: video.bin, 500.0 MB in 265 ms (1890.4 MB/s), Größe stimmt: true
+    Vorher usage 0.5 MB, quota 10240.5 MB, Details {"caches":"0.5 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+    Nachher usage 500.5 MB, quota 10740.5 MB, Details {"caches":"0.5 MB","fileSystem":"500.0 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+    usage-Zuwachs 500.0 MB bei Dateigröße 500.0 MB
+    JS-Heap vorher 8.1 MB, Spitze 8.1 MB, nachher 8.1 MB
+### opfs-list (63 ms)
+    video.bin.done: 0.0 MB
+    video.bin: 500.0 MB
+### opfs-clear-all (96 ms)
+    OPFS geleert
+    IndexedDB geleert
+    Danach usage 0.5 MB, quota 10240.5 MB, Details {"caches":"0.5 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+
+## Zeile 11: echtes Video
+Quelle: Aktuell: DJI_0043.MP4 (video/mp4, 469.0 MB, aus Dateiwähler)
+### opfs-write gewähltes Video (649 ms)
+    … 288.0 MB von 469.0 MB
+    Geschrieben: video.bin, 469.0 MB in 516 ms (909.8 MB/s), Größe stimmt: true
+    Vorher usage 0.5 MB, quota 10240.5 MB, Details {"caches":"0.5 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+    Nachher usage 469.5 MB, quota 10709.5 MB, Details {"caches":"0.5 MB","fileSystem":"469.0 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+    usage-Zuwachs 469.0 MB bei Dateigröße 469.0 MB
+    JS-Heap vorher 5.1 MB, Spitze 5.1 MB, nachher 5.6 MB
+(Seite neu geladen)
+### opfs-list (60 ms)
+    video.bin.done: 0.0 MB
+    video.bin: 469.0 MB
+### opfs-play nach Neuladen (71 ms)
+    video.bin: 469.0 MB, Abschlussmarke: ja, Typ aus Meta: video/mp4
+    Als aktuelles Video gesetzt.
+Player nach opfs-play: bereit true, {"rs":4,"w":3840,"h":2160,"dur":25.8258,"err":null}
+Abspielen 10 s: {"sekunden":"10.0","rVFC_bilder":575,"gesamt":598,"verworfen":5,"abstand_ms_median":"16.7","abstand_ms_p95":"16.9","abstand_ms_max":"66.8","currentTime":"9.95"}
+Sprung und Einzelbild: {"sprung_mitte_ok":true,"sprung_mitte_ms":"68","info":"currentTime 13.263 s, mediaTime 13.247, Bilder 609, 3840x2160, readyState 4, Bilddauer noch nicht gemessen","schritte":[{"seeked":true,"currentTime":12.9629,"mediaTime":12.9463},{"seeked":true,"currentTime":12.9963,"mediaTime":12.9796},{"seeked":true,"currentTime":13.0296,"mediaTime":13.013},{"seeked":true,"currentTime":13.063,"mediaTime":13.0464},{"seeked":true,"currentTime":13.0964,"mediaTime":13.0797},{"seeked":true,"currentTime":13.1297,"mediaTime":13.1131},{"seeked":true,"currentTime":13.1631,"mediaTime":13.1465},{"seeked":true,"currentTime":13.1965,"mediaTime":13.1798},{"seeked":true,"currentTime":13.2298,"mediaTime":13.2132},{"seeked":true,"currentTime":13.2632,"mediaTime":13.2466}]}
+### frame-probe (215 ms)
+    canPlayType("video/mp4"): "maybe"
+    Metadaten nach 28 ms: 3840x2160, Dauer 25.83 s
+    Bild direkt nach seeked (185 ms): gezeichnet true, Helligkeit 129.6, Streuung 46.9, rVFC mediaTime 0.484
+    Ergebnis: Bild da
+### framestep (10751 ms)
+    Gemessen: 73 Bilder, Median-Bilddauer 16.68 ms (59.94 fps), kleinste 16.68 ms, größte 33.37 ms
+    Schritte: {"treffer":150,"wiederholt":0,"uebersprungen":0}
+    Verlauf (+ neues Bild, = kein neues Bild, >n übersprungen): + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +
+### video-memory (1167 ms)
+    DJI_0043.MP4 (469.0 MB): JS-Heap vorher 6.5 MB, Spitze 6.5 MB, nachher 6.5 MB
+### opfs-clear-all (83 ms)
+    OPFS geleert
+    IndexedDB geleert
+    Danach usage 0.5 MB, quota 10240.5 MB, Details {"caches":"0.5 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}

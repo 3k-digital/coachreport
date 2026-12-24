@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Coachreport">
+  <title>Coachreport, Richtung A: Buchstabe (Grundform, randabfallend, Inhalt in der sicheren Zone)</title>
+  <rect width="512" height="512" fill="#b65c25"/>
+  <!-- "C" aus Bricolage Grotesque SemiBold (SIL OFL 1.1), als Pfad -->
+  <path fill="#ffffff" transform="translate(96.4 407.8) scale(0.46 -0.46)" d="M372 -13Q297 -13 238.0 8.5Q179 30 138.0 72.5Q97 115 75.0 178.0Q53 241 53 322Q53 406 75.5 471.0Q98 536 139.0 581.5Q180 627 237.0 650.0Q294 673 364 673Q418 673 464.0 659.0Q510 645 543.5 617.5Q577 590 596.0 551.5Q615 513 616 464L498 433Q499 478 479.0 508.0Q459 538 427.5 553.0Q396 568 360 568Q328 568 296.5 555.0Q265 542 240.0 514.0Q215 486 200.0 440.5Q185 395 185 329Q185 245 209.5 193.0Q234 141 277.5 116.5Q321 92 376 92Q432 92 465.0 114.5Q498 137 513.0 174.5Q528 212 530 256L641 237Q640 185 625.0 139.0Q610 93 578.5 59.0Q547 25 496.0 6.0Q445 -13 372 -13Z"/>
+</svg>

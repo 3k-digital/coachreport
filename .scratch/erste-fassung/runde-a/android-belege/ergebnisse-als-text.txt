@@ -1,0 +1,146 @@
+Gerät: Samsung SM-G990B, Android 16, Chrome 159.0.8154.81 (Prüfer: Claude per adb/CDP, 2026-12-17)
+Coachreport Gerätetest, Ergebnisse
+Export: 2026-12-17T00:25:22.493Z (Thu Dec 17 2026 01:25:22 GMT+0100 (Mitteleuropäische Normalzeit))
+User-Agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36
+Erkannt: Chrome/Chromium, Android; display-mode browser; standalone fehlt; Touch 5
+Gerät und Betriebssystem-Version: (bitte eintragen)
+
+## Umgebung
+- [env] Gerät, Browser, Anzeige-Modus (Tickets 32, 05 (Punkte 5, 6), 12), ok, 2026-12-17T00:25:19.298Z
+    Zeit: Thu Dec 17 2026 01:25:19 GMT+0100 (Mitteleuropäische Normalzeit)
+    URL: https://test.coachreport.3k-digital.de
+    User-Agent: Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36
+    Erkannt: Chrome/Chromium, Android
+    platform: Linux armv81, vendor: Google Inc., maxTouchPoints: 5
+    userAgentData: {"mobile":true,"platform":"Android","platformVersion":"16.0.0","model":"SM-G990B","architecture":"","brands":["Google Chrome 159.0.8154.81","Not/A)Brand 8.0.0.0","Chromium 159.0.8154.81"]}
+    display-mode: browser
+    navigator.standalone: fehlt
+    isSecureContext: true, crossOriginIsolated: false
+    Bildschirm: 384x832 @2.8125, Fenster 464x836, Sprache de-DE
+    online: true, Service-Worker-Steuerung: ja
+- [features] Vorhandene Schnittstellen (Tickets 31, 21, 09), ok, 2026-12-17T00:25:19.390Z
+    indexedDB: ja
+    storage.estimate: ja
+    storage.persist: ja
+    storage.getDirectory (OPFS): ja
+    Worker: ja
+    navigator.locks: ja
+    BroadcastChannel: ja
+    serviceWorker: ja
+    caches: ja
+    navigator.share: ja
+    navigator.canShare: ja
+    showSaveFilePicker: ja
+    showOpenFilePicker: ja
+    launchQueue: ja
+    requestVideoFrameCallback: ja
+    mediaCapabilities: ja
+    VideoDecoder: ja
+    MediaRecorder: ja
+    OffscreenCanvas: ja
+    clipboard.writeText: ja
+    BeforeInstallPromptEvent: ja
+    navigator.install: nein
+    navigator.userActivation: ja
+    crypto.subtle: ja
+    FileSystemFileHandle.createWritable (Hauptthread): ja
+    performance.memory: ja
+    Notification: ja
+    PushManager: ja
+    navigator.wakeLock: ja
+    Im Worker: {"getDirectory":true,"createSyncAccessHandle":true,"createWritable":true,"move":false,"syncHandleWriteBytes":3,"syncHandleSize":3,"syncHandleWorks":true}
+
+## Speicher
+- [estimate] navigator.storage.estimate() (Tickets 22, 32, 02), ok, 2026-12-17T00:25:19.394Z
+    usage 0.6 MB, quota 10240.6 MB, Details {"caches":"0.6 MB","indexedDB":"0.0 MB","serviceWorkerRegistrations":"0.0 MB"}
+- [persisted] persisted() abfragen (Tickets 22, 32, 02), ok, 2026-12-17T00:25:19.395Z
+    persisted(): true (display-mode browser)
+- [persist] persist() anfragen: nicht ausgeführt
+- [mark-set] Speicher-Marke setzen: nicht ausgeführt
+- [mark-read] Speicher-Marken lesen (Tickets 22, 32, 05 (Punkte 8, 9)), ok, 2026-12-17T00:25:19.401Z
+    Dieses Fenster: display-mode browser
+    IndexedDB: leer
+    localStorage: leer
+    OPFS: leer
+    Cache Storage: leer
+- [idb-blob-save] Video als Blob in IndexedDB speichern: nicht ausgeführt
+- [idb-blob-load] Blob aus IndexedDB lesen und abspielen: nicht ausgeführt
+- [idb-chunks-save] Video gestückelt in IndexedDB speichern (8 MB je Stück): nicht ausgeführt
+- [idb-chunks-load] Gestückeltes Video lesen und abspielen: nicht ausgeführt
+- [opfs-write] Video über createSyncAccessHandle() im Worker nach OPFS schreiben: nicht ausgeführt
+- [opfs-play] Video aus OPFS mit getFile() abspielen: nicht ausgeführt
+- [opfs-abort] Abbruch mitten im Schreiben: nicht ausgeführt
+- [opfs-list] OPFS-Inhalt und halbe Dateien (Tickets 47 (Punkt 4)), ok, 2026-12-17T00:25:19.402Z
+    OPFS leer
+- [opfs-clean] Halbe Dateien löschen: nicht ausgeführt
+- [opfs-fill] Speicher voll: schreiben bis zum Fehler: nicht ausgeführt
+- [idb-delete-full] Löschen bei vollem Speicher: Video entfernen und Report löschen: nicht ausgeführt
+- [opfs-clear-all] Alle Testdaten löschen (OPFS, IndexedDB, Marken, Cache): nicht ausgeführt
+- [locks] Web Locks: Bearbeiten-Sperre: nicht ausgeführt
+- [broadcast] BroadcastChannel zwischen Fenstern: nicht ausgeführt
+
+## Dateien teilen, speichern, öffnen
+- [share] Datei teilen: canShare() und share() (Tickets 23, 03 (Punkte 2, 3, 7), 24, 10), ok, 2026-12-17T00:25:04.876Z
+    Datei: Report-Test-2026-12-16.coachreport.txt, text/plain, 7.8 MB, erzeugt in 131 ms
+    canShare({files}): true
+    userActivation.isActive vor share(): true
+    share(): AbortError: Share canceled nach 27716 ms
+    Nach Rückkehr: Seite sichtbar visible, display-mode browser
+- [download] Datei speichern per <a download> (Tickets 23, 03 (Punkte 1, 4, 6, 7), 24, 10), ok, 2026-12-17T00:22:51.717Z
+    Ausgelöst: Report-Test-2026-12-16.pdf, Blob-Typ application/pdf, 0.0 MB
+    SHA-256: dc03a99d0b55033813d55fe527c274494a6f48a3e3a103cbae49ba0e94f71d60
+    Ob ein Dialog kam, wo die Datei liegt und wie sie heißt, bitte als Notiz festhalten.
+- [report-file] Report-Datei erzeugen (JSON mit 34 Standbildern als .coachreport.txt): nicht ausgeführt
+- [pdf-full] Voll-PDF mit jsPDF erzeugen, optional sofort teilen: nicht ausgeführt
+- [pick-a] Dateiwähler (a) accept=".coachreport": nicht ausgeführt
+- [pick-b] Dateiwähler (b) accept=".coachreport,.json": nicht ausgeführt
+- [pick-c] Dateiwähler (c) accept=".coachreport,application/octet-stream": nicht ausgeführt
+- [pick-d] Dateiwähler (d) accept=(ohne): nicht ausgeführt
+- [pick-e] Dateiwähler (e) accept=".txt,text/plain": nicht ausgeführt
+- [launchqueue] file_handlers: Ankunft in launchQueue (Tickets 23, 03 (Punkt 10)), ok, 2026-12-17T00:25:19.402Z
+    launchQueue vorhanden, keine Datei empfangen
+- [clipboard] Adresse kopieren: nicht ausgeführt
+
+## Video, Standbild, Einzelbildschritt
+- [video-pick] Video wählen: nicht ausgeführt
+- [player] Abspielen, Springen, Einzelbild: nicht ausgeführt
+- [canplay] canPlayType und decodingInfo (Tickets 26, 04 (Punkte 1, 2), 11), ok, 2026-12-17T00:25:19.404Z
+    canPlayType(video/mp4): "maybe"
+    canPlayType(video/mp4; codecs="avc1.42E01E"): "probably"
+    canPlayType(video/mp4; codecs="avc1.640028"): "probably"
+    canPlayType(video/mp4; codecs="avc1.640028, mp4a.40.2"): "probably"
+    canPlayType(video/mp4; codecs="hvc1.1.6.L93.B0"): "probably"
+    canPlayType(video/mp4; codecs="hev1.1.6.L93.B0"): "probably"
+    canPlayType(video/mp4; codecs="hvc1.2.4.L153.B0"): "probably"
+    canPlayType(video/mp4; codecs="dvh1.08.07"): ""
+    canPlayType(video/quicktime): ""
+    canPlayType(video/quicktime; codecs="hvc1"): ""
+    canPlayType(video/webm; codecs="vp8"): "probably"
+    canPlayType(video/webm; codecs="vp9"): "probably"
+    canPlayType(video/mp4; codecs="av01.0.05M.08"): "probably"
+    canPlayType(video/mp2t): ""
+    canPlayType(video/x-matroska): "maybe"
+    canPlayType(audio/mp4; codecs="mp4a.40.2"): "probably"
+    decodingInfo H.264 1080p30: supported true, smooth true, powerEfficient true
+    decodingInfo HEVC Main 1080p30: supported true, smooth true, powerEfficient true
+    decodingInfo HEVC Main10 4K60 HLG: supported true, smooth true, powerEfficient true
+    decodingInfo VP9 1080p30: supported true, smooth true, powerEfficient true
+    decodingInfo AV1 1080p30: supported true, smooth true, powerEfficient false
+- [frame-probe] Bildprobe: zeigt der Browser wirklich ein Bild?: nicht ausgeführt
+- [still] Standbild vom angezeigten Bild: nicht ausgeführt
+- [still-noplay] Erstes Standbild ohne vorheriges play(): nicht ausgeführt
+- [seeked-vs-rvfc] Bild nach seeked gegen Bild nach requestVideoFrameCallback: nicht ausgeführt
+- [framestep] Einzelbildschritt über gemessene Bilddauer: nicht ausgeführt
+- [video-memory] Arbeitsspeicher beim Laden des Videos: nicht ausgeführt
+
+## Installation und Offline
+- [sw] Service Worker und Offline-Vorrat (Tickets 32, 05 (Punkte 7, 11), 12), ok, 2026-12-17T00:25:19.422Z
+    Registrierung: scope https://test.coachreport.3k-digital.de/, active activated, waiting nein
+    Seite gesteuert: ja, online true
+    Cache geraetetest-v2: 11 Einträge
+    Cache gt-marks: 0 Einträge
+    sw-ping: {"fromServiceWorker":true,"cache":"geraetetest-v2","installedAt":"2026-12-17T00:25:19.055Z"}
+- [install] Installieren aus der Seite: was bietet der Browser an? (Tickets 05, 12), ok, 2026-12-17T00:25:19.422Z
+    beforeinstallprompt empfangen: nein, appinstalled: false, navigator.install: nein
+    display-mode browser, navigator.standalone fehlt
+- [install-prompt] Installieren auslösen: nicht ausgeführt
