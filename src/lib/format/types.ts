@@ -1,3 +1,5 @@
+import type { Bearbeitung } from '#lib/video/still.ts';
+
 export type Fassung = { fassung: string; kurz: string; fehler: string };
 export type CatalogMerkmal = { id: string; gruppe: string; fassungen: Record<string, Fassung> };
 export type Catalog = {
@@ -18,5 +20,19 @@ export type ReportData = {
 
 export type ReportRecord = ReportData & { format: 1; videoVerweis: string | null; zaehler: number };
 export type StillEntry = { kennung: string; merkmal: string; zeit: number; breite: number; hoehe: number; jpeg: string };
-export type StillRecord = { reportKennung: string; kennung: string; merkmal: string; zeit: number; breite: number; hoehe: number; jpeg: Blob };
+/**
+ * What a still can be edited again from, on this device only: the whole frame and what the editor made of it. Report
+ * files go without it (spec 3), and so do stills from before version 1.2.
+ */
+export type StillSource = { bild: Blob; bearbeitung: Bearbeitung };
+export type StillRecord = {
+	reportKennung: string;
+	kennung: string;
+	merkmal: string;
+	zeit: number;
+	breite: number;
+	hoehe: number;
+	jpeg: Blob;
+	quelle?: StillSource;
+};
 export type ReportFile = { info: string; format: 1; app: string; instanz: string; erstellt: string; report: ReportData; standbilder: StillEntry[] };

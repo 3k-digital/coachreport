@@ -8,7 +8,7 @@
 	import { useFrame } from '#lib/report/frame.svelte.ts';
 	import { selected } from '#lib/rules.ts';
 	import { broadcast } from '#lib/storage/channel.ts';
-	import { addStill, deleteStill, listStills } from '#lib/storage/stills.ts';
+	import { addStill, deleteStill, listStills, replaceStill } from '#lib/storage/stills.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import FeatureRow from '#lib/ui/FeatureRow.svelte';
 	import { focusStation } from '#lib/ui/focus.ts';
@@ -19,7 +19,7 @@
 	import StillEditor from '#lib/ui/StillEditor.svelte';
 	import StillThumbs from '#lib/ui/StillThumbs.svelte';
 	import { canJumpTo } from '#lib/video/frame.ts';
-	import { canCapture, encodeStill, releaseFrame, takeFrame, UNBEARBEITET, type Bearbeitung, type Frame } from '#lib/video/still.ts';
+	import { canCapture, encodeSource, encodeStill, frameOf, releaseFrame, takeFrame, UNBEARBEITET, type Bearbeitung, type Frame } from '#lib/video/still.ts';
 
 	// „Bewerten“ (spec 2, 6.1 and 6.3; spec 1, 5.5): the input of one feature at a time. The frame knows which one,
 	// because it stays through the other stations; on the phone the traffic light and the short title belong to it too.
@@ -38,7 +38,7 @@
 	// ---- Stills (spec 5.5).
 
 	// Read again with every change of the stored report: another window may take or remove some (spec 4.8).
-	let stills = $state<StillRecord[]>([]);
+	let stills = $state.raw<StillRecord[]>([]);
 	$effect(() => {
 		const db = app.db;
 		void current.stored;
@@ -62,7 +62,7 @@
 	);
 
 	/** Why the last still was not taken or shown; it stays until the next action on the stills or another feature. */
-	let note = $state<'merkmal-voll' | 'voll' | 'kein-bild' | 'zu-klein' | 'fehler' | 'stelle' | null>(null);
+	let note = $state<'merkmal-voll' | 'voll' | 'kein-bild' | 'zu-klein' | 'fehler' | 'stelle' | 'oeffnen' | null>(null);
 	/** What a screen reader hears of a still, also while the sheet is small. A region that comes with its text would not be read out. */
 	let ansage = $state('');
 	/** The same on a phone held sideways, where the sheet is out of sight: it stands in the lower bar for a moment (spec 2, 6.4). */
@@ -72,7 +72,8 @@
 	const NICHT = 'Das Standbild wurde nicht übernommen.';
 	const SAETZE: Partial<Record<NonNullable<typeof note>, string>> = {
 		'merkmal-voll': 'Höchstens zwei Standbilder. Entferne zuerst eines.',
-		stelle: 'Diese Stelle gibt es im jetzigen Video nicht.'
+		stelle: 'Diese Stelle gibt es im jetzigen Video nicht.',
+		oeffnen: 'Das Standbild ließ sich nicht öffnen. Versuche es noch einmal.'
 	};
 	const satz = $derived(note && SAETZE[note]);
 	/** A message in one sentence or two, without its button. */
@@ -129,15 +130,35 @@
 		broadcast({ kind: 'reports-geaendert' });
 	}
 
-	/** The frame in the editor and the feature it is for; null while there is none. */
-	let offen = $state.raw<{ bild: Frame; merkmal: string } | null>(null);
+	/** What the editor works on: a new still, or one that the report has (`alt`). */
+	type Arbeit = {
+		bild: Frame;
+		merkmal: string;
+		alt: StillRecord | null;
+		/** The whole frame as it is stored, if it is. */
+		quelle: Blob | null;
+		anfang: Bearbeitung;
+		/** Tells it from other work. */
+		schluessel: string;
+	};
+	let offen = $state.raw<Arbeit | null>(null);
 	let bearbeitung = $state.raw<Bearbeitung>(UNBEARBEITET);
 	let speichert = $state(false);
-	/** What was left in the editor without „Übernehmen“: Back is quickly touched, and the same frame goes on there. */
-	let liegen: { merkmal: string; zeit: number; bearbeitung: Bearbeitung } | null = null;
+	/** What was left in the editor without „Übernehmen“: Back is quickly touched, and the same picture goes on there. */
+	let liegen: { schluessel: string; bearbeitung: Bearbeitung } | null = null;
 	/** The slide of the sheet: until then the frame is still on the screen. */
 	const BOGEN_MS = 300;
 	let raeumen: ReturnType<typeof setTimeout> | undefined;
+
+	async function oeffne(arbeit: Arbeit): Promise<void> {
+		player.video?.pause();
+		raeumeWeg();
+		bearbeitung = liegen?.schluessel === arbeit.schluessel ? liegen.bearbeitung : arbeit.anfang;
+		offen = arbeit;
+		await openSheet('standbild');
+		// The user went somewhere else meanwhile.
+		if (!sheets.has('standbild')) raeumeWeg();
+	}
 
 	/** „Standbild“ takes the frame and opens the editor; the report gets the still with „Übernehmen“. */
 	async function takeStill(): Promise<void> {
@@ -156,15 +177,26 @@
 				ansage = 'Dieses Bild ist schon übernommen.';
 				return;
 			}
-			player.video?.pause();
-			raeumeWeg();
-			bearbeitung = liegen?.merkmal === merkmalId && sameTime(liegen.zeit, zeit) ? liegen.bearbeitung : UNBEARBEITET;
-			offen = { bild: taken.frame, merkmal: merkmalId };
-			await openSheet('standbild');
-			// The user went somewhere else meanwhile.
-			if (!sheets.has('standbild')) raeumeWeg();
+			const schluessel = `${merkmalId} ${Math.round(zeit * 100)}`;
+			await oeffne({ bild: taken.frame, merkmal: merkmalId, alt: null, quelle: null, anfang: UNBEARBEITET, schluessel });
 		} catch {
 			void melde('fehler');
+		} finally {
+			taking = false;
+		}
+	}
+
+	/** A still that came without its frame, from a report file or an older version, is edited as it is. */
+	async function editStill(alt: StillRecord): Promise<void> {
+		if (!app.db || frame.nurLesen || taking) return;
+		taking = true;
+		vergiss();
+		try {
+			const quelle = alt.quelle?.bild ?? alt.jpeg;
+			const bild = await frameOf(quelle, alt.zeit);
+			await oeffne({ bild, merkmal: alt.merkmal, alt, quelle, anfang: alt.quelle?.bearbeitung ?? UNBEARBEITET, schluessel: alt.kennung });
+		} catch {
+			void melde('oeffnen');
 		} finally {
 			taking = false;
 		}
@@ -186,7 +218,7 @@
 		bogenOffen = jetzt;
 		if (jetzt) return;
 		untrack(() => {
-			if (offen) liegen = { merkmal: offen.merkmal, zeit: offen.bild.zeit, bearbeitung };
+			if (offen) liegen = { schluessel: offen.schluessel, bearbeitung };
 			raeumen = setTimeout(raeumeWeg, BOGEN_MS);
 		});
 	});
@@ -194,8 +226,8 @@
 	async function uebernimm(): Promise<void> {
 		const db = app.db;
 		if (!db || !offen || speichert) return;
-		if (frame.nurLesen) return closeSheet('standbild');
-		const { bild, merkmal: merkmalId } = offen;
+		const { bild, merkmal: merkmalId, alt, anfang } = offen;
+		if (frame.nurLesen || (alt && bearbeitung === anfang)) return closeSheet('standbild');
 		speichert = true;
 		let neu: typeof note = null;
 		try {
@@ -214,9 +246,19 @@
 				hoehe: still.hoehe,
 				jpeg: still.blob
 			};
-			await addStill(db, record);
-			stills = [...stills, record];
-			ansage = `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
+			const speichere = (s: StillRecord) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s));
+			const quelle = offen.quelle ?? (await encodeSource(bild));
+			if (quelle) record.quelle = { bild: quelle, bearbeitung };
+			try {
+				await speichere(record);
+			} catch (error) {
+				// The still counts more than editing it again, and it is much smaller.
+				if (!isQuota(error) || !record.quelle) throw error;
+				delete record.quelle;
+				await speichere(record);
+			}
+			stills = [...stills.filter((s) => s !== alt), record];
+			ansage = alt ? 'Standbild geändert' : `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
 			stillsChanged();
 		} catch (error) {
 			neu = isQuota(error) ? 'voll' : 'fehler';
@@ -332,6 +374,7 @@
 					stills={stillsOf(id)}
 					video={!player.src ? null : player.hoehe > player.breite ? 'hoch' : 'quer'}
 					onjump={jump}
+					onedit={frame.nurLesen ? undefined : (still) => void editStill(still)}
 					onremove={frame.nurLesen ? undefined : (still) => void removeStill(still)}
 				/>
 			</div>

@@ -14,11 +14,12 @@
 		/** The shape of the video, for the frames; null where no still can be taken. */
 		video: 'hoch' | 'quer' | null;
 		onjump: (still: StillRecord) => void;
-		/** Missing while the report is only shown. */
+		/** Both are missing while the report is only shown. */
+		onedit?: (still: StillRecord) => void;
 		onremove?: (still: StillRecord) => void;
 	};
 
-	let { stills, video, onjump, onremove }: Props = $props();
+	let { stills, video, onjump, onedit, onremove }: Props = $props();
 
 	const frei = $derived(video !== null && !!onremove && stills.length < LIMITS.standbilderJeMerkmal);
 
@@ -56,17 +57,31 @@
 				{/if}
 				<div class={['daten', { quer: s.breite >= s.hoehe }]}>
 					<span>{zeit}</span>
-					{#if onremove}
-						<button
-							type="button"
-							class="weg"
-							aria-label="Standbild bei {zeit} entfernen"
-							onclick={(event) => {
-								onremove(s);
-								releaseAfterPointer(event);
-							}}><Icon name="weg" size={20} /></button
-						>
-					{/if}
+					<div>
+						{#if onedit}
+							<button
+								type="button"
+								class="knopf"
+								aria-label="Standbild bei {zeit} bearbeiten"
+								aria-haspopup="dialog"
+								onclick={(event) => {
+									onedit(s);
+									releaseAfterPointer(event);
+								}}><Icon name="stift" size={20} /></button
+							>
+						{/if}
+						{#if onremove}
+							<button
+								type="button"
+								class="knopf"
+								aria-label="Standbild bei {zeit} entfernen"
+								onclick={(event) => {
+									onremove(s);
+									releaseAfterPointer(event);
+								}}><Icon name="weg" size={20} /></button
+							>
+						{/if}
+					</div>
 				</div>
 			</li>
 		{/each}
@@ -82,6 +97,7 @@
 
 <style>
 	ul {
+		container-type: inline-size;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 12px;
@@ -126,6 +142,9 @@
 	.daten.quer {
 		height: 63px;
 	}
+	.daten div {
+		display: flex;
+	}
 	.daten span {
 		padding-left: 8px;
 		font-family: var(--font-mono);
@@ -135,7 +154,7 @@
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text);
 	}
-	.weg {
+	.knopf {
 		display: grid;
 		place-items: center;
 		width: var(--ziel-klein);
@@ -146,8 +165,32 @@
 		color: var(--color-text-muted);
 	}
 	@media (hover: hover) {
-		.weg:hover {
+		.knopf:hover {
 			color: var(--color-text-strong);
+		}
+	}
+	/* On the phone a landscape picture has room for one button beside it: one above the other, and the time below the picture. */
+	@container (max-width: 380px) {
+		li:has(.bild.quer) {
+			display: grid;
+			grid-template-columns: minmax(0, 112px) auto;
+			justify-content: start;
+			align-items: start;
+		}
+		.bild.quer {
+			width: 100%;
+			height: auto;
+		}
+		.daten.quer {
+			display: contents;
+		}
+		.daten.quer span {
+			grid-area: 2 / 1;
+			padding: 0;
+		}
+		.daten.quer div {
+			grid-area: 1 / 2 / span 2;
+			flex-direction: column;
 		}
 	}
 	/* The four corners of a frame. */

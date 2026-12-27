@@ -2,7 +2,7 @@
 	export type IconName =
 		| 'links' | 'rechts' | 'auf' | 'ab' | 'winkel' | 'plus' | 'haken' | 'fehler' | 'warn' | 'info' | 'drehen' | 'video' | 'weg' | 'hoch' | 'zu'
 		| 'abspielen' | 'pause' | 'bild-zurueck' | 'bild-vor' | 'kamera' | 'datei' | 'teilen' | 'holen' | 'menue' | 'inhalt' | 'griff'
-		| 'bewegen' | 'linie' | 'pfeil' | 'kreis' | 'rueckgaengig';
+		| 'bewegen' | 'linie' | 'pfeil' | 'kreis' | 'rueckgaengig' | 'stift';
 </script>
 
 <script lang="ts">
@@ -71,6 +71,8 @@
 		<circle cx="12" cy="12" r="8" />
 	{:else if name === 'rueckgaengig'}
 		<path d="M9 4L4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11H8" />
+	{:else if name === 'stift'}
+		<path d="M4 20v-4.5L15.5 4 20 8.5 8.5 20zM12.5 7l4.5 4.5" />
 	{:else if name === 'drehen'}
 		<path d="M3 9h10v12H3zM7 18h2M9 3h2a8 8 0 0 1 8 8v3M16 11l3 3 3-3" />
 	{/if}

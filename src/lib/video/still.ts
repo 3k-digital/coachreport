@@ -23,6 +23,8 @@ export type CaptureCheck = { ok: true } | { ok: false; grund: 'merkmal-voll' | '
 
 /** JPEG qualities in order: 0.85, then down in steps of 0.1 to 0.4. */
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.4];
+/** Of the whole frame kept for editing: a part of it is encoded once more. */
+const SOURCE_QUALITY = 0.92;
 /** Once the lowest quality is still too large, the long edge shrinks by 10 % per step. */
 const EDGE_FACTOR = 0.9;
 
@@ -83,6 +85,24 @@ export async function takeFrame(video: HTMLVideoElement): Promise<{ ok: true; fr
 	return { ok: true, frame: { bild: full[0], zeit } };
 }
 
+/** The whole frame for editing the still again; null if the browser cannot encode it. */
+export function encodeSource({ bild }: Frame): Promise<Blob | null> {
+	return toJpeg(bild, SOURCE_QUALITY);
+}
+
+/** The frame a still was made of, as `encodeSource` kept it; also a still itself, where there is nothing else. */
+export async function frameOf(jpeg: Blob, zeit: number): Promise<Frame> {
+	const image = await createImageBitmap(jpeg);
+	try {
+		const full = canvasOf(image.width, image.height);
+		if (!full) throw new Error('no canvas for the still');
+		full[1].drawImage(image, 0, 0);
+		return { bild: full[0], zeit };
+	} finally {
+		image.close();
+	}
+}
+
 /** Gives the memory of a frame back at once: iOS keeps that of a dropped canvas for a while. */
 export function releaseFrame({ bild }: Frame): void {
 	bild.width = bild.height = 0;
@@ -91,9 +111,11 @@ export function releaseFrame({ bild }: Frame): void {
 /** The still: the chosen part of a frame with its marks, as JPEG with at most 960 px on the long edge and at most 300 KB. */
 export async function encodeStill({ bild, zeit }: Frame, { ausschnitt, markierungen }: Bearbeitung = UNBEARBEITET): Promise<Capture> {
 	const feld = feldVon(ausschnitt, { breite: bild.width, hoehe: bild.height });
-	const [breite, hoehe] = stillSize(feld.b, feld.h);
+	// A small part has few px. The fine lines of the marks need more, so with them it gets as large as the whole frame would.
+	const [breite, hoehe] = markierungen.length ? stillSize(bild.width, bild.height) : stillSize(feld.b, feld.h);
 	const full = canvasOf(breite, hoehe);
 	if (!full) return KEIN_BILD;
+	full[1].imageSmoothingQuality = 'high';
 	full[1].drawImage(bild, feld.x, feld.y, feld.b, feld.h, 0, 0, breite, hoehe);
 	if (markierungen.length) zeichneMarken(full[1], markierungen, feld, breite, hoehe);
 	for (const quality of QUALITIES) {
