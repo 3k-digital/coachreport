@@ -341,7 +341,7 @@
 
 {#snippet editor()}
 	<Sheet name="standbild" title="Standbild" voll busy={speichert}>
-		{#if offen}<StillEditor bild={offen.bild.bild} bind:bearbeitung busy={speichert} onfertig={uebernimm} />{/if}
+		{#key offen}{#if offen}<StillEditor bild={offen.bild.bild} bind:bearbeitung busy={speichert} onfertig={uebernimm} />{/if}{/key}
 	</Sheet>
 {/snippet}
 
