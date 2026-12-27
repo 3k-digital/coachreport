@@ -8,15 +8,13 @@ export type Markierung = { art: Art; von: Punkt; bis: Punkt };
 /** What a finger took hold of. */
 export type Griff = { index: number; teil: 'von' | 'bis' | 'ganz' };
 
-/** No colour of the traffic light and none that snow, sky or a forest has; the white edge carries it on dark clothes. */
+/** No colour of the traffic light and none that snow, sky or a forest has. */
 export const FARBE = '#d4007a';
-const KANTE = '#ffffff';
-/** Width of the stroke and of its edge, as parts of the long edge of the picture: 0.7 mm on a landscape still in the PDF. */
-const STRICH = 0.008;
-const RAND = 0.0032;
+/** Width of the stroke as a part of the long edge of the picture: 0.35 mm on a landscape still in the PDF. */
+const STRICH = 0.004;
 /** The head of an arrow in widths of its stroke. */
-const SPITZE_LANG = 4.6;
-const SPITZE_BREIT = 2.3;
+const SPITZE_LANG = 6;
+const SPITZE_BREIT = 2.5;
 
 const weg = (a: Punkt, b: Punkt) => Math.hypot(b.x - a.x, b.y - a.y);
 
@@ -66,49 +64,35 @@ export function griffBei(marken: Markierung[], p: Punkt, radius: number): Griff 
 
 /** Draws the marks over the part `feld` of the frame that fills a picture of `breite` x `hoehe`. */
 export function zeichneMarken(ctx: CanvasRenderingContext2D, marken: Markierung[], feld: Feld, breite: number, hoehe: number): void {
-	const lang = Math.max(breite, hoehe);
-	const strich = lang * STRICH;
-	const rand = 2 * lang * RAND;
+	const strich = Math.max(breite, hoehe) * STRICH;
 	const ort = (p: Punkt): Punkt => ({ x: ((p.x - feld.x) * breite) / feld.b, y: ((p.y - feld.y) * hoehe) / feld.h });
 	ctx.save();
 	ctx.lineCap = 'round';
-	ctx.lineJoin = 'round';
-	const formen = marken.map((m) => {
-		const [a, b] = [ort(m.von), ort(m.bis)];
-		const r = weg(a, b);
-		const linie = new Path2D();
-		const spitze = new Path2D();
-		if (m.art === 'kreis') linie.arc(a.x, a.y, r, 0, 2 * Math.PI);
-		else {
-			let ende = b;
-			if (m.art === 'pfeil' && r > 0) {
-				const kopf = Math.min(SPITZE_LANG * strich, r);
-				const halb = (SPITZE_BREIT / SPITZE_LANG) * kopf;
-				const [ux, uy] = [(b.x - a.x) / r, (b.y - a.y) / r];
-				ende = { x: b.x - ux * kopf, y: b.y - uy * kopf };
-				spitze.moveTo(b.x, b.y);
-				spitze.lineTo(ende.x - uy * halb, ende.y + ux * halb);
-				spitze.lineTo(ende.x + uy * halb, ende.y - ux * halb);
-				spitze.closePath();
-			}
-			linie.moveTo(a.x, a.y);
-			linie.lineTo(ende.x, ende.y);
-		}
-		return { linie, spitze };
-	});
-	// The edges of all marks first: they would cut into the colour where two lines meet at a knee, or shaft and head.
-	ctx.strokeStyle = KANTE;
-	for (const { linie, spitze } of formen) {
-		ctx.lineWidth = strich + rand;
-		ctx.stroke(linie);
-		ctx.lineWidth = rand;
-		ctx.stroke(spitze);
-	}
 	ctx.strokeStyle = ctx.fillStyle = FARBE;
 	ctx.lineWidth = strich;
-	for (const { linie, spitze } of formen) {
-		ctx.stroke(linie);
-		ctx.fill(spitze);
+	for (const m of marken) {
+		const [a, b] = [ort(m.von), ort(m.bis)];
+		const r = weg(a, b);
+		ctx.beginPath();
+		if (m.art === 'kreis') {
+			ctx.arc(a.x, a.y, r, 0, 2 * Math.PI);
+			ctx.stroke();
+			continue;
+		}
+		const kopf = m.art === 'pfeil' ? Math.min(SPITZE_LANG * strich, r) : 0;
+		const [ux, uy] = r > 0 ? [(b.x - a.x) / r, (b.y - a.y) / r] : [0, 0];
+		// The shaft ends where the head begins, or its round end would blunt the tip.
+		const ende = { x: b.x - ux * kopf, y: b.y - uy * kopf };
+		ctx.moveTo(a.x, a.y);
+		ctx.lineTo(ende.x, ende.y);
+		ctx.stroke();
+		if (!kopf) continue;
+		const halb = (SPITZE_BREIT / SPITZE_LANG) * kopf;
+		ctx.beginPath();
+		ctx.moveTo(b.x, b.y);
+		ctx.lineTo(ende.x - uy * halb, ende.y + ux * halb);
+		ctx.lineTo(ende.x + uy * halb, ende.y - ux * halb);
+		ctx.fill();
 	}
 	ctx.restore();
 }
