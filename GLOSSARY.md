@@ -143,6 +143,14 @@ _Avoid_: Kommentar, Anmerkung
 Ein aus dem Video übernommenes Einzelbild, das zu genau einem Merkmal eines Reports gehört und seinen Zeitpunkt im Video kennt.
 _Avoid_: Bild, Screenshot, Frame
 
+**Ausschnitt**:
+Der Teil des Videobilds, den ein Standbild zeigt. Er hat immer die Form des Videos.
+_Avoid_: Zuschnitt, Crop
+
+**Markierung**:
+Eine Linie, ein Pfeil oder ein Kreis auf einem Standbild, der eine Stelle am Körper oder am Gerät zeigt.
+_Avoid_: Zeichnung, Annotation
+
 **Gesamtbild**:
 Freitext je Report mit einer kurzen Einschätzung der ganzen Fahrt. Nicht zu verwechseln mit der gleichnamigen Merkmalsgruppe des Katalogs.
 

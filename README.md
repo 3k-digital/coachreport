@@ -95,6 +95,7 @@ Unter `.scratch/` und `docs/` liegen Planungsnotizen und Entscheidungen, `CLAUDE
 
 - Der Einzelbildschritt trifft nicht jedes Bild: Im Test gab es bei fester Bildrate höchstens eine Wiederholung in 150 Schritten, bei wechselnder Bildrate drei Fehlschritte.
 - Ein Standbild von einem HDR-Video kann blasser wirken als das Video.
+- Ausschnitt und Markierungen eines Standbilds bleiben nur auf dem Gerät änderbar, auf dem es entstanden ist. Die Report-Datei enthält das fertige Bild.
 - Camcorder-Dateien (`.mts`) spielen nicht ab.
 - Die Tasten 1 bis 4, H, S und Z lassen sich nicht abschalten oder umlegen. In einem Textfeld ruhen sie.
 - Am quer gehaltenen Handy lässt sich nur bewerten. Hinweise schreiben und alle anderen Seiten brauchen das Hochformat.

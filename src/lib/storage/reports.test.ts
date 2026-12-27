@@ -5,7 +5,7 @@ import { openDb } from './db.ts';
 import {
 	clearVideoRef, createIfAbsent, deleteReport, getReport, listReports, replaceReport, saveReport, setVideoRef
 } from './reports.ts';
-import { addStill, deleteStill, listStills } from './stills.ts';
+import { addStill, deleteStill, listStills, replaceStill } from './stills.ts';
 import { getPrefs, setPrefs } from './settings.ts';
 import { freshIndexedDb, still } from './testing.ts';
 
@@ -111,6 +111,14 @@ describe('reports', () => {
 		await addStill(db, still('r1', 's1'));
 		const [s] = await listStills(db, 'r1');
 		expect(await s.jpeg.text()).toBe('s1');
+	});
+
+	test('replaceStill puts the edited still in the place of the old one, or leaves that', async () => {
+		await createIfAbsent(db, record('r1'), [still('r1', 'a'), still('r1', 'b')]);
+		await replaceStill(db, 'a', still('r1', 'c'));
+		expect((await listStills(db, 'r1')).map((s) => s.kennung)).toEqual(['b', 'c']);
+		await expect(replaceStill(db, 'b', still('r1', 'c'))).rejects.toThrow();
+		expect((await listStills(db, 'r1')).map((s) => s.kennung)).toEqual(['b', 'c']);
 	});
 
 	test('deleteReport removes the stills of that report only', async () => {

@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import type { ReportRecord } from '../../src/lib/format/types.ts';
-import { allReports, openApp, openContent, openNew, opfsExists, rememberDiscipline, REPORT_ID, seedReport, slowSession, slowVideoCheck, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
+import { accept, allReports, openApp, openContent, openNew, opfsExists, rememberDiscipline, REPORT_ID, seedReport, slowSession, slowVideoCheck, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
 
 // Spec 4.4, 4.8, 5.1 to 5.3, 6.9 and spec 2, 6.1: the open report and its station „Fahrt“ with the details and the video.
 // Spec 18: „Mit offenem Report trägt keine ausgehende Anfrage die Kennung.“
@@ -446,6 +446,7 @@ test.describe('a report whose session opens late, as on a slow device: what show
 			async (page) => {
 				await videoReady(page);
 				await page.keyboard.press('s');
+				await accept(page);
 				await expect(page.getByTestId('still-thumb')).toHaveCount(1);
 			},
 			(r) => r.geaendert !== OLD,

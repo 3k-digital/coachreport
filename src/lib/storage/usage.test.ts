@@ -34,6 +34,12 @@ describe('usageOf', () => {
 		expect(usageOf(r, stills)).toBe(8000 + recordBytes(r));
 	});
 
+	test('counts the whole frame a still was made of', () => {
+		const r = record();
+		const quelle = { bild: new Blob([new Uint8Array(9000)]), bearbeitung: { ausschnitt: { x: 0, y: 0, zoom: 1 }, markierungen: [] } };
+		expect(usageOf(r, [{ ...still('s1', 'gb1', 3000), quelle }])).toBe(12_000 + recordBytes(r));
+	});
+
 	test('counts the record as JSON in bytes, not in characters', () => {
 		const plain = record({ gesamtbild: 'a' });
 		const umlaut = record({ gesamtbild: 'ä' });

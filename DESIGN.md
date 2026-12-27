@@ -415,7 +415,7 @@ Schrift auf Kupfer erreicht 4,62:1 im hellen und 6,01:1 im dunklen Schema, Schri
 
 ### Named Rules
 
-**The Ampel-Vorrang Rule.** Die Ampel ist die lauteste Farbe. In „Bewerten“ stehen neben ihr nur Neutrale und Tinte. Stahlblau tragen dort Zeitleiste, laufende Linie, Links und Textknöpfe, die gedrückte Zeitlupe und der Fokus. Kupfer gibt es dort nicht.
+**The Ampel-Vorrang Rule.** Die Ampel ist die lauteste Farbe. In „Bewerten“ stehen neben ihr nur Neutrale und Tinte. Stahlblau tragen dort Zeitleiste, laufende Linie, Links und Textknöpfe, die gedrückte Zeitlupe und der Fokus. Kupfer gibt es dort nicht. Einzige Ausnahme sind die Markierungen auf Standbildern in Magenta (`#d4007a`): Sie gehören zum Bild, nicht zur Oberfläche, und kein Bedienelement trägt diese Farbe außer den Griffen einer gewählten Markierung.
 
 **The Ein-Kupfer Rule.** Kupfer trägt höchstens ein Knopf je Seite. Ein Knopf, der nur weiterführt, trägt es nicht.
 
@@ -525,7 +525,7 @@ Flach. Kein Schlagschatten, keine Karte, keine Hebung. Tiefe entsteht durch Ton 
 
 ## Shapes
 
-Rechte Winkel. Flächen, Leisten, Bögen und Video haben 0 px Radius, Bedienelemente und Meldungen 2 px. Der einzige Kreis ist der Ladekreisel, auch Aufzählungen tragen Quadrate.
+Rechte Winkel. Flächen, Leisten, Bögen und Video haben 0 px Radius, Bedienelemente und Meldungen 2 px. Der einzige Kreis der Oberfläche ist der Ladekreisel, auch Aufzählungen tragen Quadrate.
 
 - **Fase**: Der Kupferknopf ist unten rechts um 8 px abgeschrägt, wie das App-Symbol. Kein anderer Knopf trägt eine Fase.
 - **Griff**: 36 × 3 px in der Farbe der Kante. Er sagt, dass sich etwas ziehen lässt: das Blatt an der Titelzeile, ein Bogen am Kopf.
@@ -594,7 +594,10 @@ Zeilen mit Haarlinien, die ganze Zeile ist das Ziel und wird unter der Maus zur 
 - **Zähler**: Er erscheint ab 80 % der erlaubten Länge. Nur beim Hinweis steht er ab 500 von 600 Zeichen im Feldnamen: „Hinweis, noch 100 Zeichen“.
 
 ### Standbilder
-96 px hoch, quer gefilmt 63 px, daneben die Zeit und der Knopf zum Entfernen. Leere Plätze zeigen vier Ecken im selben Format.
+96 px hoch, quer gefilmt 63 px, daneben die Zeit und die Knöpfe zum Bearbeiten und Entfernen. Am Handy stehen sie neben einem quer gefilmten Bild übereinander und die Zeit darunter. Leere Plätze zeigen vier Ecken im selben Format.
+
+### Standbild bearbeiten
+Ein Bogen über das ganze Fenster, am PC höchstens 1160 × 820 px. Das Bild steht auf der Videofläche mit 12 px Luft ringsum, darunter die Bedienung; ist mehr Breite als Höhe da, steht sie rechts, 208 bis 300 px breit. Von oben: ein Satz, was der Finger gerade tut, der Regler für die Vergrößerung (wie die Zeitleiste, mit dem Wert in Mono) mit Rückgängig und Löschen, vier Werkzeuge mit Namen, das gewählte in Stahlblau auf `pulse-weak`, und am unteren Rand „Übernehmen“ in Tinte. Markierungen haben eine Farbe, 0,4 % der langen Kante Strichbreite und keinen Rand; die Griffe der gewählten sind weiße Quadrate von 11 px mit magentafarbener Kante. Den Ablauf regelt Spec 3 (`docs/superpowers/specs/2026-12-27-standbild-bearbeiten.md`).
 
 ### Vorschau des PDF
 Papier auf der Videofläche. Am Handy steht der Anfang der ersten Seite mit 74 % der Breite da; ein Tipp öffnet alle Seiten im Bogen. Am PC stehen die Seiten untereinander, höchstens 714 px breit. Nach einer Änderung zeichnet sich die Vorschau neu, sobald 400 ms lang nichts mehr dazukommt.

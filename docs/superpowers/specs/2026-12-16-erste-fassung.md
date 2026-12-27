@@ -154,7 +154,7 @@ Die App prüft vorher nichts, weil die Zahlen des Browsers nicht taugen (`quota`
 
 ### 4.6 Speicheranzeige
 
-Je Report und gesamt, aus den eigenen Byte-Zahlen: Größe des Videos plus Summe der Standbilder plus Report. Freien Platz zeigt die App nicht. Gezählt werden nur Videos, auf die ein Report zeigt.
+Je Report und gesamt, aus den eigenen Byte-Zahlen: Größe des Videos plus Summe der Standbilder plus Report. *Seit 1.2.0 zählt zum Standbild das ganze Videobild, aus dem es stammt (`2026-12-27-standbild-bearbeiten.md`, Abschnitt 5).* Freien Platz zeigt die App nicht. Gezählt werden nur Videos, auf die ein Report zeigt.
 
 ### 4.7 Dauerhafter Speicher
 
@@ -245,6 +245,8 @@ Tickets: 02, 09, 21, 22, 47, 70, 71, 72, 75, 76, 77, 78, 79, 82, 86, 87, 88.
 - **Layout:** Das Video ist immer ganz sichtbar, nie beschnitten und nie verzerrt, die freie Fläche bleibt dunkel.
 
 ### 5.5 Standbild
+
+*Seit 1.2.0 wählt man vor dem Übernehmen den Ausschnitt und kann Markierungen setzen, siehe `2026-12-27-standbild-bearbeiten.md`.*
 
 - „Standbild“ übernimmt das gerade gezeigte Bild für das aktuelle Merkmal, als JPEG mit höchstens 960 px an der langen Kante (ein Video mit kürzerer Kante behält seine eigene, Ticket 88), richtig gedreht bei hochkant gefilmten Videos und höchstens 300 KB groß; liegt ein Bild darüber, komprimiert die App stärker, bis es passt. Sind zwei da, ist der Knopf gesperrt. Hat der Report 50 Standbilder, verborgene mitgezählt, ist er ebenfalls gesperrt, mit dem Hinweis, dass der Report voll ist und zuerst ein anderes Standbild gelöscht werden muss; gibt es Standbilder abgewählter Merkmale, sagt der Hinweis das.
 - Nach einem Sprung wartet die App auf `requestVideoFrameCallback`, bevor sie das Bild nimmt. Direkt nach `seeked` zeigte das Handy im Test oft noch das alte Bild. Das Warten ist begrenzt: Kommt nach einem Sprung kein neues Bild, bricht die App ab, übernimmt kein Standbild und sagt das, statt hängen zu bleiben. Dasselbe gilt für den Einzelbildschritt und die Prüfung beim Annehmen.

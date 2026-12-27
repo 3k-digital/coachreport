@@ -53,6 +53,13 @@ function smallReport(): ReportRecord {
 }
 
 describe('createReportFile', () => {
+	test('the frame a still was made of stays on the device', async () => {
+		const s = stillOf(big.kennung, 'm1');
+		const quelle = { bild: new Blob(['ganz']), bearbeitung: { ausschnitt: { x: 1, y: 2, zoom: 3 }, markierungen: [] } };
+		const { standbilder } = JSON.parse(await (await createReportFile(big, [{ ...s, quelle }], now)).text());
+		expect(Object.keys(standbilder[0]).sort()).toEqual(['breite', 'hoehe', 'jpeg', 'kennung', 'merkmal', 'zeit']);
+	});
+
 	test('60 features, 50 stills of 300 KB: file stays below 25 MB and loads again', async () => {
 		const f = await createReportFile(big, stills50x300k, now);
 		expect(f.size).toBeLessThan(25_000_000);

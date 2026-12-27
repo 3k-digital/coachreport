@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openApp, openContent, openStation, REPORT_ID as ID, seedReport, stored, tab, type Seed } from './helpers.ts';
+import { accept, openApp, openContent, openStation, REPORT_ID as ID, seedReport, stored, tab, type Seed } from './helpers.ts';
 
 // Spec 2, 6.5 and 7.5: „Bewerten“ on the PC, with the mouse and with the keyboard alone. Spec 2, 15: „voller
 // Durchgang allein mit der Tastatur“.
@@ -78,6 +78,7 @@ test.describe('the keys (spec 2, 7.5)', () => {
 		await expect(page.getByText(REST)).toHaveCount(0);
 
 		await page.keyboard.press('s');
+		await accept(page);
 		await expect(thumbs(page)).toHaveCount(1);
 		await page.keyboard.press('2');
 		await expect(level(page, 'Gelb')).toHaveAttribute('aria-pressed', 'true');
@@ -133,6 +134,7 @@ test.describe('the keys (spec 2, 7.5)', () => {
 		await hold(page, 'ArrowDown');
 		await expect(feature(page, 2)).toBeVisible();
 		await hold(page, 's');
+		await accept(page);
 		await expect(thumbs(page)).toHaveCount(1);
 		await hold(page, 'h');
 		await expect(hint(page)).toBeFocused();

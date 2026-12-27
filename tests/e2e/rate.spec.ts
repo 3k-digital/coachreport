@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fillIndexedDb, openApp, openStation, REPORT_ID as ID, seedReport, setQuota, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
+import { accept, fillIndexedDb, openApp, openStation, REPORT_ID as ID, seedReport, setQuota, stillEditor, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
 
 // Spec 6.3, 6.4, 6.8, 5.4, 5.5 and spec 2, 6.2 and 6.3: the station „Bewerten“ with player, stills and keys.
 // Spec 18: „Klick auf ‚Standbild‘, dann Leertaste: Das Video läuft, und es gibt genau ein Standbild.“; „Das 51.
@@ -25,6 +25,7 @@ const feature = (page: Page, n: number) => page.getByRole('region', { name: `Mer
 test('click on Standbild, then space: the video plays and there is exactly one still', async ({ page }) => {
 	await openRate(page, { video: 'quer' });
 	await page.getByRole('button', { name: 'Standbild' }).click();
+	await accept(page);
 	await page.keyboard.press('Space');
 	await expect.poll(() => page.evaluate(() => !document.querySelector('video')!.paused)).toBe(true);
 	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
@@ -32,7 +33,7 @@ test('click on Standbild, then space: the video plays and there is exactly one s
 	await expect(stillButton(page)).toContainText('Standbild 1/2');
 });
 
-test('a still taken while the video plays carries the time of its drawn frame (spec 5.5)', async ({ page }) => {
+test('a still taken while the video plays carries the time of its drawn frame, and the video stands from then on (spec 5.5; spec 3)', async ({ page }) => {
 	// Records the playhead when the frame is drawn, and makes the JPEG encoding slow, as on a phone.
 	await page.addInitScript(() => {
 		const draw = CanvasRenderingContext2D.prototype.drawImage as (...args: unknown[]) => void;
@@ -50,8 +51,9 @@ test('a still taken while the video plays carries the time of its drawn frame (s
 	await expect.poll(() => playing(page)).toBe(true);
 	await page.waitForTimeout(200);
 	await page.keyboard.press('s');
+	await accept(page);
 	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
-	expect(await playing(page)).toBe(true);
+	expect(await playing(page)).toBe(false);
 	const { zeit, drawnAt } = await page.evaluate(async (id) => {
 		const c = window.__coachreport;
 		const [still] = await c.listStills(await c.db(), id);
@@ -64,6 +66,7 @@ test('taking and removing a still raise the counter and „geändert“ of the r
 	await openRate(page, { video: 'quer' });
 	const before = await stored(page);
 	await stillButton(page).click();
+	await accept(page);
 	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
 	await expect.poll(async () => (await stored(page)).zaehler).toBeGreaterThan(before.zaehler);
 	const taken = await stored(page);
@@ -88,6 +91,7 @@ test('the still button is blocked with 50 stills in the report', async ({ page }
 	await expect(page.getByText(/3 davon gehören zu abgewählten Merkmalen\./)).toBeVisible();
 	await page.keyboard.press('s');
 	await page.waitForTimeout(300);
+	await expect(stillEditor(page)).toBeHidden();
 	expect(await storedStills(page)).toBe(50);
 });
 
@@ -99,6 +103,7 @@ test('the still button is blocked with two stills at the feature (spec 5.5)', as
 	await expect(page.getByText(/Der Report ist voll/)).toHaveCount(0);
 	await page.keyboard.press('s');
 	await page.waitForTimeout(300);
+	await expect(stillEditor(page)).toBeHidden();
 	expect(await storedStills(page)).toBe(2);
 
 	// Removing one frees the button again.
@@ -133,6 +138,7 @@ test('keys rest while a text field has focus', async ({ page }) => {
 	expect(await playing(page)).toBe(false);
 	await expect(page.getByRole('button', { name: 'Zeitlupe' })).toHaveAttribute('aria-pressed', 'false');
 	await page.waitForTimeout(300);
+	await expect(stillEditor(page)).toBeHidden();
 	expect(await storedStills(page)).toBe(0);
 
 	await page.keyboard.press('Escape');
@@ -161,6 +167,7 @@ test('the keys of the video (spec 6.8)', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Zeitlupe' })).toHaveAttribute('aria-pressed', 'true');
 	expect(await page.evaluate(() => document.querySelector('video')!.playbackRate)).toBe(0.5);
 	await page.keyboard.press('s');
+	await accept(page);
 	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
 });
 
@@ -350,6 +357,7 @@ test('a report open in another window: rating is read-only, the video still play
 	await expect.poll(() => playing(a)).toBe(true);
 	await a.keyboard.press('s');
 	await a.waitForTimeout(300);
+	await expect(stillEditor(a)).toBeHidden();
 	expect(await storedStills(a)).toBe(0);
 });
 
@@ -362,9 +370,11 @@ test('the stills follow the other window, and the limit of two holds once this o
 	await expect(thumbs(b)).toHaveCount(0);
 
 	await stillButton(a).click();
+	await accept(a);
 	await expect(thumbs(a)).toHaveCount(1);
 	await a.keyboard.press('Shift+ArrowRight');
 	await stillButton(a).click();
+	await accept(a);
 	await expect(thumbs(a)).toHaveCount(2);
 	await expect(thumbs(b)).toHaveCount(2);
 	await a.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).first().click();
@@ -372,6 +382,7 @@ test('the stills follow the other window, and the limit of two holds once this o
 	// The one that stays shows the picture of this moment, and nobody takes that twice (spec 2, 6.3).
 	await a.keyboard.press('Shift+ArrowLeft');
 	await stillButton(a).click();
+	await accept(a);
 	await expect(thumbs(b)).toHaveCount(2);
 
 	// The report closes, not the window: the browser frees the lock of a closed window only once its process has
@@ -382,6 +393,7 @@ test('the stills follow the other window, and the limit of two holds once this o
 	await expect(stillButton(b)).toBeDisabled();
 	await b.keyboard.press('s');
 	await b.waitForTimeout(300);
+	await expect(stillEditor(b)).toBeHidden();
 	expect(await storedStills(b)).toBe(2);
 });
 
@@ -391,6 +403,7 @@ test.describe('full storage', () => {
 		await openRate(page, { video: 'quer' });
 		await fillIndexedDb(page);
 		await stillButton(page).click();
+		await accept(page);
 		await expect(page.getByText(/Das Standbild wurde nicht übernommen\. Der Speicher dieses Geräts ist voll\./)).toBeVisible();
 		await expect(page.getByTestId('still-thumb')).toHaveCount(0);
 		await page.getByRole('button', { name: 'Speicher freigeben' }).click();

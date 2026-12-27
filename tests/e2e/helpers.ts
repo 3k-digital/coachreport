@@ -127,6 +127,16 @@ export async function openNew(page: Page): Promise<Locator> {
 	return sheet;
 }
 
+/** The editor that „Standbild“ and the pencil beside a still open (spec 3). */
+export const stillEditor = (page: Page) => page.getByRole('dialog', { name: 'Standbild', exact: true });
+
+/** „Übernehmen“ in it: the still goes into the report, or a message says why not. */
+export async function accept(page: Page): Promise<void> {
+	await stillEditor(page).getByRole('button', { name: 'Übernehmen' }).click();
+	await expect(stillEditor(page)).toBeHidden();
+	await settled(page);
+}
+
 type Chosen = string | { name: string; mimeType: string; buffer: Buffer };
 
 /** Chooses a video in the open sheet „Neuer Report“. */

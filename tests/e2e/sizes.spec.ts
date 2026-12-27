@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ReportData } from '../../src/lib/format/types.ts';
-import { openApp, openContent, openMenu, openNew, openStation, painted, rememberDiscipline, seedReport, settled, withFeedback, type Seed } from './helpers.ts';
+import { accept, openApp, openContent, openMenu, openNew, openStation, painted, rememberDiscipline, seedReport, settled, stillEditor, withFeedback, type Seed } from './helpers.ts';
 
 // Spec 2, 3.2 and 16: on every screen nothing to tap is smaller than its size for the finger or the mouse, and at a
 // width of 320 px nothing rolls sideways.
@@ -146,9 +146,20 @@ const VIEWS: Record<string, (page: Page) => Promise<unknown>> = {
 	async 'Bewerten, large sheet'(page) {
 		await openStation(page, 'bewerten', seed({ video: 'hoch' }));
 		await page.getByRole('button', { name: 'Standbild', exact: true }).click();
+		await accept(page);
 		await page.keyboard.press('h');
 		await page.getByRole('button', { name: 'Merkmal im Wortlaut' }).click();
 		await expect(page.getByRole('button', { name: /^Zum Standbild bei/ })).toBeVisible();
+	},
+	async 'Bewerten, two stills of a landscape video'(page) {
+		await openStation(page, 'bewerten', seed({ stills: [{ merkmal: 'rgp1', n: 2 }] }));
+		await expect(page.getByRole('button', { name: /^Standbild bei .* bearbeiten$/ })).toHaveCount(2);
+	},
+	async 'still editor'(page) {
+		await openStation(page, 'bewerten', seed());
+		await page.getByRole('button', { name: 'Standbild', exact: true }).click();
+		await expect(stillEditor(page).getByRole('button', { name: 'Übernehmen' })).toBeVisible();
+		await settled(page);
 	},
 	'Bewerten, landscape video': (page) => openStation(page, 'bewerten', seed()),
 	'Bewerten, without a video': (page) => openStation(page, 'bewerten', seed({ video: undefined, fehlt: true })),

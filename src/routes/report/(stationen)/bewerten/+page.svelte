@@ -226,12 +226,14 @@
 	async function uebernimm(): Promise<void> {
 		const db = app.db;
 		if (!db || !offen || speichert) return;
-		const { bild, merkmal: merkmalId, alt, anfang } = offen;
-		if (frame.nurLesen || (alt && bearbeitung === anfang)) return closeSheet('standbild');
+		const { bild, merkmal: merkmalId, alt, anfang, quelle } = offen;
+		const stand = bearbeitung;
+		if (frame.nurLesen || (alt && stand === anfang)) return closeSheet('standbild');
 		speichert = true;
 		let neu: typeof note = null;
 		try {
-			const capture = await encodeStill(bild, bearbeitung);
+			// Both at once: on the way to another report the frame is given back while they are still being made.
+			const [capture, ganz] = await Promise.all([encodeStill(bild, stand), quelle ?? encodeSource(bild)]);
 			if (!capture.ok) {
 				neu = capture.grund;
 				return;
@@ -247,8 +249,7 @@
 				jpeg: still.blob
 			};
 			const speichere = (s: StillRecord) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s));
-			const quelle = offen.quelle ?? (await encodeSource(bild));
-			if (quelle) record.quelle = { bild: quelle, bearbeitung };
+			if (ganz) record.quelle = { bild: ganz, bearbeitung: stand };
 			try {
 				await speichere(record);
 			} catch (error) {
@@ -257,7 +258,7 @@
 				delete record.quelle;
 				await speichere(record);
 			}
-			stills = [...stills.filter((s) => s !== alt), record];
+			stills = [...stills.filter((s) => s.kennung !== alt?.kennung), record];
 			ansage = alt ? 'Standbild geändert' : `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
 			stillsChanged();
 		} catch (error) {

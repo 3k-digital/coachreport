@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openApp, openContent, openStation, REPORT_ID as ID, seedReport, settled, stored, type Seed } from './helpers.ts';
+import { accept, openApp, openContent, openStation, REPORT_ID as ID, seedReport, settled, stillEditor, stored, type Seed } from './helpers.ts';
 
 // Rating on the phone, held upright (spec 2, 3.3, 4.1, 6.3 and 7.1 to 7.3): the video as large as possible, one tap per
 // feature, and the next open one follows by itself.
@@ -91,6 +91,7 @@ test('a still that is ready after the way to another report leaves that one as i
 	const count = await all(ID);
 	await slowStills(page, 1000, true);
 	await still(page).click();
+	await stillEditor(page).getByRole('button', { name: 'Übernehmen' }).click();
 	await page.evaluate((id) => void (location.hash = id), OTHER);
 	await expect.poll(() => page.evaluate(() => window.__coachreport.current.session?.report.kennung)).toBe(OTHER);
 	await expect.poll(() => all(ID)).toBe(count + 1);
@@ -234,6 +235,7 @@ for (const width of [360, 320]) {
 		await expect(offer(page)).toHaveCount(0);
 		await hint(page).fill('Arme ruhig');
 		await still(page).tap();
+		await accept(page);
 		await expect(still(page)).toHaveText('Standbild 1/2');
 		await titleButton(page).tap();
 		await expect(done).toBeVisible();
@@ -288,6 +290,7 @@ test('the same level right after the advance counts for the new feature', async 
 test('"Standbild" right after the advance belongs to the feature just rated', async ({ page }) => {
 	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1' }] });
 	await rateAndPress(page, 'Gelb', 'Standbild');
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 2/2');
 	await expect(counter(page)).toHaveText('1/17');
 	expect(await stillsAt(page, 'gb1')).toBe(2);
@@ -341,6 +344,7 @@ test('a still of the new feature ends the way back to the one before', async ({ 
 	await expect(counter(page)).toHaveText('2/17');
 	await waitForNew(page);
 	await still(page).tap();
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 1/2');
 	await hint(page).tap();
 	await expect(counter(page)).toHaveText('2/17');
@@ -582,6 +586,7 @@ test('the third still opens the sheet and says "Höchstens zwei Standbilder. Ent
 	await expect(page.getByText(FULL)).toHaveCount(0);
 	await expect(still(page)).toHaveText('Standbild 1/2');
 	await still(page).tap();
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 2/2');
 	expect(await storedStills(page)).toBe(2);
 });
@@ -600,40 +605,30 @@ test('the same picture is not taken twice', async ({ page }) => {
 	await openRate(page, { video: 'hoch' });
 	await expect(still(page)).toHaveText('Standbild');
 	await still(page).tap();
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 1/2');
 	await still(page).tap();
 	await expect(page.getByText('Dieses Bild ist schon übernommen.')).toHaveCount(1);
+	await expect(stillEditor(page)).toBeHidden();
 	expect(await storedStills(page)).toBe(1);
 	// The next feature may have it, and so may the next picture.
 	await next(page).tap();
 	await still(page).tap();
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 1/2');
 	await page.getByRole('button', { name: 'Ein Bild vor' }).tap();
 	await still(page).tap();
+	await accept(page);
 	await expect(still(page)).toHaveText('Standbild 2/2');
 	expect(await storedStills(page)).toBe(3);
 });
 
-test('the same picture at another feature does not hold a still back that is still being taken', async ({ page }) => {
-	await openRate(page, { video: 'quer' });
-	await next(page).tap();
-	await still(page).tap();
-	await expect(still(page)).toHaveText('Standbild 1/2');
-	await previous(page).tap();
-	await slowStills(page, 500, true);
-	await still(page).tap();
-	await next(page).tap();
-	await expect(counter(page)).toHaveText('2/17');
-	await expect.poll(() => storedStills(page)).toBe(2);
-	expect(await stillsAt(page, 'gb1')).toBe(1);
-});
-
 for (const video of ['hoch', 'quer'] as const) {
-	test(`a message about a still stops the advance and stays to be read (${video})`, async ({ page }) => {
+	test(`a message about a still stays to be read, at the feature it is for (${video})`, async ({ page }) => {
 		await openRate(page, { video });
 		await slowStills(page, 350, false);
-		await still(page).tap();
-		await level(page, 'Gelb').tap();
+		await rateAndPress(page, 'Gelb', 'Standbild');
+		await accept(page);
 		const message = page.getByText('Das Standbild wurde nicht übernommen.');
 		await expect(message).toBeInViewport();
 		await wait(page);

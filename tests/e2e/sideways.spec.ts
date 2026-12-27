@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
-	band, dropFile, fileAt, multiTap, openApp, openContent, openMenu, openNew, openStation, painted, REPORT_ID as ID, reportFileText, seedReport, settled, slowFileCheck, slowVideo, slowVideoCheck, storageFull,
-	stored, videoReady, VIDEOS, type Seed
+	accept, band, dropFile, fileAt, multiTap, openApp, openContent, openMenu, openNew, openStation, painted, REPORT_ID as ID, reportFileText, seedReport, settled, slowFileCheck, slowVideo, slowVideoCheck, storageFull,
+	stillEditor, stored, videoReady, VIDEOS, type Seed
 } from './helpers.ts';
 
 // A phone held sideways (spec 2, 6.4, 11.1 and 14): „Bewerten“ goes on with the video as large as possible, everything
@@ -655,6 +655,7 @@ test.describe('the keys', () => {
 		await page.keyboard.press('Shift+ArrowRight');
 		await expect.poll(async () => (await video(page)).at).toBeCloseTo(1, 1);
 		await page.keyboard.press('s');
+		await accept(page);
 		await expect.poll(() => stillsAt(page, 'gb2')).toBe(1);
 		await page.keyboard.press('z');
 		await expect(tool(page, 'Zeitlupe')).toHaveAttribute('aria-pressed', 'true');
@@ -1385,6 +1386,7 @@ test.describe('work that goes on', () => {
 				await openSideways(page, { video: 'quer', ...seed }, { width, height: 320 });
 				await before(page);
 				await tool(page, 'Standbild').tap();
+				if (text !== FULL) await accept(page);
 				const message = bar(page).getByText(text, { exact: true });
 				await expect(message).toBeVisible();
 				await isWhole(message, bar(page));
@@ -1403,6 +1405,7 @@ test.describe('work that goes on', () => {
 			};
 		});
 		await tool(page, 'Standbild').tap();
+		await stillEditor(page).getByRole('button', { name: 'Übernehmen' }).tap();
 		await turn(page, SIDE);
 		await lies(page);
 		await expect(tools(page).getByText('Standbild 1/2')).toBeVisible();

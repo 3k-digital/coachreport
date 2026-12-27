@@ -536,6 +536,6 @@ Am Android-Handy (S21 FE, Chrome) sind mit dem Entwurf schon bestätigt: Dateiau
 - Änderungen an Report-Format, Katalog, PDF oder Speicherschicht.
 - Gemerkte oder benannte Auswahlen von Merkmalen.
 - Ein Schalter für das automatische Weiter, frei belegbare Tasten.
-- Zoomen im Video, Zeichnen auf Standbildern.
+- Zoomen im Video, Zeichnen auf Standbildern. *Das Zeichnen gibt es seit 1.2.0, siehe `2026-12-27-standbild-bearbeiten.md`.*
 - Schreiben bei quer gehaltenem Handy.
 - Weitere Punkte aus Spec 1, 21, soweit Abschnitt 14 sie nicht ersetzt.
