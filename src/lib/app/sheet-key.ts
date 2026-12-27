@@ -16,4 +16,5 @@ export type SheetKey =
 	| 'disziplin'
 	| 'konflikt'
 	| 'vorschau'
+	| 'standbild'
 	| 'hinweis';

@@ -39,12 +39,17 @@
 		busy?: boolean;
 		/** What does not fit rolls from its end up: there lies what is needed most. */
 		fromEnd?: boolean;
+		/**
+		 * It takes the whole window, on the PC most of it, for work on a picture: also on a phone held sideways, and a
+		 * finger or a click beside it never closes it. Its content brings its own edges.
+		 */
+		voll?: boolean;
 		children: Snippet;
 		/** Buttons side by side below the content; they stay in sight while it scrolls. */
 		footer?: Snippet;
 	};
 
-	let { name, title, busy = false, fromEnd = false, children, footer }: Props = $props();
+	let { name, title, busy = false, fromEnd = false, voll = false, children, footer }: Props = $props();
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	let heading: HTMLElement | undefined = $state();
@@ -55,7 +60,7 @@
 
 	// The page of another version covers everything (spec 10.4); a sheet in the top layer would cover it.
 	const open = $derived(sheets.top === name && !versions.yielded);
-	const shown = $derived(open && !layout.sideways);
+	const shown = $derived(open && (voll || !layout.sideways));
 	/** Open, but out of sight until the phone is upright again. */
 	let waits = false;
 
@@ -134,7 +139,7 @@
 		axis: 'senkrecht',
 		except: 'button',
 		onstart: () => {
-			if (busy || layout.current === 'breit') return false;
+			if (busy || voll || layout.current === 'breit') return false;
 			still(true);
 		},
 		onmove: ({ wegY }) => {
@@ -150,7 +155,7 @@
 
 <dialog
 	bind:this={dialog}
-	class={['bogen', { quer: layout.sideways }]}
+	class={['bogen', { quer: layout.sideways, voll }]}
 	aria-labelledby={titleId}
 	oncancel={(event) => {
 		// A file chooser in the sheet, closed without a choice, sends a `cancel` that bubbles.
@@ -167,7 +172,7 @@
 	}}
 	onpointerdown={(event) => (pressedCurtain = event.target === dialog)}
 	onclick={(event) => {
-		if (event.target === dialog && pressedCurtain) dismiss();
+		if (event.target === dialog && pressedCurtain && !voll) dismiss();
 	}}
 	onfocusin={(event) => (last = event.target as HTMLElement)}
 >
@@ -367,6 +372,33 @@
 		}
 		.bogen > :last-child {
 			padding-bottom: 24px;
+		}
+	}
+	.voll {
+		width: 100%;
+		height: var(--frei);
+		max-height: var(--frei);
+		padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+		border-top: 0;
+	}
+	.voll .innen {
+		flex: 1;
+		gap: 0;
+		overflow: hidden;
+		padding: 0;
+	}
+	.voll .griff {
+		display: none;
+	}
+	@media (min-width: 900px) and (min-height: 500px) {
+		.bogen.voll {
+			width: min(1160px, 100% - 48px);
+			height: min(820px, var(--frei) - 48px);
+			max-height: none;
+			border-top: 1px solid var(--color-border);
+		}
+		.voll .kopf {
+			height: 56px;
 		}
 	}
 	/* The curtain is no element, so the rule in app.css does not reach it. */

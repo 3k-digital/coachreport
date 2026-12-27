@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
-	import { prefersReducedMotion } from 'svelte/motion';
-	import { openSheet } from '#lib/app/nav.svelte.ts';
+	import { onDestroy, tick, untrack } from 'svelte';
+	import { closeSheet, openSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { LIMITS } from '#lib/format/limits.ts';
 	import type { StillRecord } from '#lib/format/types.ts';
@@ -16,9 +15,11 @@
 	import Message from '#lib/ui/Message.svelte';
 	import RatingColumn from '#lib/ui/RatingColumn.svelte';
 	import RatingInput from '#lib/ui/RatingInput.svelte';
+	import Sheet from '#lib/ui/Sheet.svelte';
+	import StillEditor from '#lib/ui/StillEditor.svelte';
 	import StillThumbs from '#lib/ui/StillThumbs.svelte';
 	import { canJumpTo } from '#lib/video/frame.ts';
-	import { canCapture, captureStill } from '#lib/video/still.ts';
+	import { canCapture, encodeStill, releaseFrame, takeFrame, UNBEARBEITET, type Bearbeitung, type Frame } from '#lib/video/still.ts';
 
 	// „Bewerten“ (spec 2, 6.1 and 6.3; spec 1, 5.5): the input of one feature at a time. The frame knows which one,
 	// because it stays through the other stations; on the phone the traffic light and the short title belong to it too.
@@ -128,22 +129,82 @@
 		broadcast({ kind: 'reports-geaendert' });
 	}
 
+	/** The frame in the editor and the feature it is for; null while there is none. */
+	let offen = $state.raw<{ bild: Frame; merkmal: string } | null>(null);
+	let bearbeitung = $state.raw<Bearbeitung>(UNBEARBEITET);
+	let speichert = $state(false);
+	/** What was left in the editor without „Übernehmen“: Back is quickly touched, and the same frame goes on there. */
+	let liegen: { merkmal: string; zeit: number; bearbeitung: Bearbeitung } | null = null;
+	/** The slide of the sheet: until then the frame is still on the screen. */
+	const BOGEN_MS = 300;
+	let raeumen: ReturnType<typeof setTimeout> | undefined;
+
+	/** „Standbild“ takes the frame and opens the editor; the report gets the still with „Übernehmen“. */
 	async function takeStill(): Promise<void> {
-		const db = app.db;
 		const merkmalId = merkmal?.id;
-		if (!db || !player.video || !merkmalId || frame.nurLesen || taking) return;
+		if (!app.db || !player.video || !merkmalId || frame.nurLesen || taking) return;
 		// On the PC the button is blocked, on the phone it says why (spec 2, 6.3).
 		if (!check.ok) return frame.pc ? undefined : melde(check.grund === 'merkmal-voll' ? 'merkmal-voll' : null);
 		taking = true;
 		vergiss();
 		try {
-			const capture = await captureStill(player.video);
-			if (!capture.ok) return void melde(capture.grund);
-			const { still } = capture;
-			if (stillsOf(merkmalId).some((s) => sameTime(s.zeit, still.zeit))) {
+			const taken = await takeFrame(player.video);
+			if (!taken.ok) return void melde(taken.grund);
+			const { zeit } = taken.frame;
+			if (stillsOf(merkmalId).some((s) => sameTime(s.zeit, zeit))) {
+				releaseFrame(taken.frame);
 				ansage = 'Dieses Bild ist schon übernommen.';
 				return;
 			}
+			player.video?.pause();
+			raeumeWeg();
+			bearbeitung = liegen?.merkmal === merkmalId && sameTime(liegen.zeit, zeit) ? liegen.bearbeitung : UNBEARBEITET;
+			offen = { bild: taken.frame, merkmal: merkmalId };
+			await openSheet('standbild');
+			// The user went somewhere else meanwhile.
+			if (!sheets.has('standbild')) raeumeWeg();
+		} catch {
+			void melde('fehler');
+		} finally {
+			taking = false;
+		}
+	}
+
+	function raeumeWeg(): void {
+		clearTimeout(raeumen);
+		if (offen) releaseFrame(offen.bild);
+		offen = null;
+	}
+	onDestroy(raeumeWeg);
+
+	let bogenOffen = false;
+	$effect(() => {
+		const jetzt = sheets.has('standbild');
+		// Forward leads here again, but the frame is gone.
+		if (sheets.top === 'standbild' && !offen) return closeSheet('standbild');
+		if (jetzt === bogenOffen) return;
+		bogenOffen = jetzt;
+		if (jetzt) return;
+		untrack(() => {
+			if (offen) liegen = { merkmal: offen.merkmal, zeit: offen.bild.zeit, bearbeitung };
+			raeumen = setTimeout(raeumeWeg, BOGEN_MS);
+		});
+	});
+
+	async function uebernimm(): Promise<void> {
+		const db = app.db;
+		if (!db || !offen || speichert) return;
+		if (frame.nurLesen) return closeSheet('standbild');
+		const { bild, merkmal: merkmalId } = offen;
+		speichert = true;
+		let neu: typeof note = null;
+		try {
+			const capture = await encodeStill(bild, bearbeitung);
+			if (!capture.ok) {
+				neu = capture.grund;
+				return;
+			}
+			const { still } = capture;
 			const record: StillRecord = {
 				reportKennung: frame.id,
 				kennung: crypto.randomUUID(),
@@ -156,13 +217,14 @@
 			await addStill(db, record);
 			stills = [...stills, record];
 			ansage = `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
-			// Like a shutter: with the sheet small the still itself is out of sight.
-			if (!prefersReducedMotion.current) player.video?.animate({ opacity: [0.25, 1] }, 200);
 			stillsChanged();
 		} catch (error) {
-			void melde(isQuota(error) ? 'voll' : 'fehler');
+			neu = isQuota(error) ? 'voll' : 'fehler';
 		} finally {
-			taking = false;
+			speichert = false;
+			closeSheet('standbild');
+			// The messages stand in the station, and the work is not lost: the same frame goes on where it was.
+			if (neu) void melde(neu);
 		}
 	}
 
@@ -227,6 +289,10 @@
 		};
 		return () => (frame.standbild = frame.schreibe = null);
 	});
+	$effect(() => {
+		frame.bogen = editor;
+		return () => (frame.bogen = null);
+	});
 </script>
 
 {#snippet meldungen()}
@@ -271,6 +337,12 @@
 			</div>
 		</RatingInput>
 	{/if}
+{/snippet}
+
+{#snippet editor()}
+	<Sheet name="standbild" title="Standbild" voll busy={speichert}>
+		{#if offen}<StillEditor bild={offen.bild.bild} bind:bearbeitung busy={speichert} onfertig={uebernimm} />{/if}
+	</Sheet>
 {/snippet}
 
 {#if report && merkmal && frame.pc}

@@ -1,20 +1,32 @@
 // Stills (spec 4.2, 5.5): the shown frame as JPEG, at most 960 px on the long edge (never larger than the video), at most 300 KB.
+// Between taking and encoding it the editor may choose a part of the frame and put marks on it.
 import { LIMITS } from '#lib/format/limits.ts';
+import { feldVon, GANZ, type Ausschnitt } from '#lib/still/crop.ts';
+import { zeichneMarken, type Markierung } from '#lib/still/marks.ts';
 import { frameReady } from './frame.ts';
 
 /** `zeit`: the position of the drawn frame in the video, read at the moment of drawing (spec 5.5). */
 export type Still = { blob: Blob; breite: number; hoehe: number; zeit: number };
+/** A frame in the full size of the video. */
+export type Frame = { bild: HTMLCanvasElement; zeit: number };
+/** What the editor makes of a frame. */
+export type Bearbeitung = { ausschnitt: Ausschnitt; markierungen: Markierung[] };
+export const UNBEARBEITET: Bearbeitung = { ausschnitt: GANZ, markierungen: [] };
+
 /**
- * The outcome of „Standbild“: `kein-bild` if no frame came in time (or none could be encoded within the
+ * Why „Standbild“ gives none: `kein-bild` if no frame came in time (or none could be encoded within the
  * limits), `zu-klein` if the video is too small for a still the format accepts (Ruling R51).
  */
-export type Capture = { ok: true; still: Still } | { ok: false; grund: 'kein-bild' | 'zu-klein' };
+type Refused = { ok: false; grund: 'kein-bild' | 'zu-klein' };
+export type Capture = { ok: true; still: Still } | Refused;
 export type CaptureCheck = { ok: true } | { ok: false; grund: 'merkmal-voll' | 'report-voll'; verborgene: boolean };
 
 /** JPEG qualities in order: 0.85, then down in steps of 0.1 to 0.4. */
 const QUALITIES = [0.85, 0.75, 0.65, 0.55, 0.45, 0.4];
 /** Once the lowest quality is still too large, the long edge shrinks by 10 % per step. */
 const EDGE_FACTOR = 0.9;
+
+const KEIN_BILD: Refused = { ok: false, grund: 'kein-bild' };
 
 /**
  * Whether „Standbild“ may take another still: at most 2 per feature and 50 per report, hidden ones
@@ -48,39 +60,67 @@ function fit(w: number, h: number, edge: number): [number, number] {
 	return [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
 }
 
+/** The size of a still made of `w` x `h` px of the video: never larger than they are. */
+const stillSize = (w: number, h: number) => fit(w, h, Math.min(LIMITS.standbildKante, Math.max(w, h)));
+
 /**
- * Takes the frame on screen as JPEG with at most 960 px on the long edge (never above the video's own), upright for portrait videos (the
- * browser draws the frame in display orientation) and at most 300 KB. Before the first play and after a
+ * Takes the frame on screen in the full size of the video, because a part of it is only as sharp as what is kept here;
+ * upright for portrait videos (the browser draws the frame in display orientation). Before the first play and after a
  * jump it waits for the frame first. A video whose still would have an edge below 16 px gives none.
  */
-export async function captureStill(video: HTMLVideoElement): Promise<Capture> {
-	const keinBild = { ok: false, grund: 'kein-bild' } as const;
-	if (!(await frameReady(video))) return keinBild;
+export async function takeFrame(video: HTMLVideoElement): Promise<{ ok: true; frame: Frame } | Refused> {
+	if (!(await frameReady(video))) return KEIN_BILD;
 	const w = video.videoWidth;
 	const h = video.videoHeight;
-	if (!w || !h) return keinBild;
-	const [breite, hoehe] = fit(w, h, Math.min(LIMITS.standbildKante, Math.max(w, h)));
-	if (Math.min(breite, hoehe) < LIMITS.standbildMinKante) return { ok: false, grund: 'zu-klein' };
-	// Drawn once, so a playing video cannot change the picture between the attempts below.
-	const full = canvasOf(breite, hoehe);
-	if (!full) return keinBild;
-	// The time of exactly this frame: a playing video moves on while the JPEG is encoded below.
+	if (!w || !h) return KEIN_BILD;
+	if (Math.min(...stillSize(w, h)) < LIMITS.standbildMinKante) return { ok: false, grund: 'zu-klein' };
+	// Drawn once, so a playing video cannot change the picture later.
+	const full = canvasOf(w, h);
+	if (!full) return KEIN_BILD;
+	// The time of exactly this frame: a playing video moves on.
 	const zeit = Math.max(0, video.currentTime);
-	full[1].drawImage(video, 0, 0, breite, hoehe);
+	full[1].drawImage(video, 0, 0, w, h);
+	return { ok: true, frame: { bild: full[0], zeit } };
+}
+
+/** Gives the memory of a frame back at once: iOS keeps that of a dropped canvas for a while. */
+export function releaseFrame({ bild }: Frame): void {
+	bild.width = bild.height = 0;
+}
+
+/** The still: the chosen part of a frame with its marks, as JPEG with at most 960 px on the long edge and at most 300 KB. */
+export async function encodeStill({ bild, zeit }: Frame, { ausschnitt, markierungen }: Bearbeitung = UNBEARBEITET): Promise<Capture> {
+	const feld = feldVon(ausschnitt, { breite: bild.width, hoehe: bild.height });
+	const [breite, hoehe] = stillSize(feld.b, feld.h);
+	const full = canvasOf(breite, hoehe);
+	if (!full) return KEIN_BILD;
+	full[1].drawImage(bild, feld.x, feld.y, feld.b, feld.h, 0, 0, breite, hoehe);
+	if (markierungen.length) zeichneMarken(full[1], markierungen, feld, breite, hoehe);
 	for (const quality of QUALITIES) {
 		const blob = await toJpeg(full[0], quality);
-		if (!blob) return keinBild;
+		if (!blob) return KEIN_BILD;
 		if (blob.size <= LIMITS.standbildBytes) return { ok: true, still: { blob, breite, hoehe, zeit } };
 	}
 	const lowest = QUALITIES[QUALITIES.length - 1];
 	for (let edge = LIMITS.standbildKante * EDGE_FACTOR; ; edge *= EDGE_FACTOR) {
-		const [b, h2] = fit(breite, hoehe, edge);
-		if (Math.min(b, h2) < LIMITS.standbildMinKante) return keinBild;
-		const small = canvasOf(b, h2);
-		if (!small) return keinBild;
-		small[1].drawImage(full[0], 0, 0, b, h2);
+		const [b, h] = fit(breite, hoehe, edge);
+		if (Math.min(b, h) < LIMITS.standbildMinKante) return KEIN_BILD;
+		const small = canvasOf(b, h);
+		if (!small) return KEIN_BILD;
+		small[1].drawImage(full[0], 0, 0, b, h);
 		const blob = await toJpeg(small[0], lowest);
-		if (!blob) return keinBild;
-		if (blob.size <= LIMITS.standbildBytes) return { ok: true, still: { blob, breite: b, hoehe: h2, zeit } };
+		if (!blob) return KEIN_BILD;
+		if (blob.size <= LIMITS.standbildBytes) return { ok: true, still: { blob, breite: b, hoehe: h, zeit } };
+	}
+}
+
+/** The frame on screen as a still, without the editor. */
+export async function captureStill(video: HTMLVideoElement): Promise<Capture> {
+	const taken = await takeFrame(video);
+	if (!taken.ok) return taken;
+	try {
+		return await encodeStill(taken.frame);
+	} finally {
+		releaseFrame(taken.frame);
 	}
 }

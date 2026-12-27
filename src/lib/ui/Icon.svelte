@@ -1,7 +1,8 @@
 <script lang="ts" module>
 	export type IconName =
 		| 'links' | 'rechts' | 'auf' | 'ab' | 'winkel' | 'plus' | 'haken' | 'fehler' | 'warn' | 'info' | 'drehen' | 'video' | 'weg' | 'hoch' | 'zu'
-		| 'abspielen' | 'pause' | 'bild-zurueck' | 'bild-vor' | 'kamera' | 'datei' | 'teilen' | 'holen' | 'menue' | 'inhalt' | 'griff';
+		| 'abspielen' | 'pause' | 'bild-zurueck' | 'bild-vor' | 'kamera' | 'datei' | 'teilen' | 'holen' | 'menue' | 'inhalt' | 'griff'
+		| 'bewegen' | 'linie' | 'pfeil' | 'kreis' | 'rueckgaengig';
 </script>
 
 <script lang="ts">
@@ -60,6 +61,16 @@
 		<path d="M10.1 6h9.8M10.1 12h9.8M10.1 18h9.8M4.1 6h.8M4.1 12h.8M4.1 18h.8" />
 	{:else if name === 'griff'}
 		<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" />
+	{:else if name === 'bewegen'}
+		<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" />
+	{:else if name === 'linie'}
+		<path d="M5 19L19 5" />
+	{:else if name === 'pfeil'}
+		<path d="M5 19L18.5 5.5M9 5h10v10" />
+	{:else if name === 'kreis'}
+		<circle cx="12" cy="12" r="8" />
+	{:else if name === 'rueckgaengig'}
+		<path d="M9 4L4 9l5 5M4 9h10a5.5 5.5 0 0 1 0 11H8" />
 	{:else if name === 'drehen'}
 		<path d="M3 9h10v12H3zM7 18h2M9 3h2a8 8 0 0 1 8 8v3M16 11l3 3 3-3" />
 	{/if}
