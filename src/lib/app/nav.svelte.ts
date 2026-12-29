@@ -34,19 +34,22 @@ export const sheets = {
 	}
 };
 
-/** The row of the sheet on top that asks something in place of its button. */
-let asking = $state.raw<string | null>(null);
+/** What has taken the place of a button in the page or the sheet on top: a question or „Rückgängig“. */
+let instead = $state.raw<string | null>(null);
 
-/** `StorageSheet` says which row asks; null for none. */
-export function noteQuestion(row: string | null): void {
-	asking = row;
+/** Says so for as long as it stands there; returns the call that ends this. `key` tells it from the one before. */
+export function noteInstead(key: string): () => void {
+	instead = key;
+	return () => {
+		if (instead === key) instead = null;
+	};
 }
 
 /**
- * What lies under the finger: the page, or the station of a report, the sheet on top of it, and a question in a row of
- * that. A tap that has changed it takes its second half along (double-tap.ts).
+ * What lies under the finger: the page, or the station of a report, the sheet on top of it, and what stands there in the
+ * place of a button. A tap that has changed it takes its second half along (double-tap.ts).
  */
-export const onTop = (): string => `${page.route.id} ${sheets.top} ${asking}`;
+export const onTop = (): string => `${page.route.id} ${sheets.top} ${instead}`;
 
 /** No change waits longer than this for a page: one that never comes must not hold up every sheet. */
 const PATIENCE_MS = 3000;

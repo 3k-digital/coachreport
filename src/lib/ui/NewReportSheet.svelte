@@ -3,6 +3,7 @@
 	import { navigating } from '$app/state';
 	import katalog from 'virtual:katalog';
 	import { layout } from '#lib/app/layout.svelte.ts';
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { go, openSheet, sheets, stackSheet } from '#lib/app/nav.svelte.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { featuresOf, mergeSelection, startSelection } from '#lib/report/choice.ts';
@@ -141,6 +142,7 @@
 	}
 
 	function choose(key: string): void {
+		if (key !== disziplin) feelChoice();
 		picked = key;
 		if (waiting) void begin(waiting);
 	}

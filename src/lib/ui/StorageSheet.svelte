@@ -2,7 +2,7 @@
 	import { tick } from 'svelte';
 	import { onReportsChanged } from '#lib/app/changes.ts';
 	import { feelDone } from '#lib/app/haptics.svelte.ts';
-	import { noteQuestion, sheets } from '#lib/app/nav.svelte.ts';
+	import { noteInstead, sheets } from '#lib/app/nav.svelte.ts';
 	import { formatBytes, loadOverview, videoRows, type OverviewEntry } from '#lib/app/overview.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { removeVideoOf } from '#lib/report/current.svelte.ts';
@@ -26,8 +26,7 @@
 	let asking = $state<string | null>(null);
 	// „Entfernen“ comes up where „Video entfernen“ was, so a double tap must not reach it.
 	$effect(() => {
-		noteQuestion(asking);
-		return () => noteQuestion(null);
+		if (asking !== null) return noteInstead(asking);
 	});
 	let working = $state<string | null>(null);
 	let notes = $state<Record<string, Note>>({});

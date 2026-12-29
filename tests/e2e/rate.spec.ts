@@ -134,6 +134,9 @@ test('a jump, playing and an editor closed without "Übernehmen" leave the offer
 	const undo = page.getByRole('button', { name: 'Rückgängig' });
 	await page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' }).click();
 	await page.getByRole('button', { name: 'Zum Standbild bei 1,00 springen' }).click();
+	await page.keyboard.press('Space');
+	await expect.poll(() => playing(page)).toBe(true);
+	await page.keyboard.press('Space');
 	await page.keyboard.press('ArrowRight');
 	await stillButton(page).click();
 	await expect(stillEditor(page)).toBeVisible();

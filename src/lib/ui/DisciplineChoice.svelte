@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import type { Catalog } from '#lib/format/types.ts';
 
 	/** The disciplines of a catalog side by side, the chosen one in ink. */
@@ -16,11 +15,6 @@
 
 	let group: HTMLElement | undefined = $state();
 
-	function choose(key: string): void {
-		if (key !== value) feelChoice();
-		onchoose(key);
-	}
-
 	/** To the first one, for the sentence that asks for a choice. */
 	export function focus(): void {
 		group?.querySelector('button')?.focus();
@@ -29,7 +23,7 @@
 
 <div bind:this={group} class="wahl" role="group" aria-labelledby={labelledby}>
 	{#each disziplinen as d (d.schluessel)}
-		<button type="button" aria-pressed={value === d.schluessel} onclick={() => choose(d.schluessel)}>{d.name}</button>
+		<button type="button" aria-pressed={value === d.schluessel} onclick={() => onchoose(d.schluessel)}>{d.name}</button>
 	{/each}
 </div>
 
@@ -59,6 +53,7 @@
 		border-left: 0;
 	}
 	button[aria-pressed='true'] {
+		--druck: color-mix(in srgb, var(--color-ground) 20%, transparent);
 		background: var(--color-text-strong);
 		border-color: var(--color-text-strong);
 		color: var(--color-ground);

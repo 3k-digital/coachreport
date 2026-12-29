@@ -2,6 +2,7 @@
 	import { installAvailable } from '#lib/app/install.svelte.ts';
 	import Button from './Button.svelte';
 	import Icon from './Icon.svelte';
+	import Message from './Message.svelte';
 
 	/**
 	 * The quiet button in the sheet „Installieren“ (spec 9.3): only where the browser offers installing, not to
@@ -25,7 +26,5 @@
 	<Button variant="leise" onclick={install} {busy} busyLabel="Wird installiert"><Icon name="holen" />Installieren</Button>
 {:else if installAvailable.refused}
 	<!-- Invented wording after ticket 97; the operator checks it before the go-live. -->
-	<p class="klein muted" role="status">
-		Der Browser lässt die App von hier aus nicht installieren. Über das Menü des Browsers geht es meist trotzdem.
-	</p>
+	<Message art="info"><p>Der Browser lässt die App von hier aus nicht installieren. Über das Menü des Browsers geht es meist trotzdem.</p></Message>
 {/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { datumDe, formatBytes } from '#lib/app/overview.ts';
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, openSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import type { ReportData } from '#lib/format/types.ts';
 	import { isFormatDate } from '#lib/format/validate.ts';
@@ -99,6 +100,7 @@
 	function switchTo(key: string): void {
 		if (!session || readOnly || session.report.disziplin === key) return;
 		session.chooseDiscipline(key);
+		feelChoice();
 		dropped = session.droppedNotice;
 	}
 

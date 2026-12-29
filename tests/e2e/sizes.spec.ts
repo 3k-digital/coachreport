@@ -84,10 +84,16 @@ async function silent(page: Page): Promise<string[]> {
 		page.evaluate(() =>
 			[...document.querySelectorAll('[data-probe]')].map((el) => ({
 				name: `${el.getAttribute('aria-label') ?? (el.textContent!.trim() || el.tagName)}`,
-				look: [el, ...el.querySelectorAll('*')]
+				// The ground of the chosen radio button covers its label, so a veil on that shows nothing.
+				look: [...(el.matches('label:has([type=radio]:checked)') ? [] : [el]), ...el.querySelectorAll('*')]
 					.flatMap((e) => [getComputedStyle(e), getComputedStyle(e, '::before')])
-					// A veil without a colour is none.
-					.map((s) => [s.backgroundImage.replace(/^linear-gradient\(rgba\(0, 0, 0, 0\).*/, 'none'), s.backgroundColor, s.transform, s.opacity, s.filter].join())
+					.map((s) => {
+						// A veil without a colour is none, and neither is one in the colour of its ground.
+						const veil = /^linear-gradient\((color\(srgb [^)]*\)|rgba?\([^)]*\))/.exec(s.backgroundImage)?.[1] ?? '';
+						const [, r, g, b] = /srgb ([\d.]+) ([\d.]+) ([\d.]+)/.exec(veil) ?? [];
+						const same = r && s.backgroundColor === `rgb(${[r, g, b].map((x) => Math.round(255 * Number(x))).join(', ')})`;
+						return [same || veil === 'rgba(0, 0, 0, 0)' ? 'none' : s.backgroundImage, s.backgroundColor, s.transform, s.opacity, s.filter].join();
+					})
 					.join()
 			}))
 		);
@@ -232,11 +238,14 @@ test.describe('on the phone', () => {
 	test.use({ ...FINGER, viewport: PHONE });
 
 	for (const [view, open] of Object.entries(VIEWS)) {
-		test(`${view}: whatever takes a tap answers while it is pressed`, async ({ page }) => {
-			await open(page);
-			await settled(page);
-			expect(await silent(page)).toEqual([]);
-		});
+		for (const colorScheme of ['light', 'dark'] as const) {
+			test(`${view}, ${colorScheme}: whatever takes a tap answers while it is pressed`, async ({ page }) => {
+				await page.emulateMedia({ colorScheme });
+				await open(page);
+				await settled(page);
+				expect(await silent(page)).toEqual([]);
+			});
+		}
 	}
 
 	for (const [view, open] of Object.entries(VIEWS)) {

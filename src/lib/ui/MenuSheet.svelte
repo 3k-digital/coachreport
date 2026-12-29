@@ -179,6 +179,9 @@
 	label + label > span {
 		margin-left: -1px;
 	}
+	label:active > :checked + span {
+		background-image: linear-gradient(color-mix(in srgb, var(--color-ground) 20%, transparent) 0 0);
+	}
 	:checked + span {
 		border-color: var(--color-text-strong);
 		background: var(--color-text-strong);

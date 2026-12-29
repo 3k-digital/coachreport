@@ -293,6 +293,7 @@ Heute fällt ein Fehler sofort und endgültig aus der Rangfolge, wenn sein Merkm
 - Textfelder, Zeitleiste und Ampel haben Vorrang vor dem Wischen.
 - Ziehen nach unten lädt die Seite nicht neu. Langes Drücken gibt es nicht.
 - **Nachtrag beim Umsetzen:** Der zweite Tipp eines Doppeltipps bewirkt nichts auf dem, was der erste geöffnet, geschlossen oder gewechselt hat, bei Bögen wie bei Stationen. Als zweiter Tipp gilt, was höchstens 350 ms später und höchstens 24 px daneben kommt; bei der Maus reicht der Doppelklick des Systems. Schnelle Tipps in derselben Station, etwa beim Bewerten, sind davon nicht betroffen.
+- **Nachtrag nach 1.2.0:** Zwei Ausnahmen gibt es, weil dort etwas anderes an die Stelle eines Knopfs tritt: die Frage in der Zeile von „Speicher“ und „Rückgängig“ am Platz des Entfernten.
 - Die Seite muss `touchmove` in den Zonen mit eigenen Gesten selbst abfangen (nicht passiv). Sonst hält Chrome auf Android das Ziehen für einen Schwung und verschluckt den nächsten Tipp.
 
 ### 7.5 Tasten

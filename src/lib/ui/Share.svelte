@@ -189,6 +189,7 @@
 		const s = stand[target];
 		if (!s.file) return;
 		saveAsDownload(s.file);
+		feelDone();
 		s.outcome = 'download-gestartet';
 	}
 

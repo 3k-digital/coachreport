@@ -28,11 +28,11 @@ export function setHaptics(on: boolean): void {
 	}
 }
 
-/** Chrome on the PC has the interface too, but nothing that would vibrate. */
+/** Whether there is a finger to feel it. Chrome on the PC has the interface too, but nothing that would vibrate. */
 export const canVibrate = (): boolean => typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches;
 
 function vibrate(ms: number): void {
-	if (haptics.on) navigator.vibrate?.(ms);
+	if (haptics.on && canVibrate()) navigator.vibrate(ms);
 }
 
 /** A level, a rank, a discipline, a feature, a tool. */

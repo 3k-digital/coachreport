@@ -19,7 +19,9 @@ test('the start page and its menu', async ({ page }) => {
 	await openApp(page);
 	for (const id of ['r1', 'r2']) await seedReport(page, { id });
 	await openApp(page);
-	for (const row of await page.getByRole('main').getByRole('link').all()) expect(await sign(row)).toBe('winkel');
+	const rows = page.getByRole('main').getByRole('link');
+	await expect(rows).toHaveCount(2);
+	for (const row of await rows.all()) expect(await sign(row)).toBe('winkel');
 	const menu = await openMenu(page);
 	for (const name of ['Impressum', 'Datenschutz', 'Über']) expect(await sign(named(menu, 'link', name))).toBe('winkel');
 	for (const name of ['Feedback geben', /^Speicher/]) expect(await sign(named(menu, 'button', name))).toBe('bogen');

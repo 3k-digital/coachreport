@@ -97,6 +97,35 @@ test('discipline, features, feedback and deleting', async ({ page }) => {
 	expect(await felt(page)).toEqual([14]);
 });
 
+test('a discipline is felt when it changes, not when the question opens; saving instead of sharing is felt, too', async ({ page }) => {
+	await listen(page);
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Linux; Android 16) Chrome/159.0' });
+		Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+		Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.reject(new DOMException('', 'AbortError')) });
+	});
+	await openStation(page, 'fahrt');
+	await page.locator('summary').tap();
+	const question = page.getByRole('dialog', { name: 'Disziplin wechseln?' });
+	await button(page, 'Snowboard').tap();
+	await expect(question).toBeVisible();
+	await question.getByRole('button', { name: 'Behalten' }).tap();
+	await expect(question).toBeHidden();
+	expect(await felt(page)).toEqual([]);
+	await button(page, 'Snowboard').tap();
+	await settled(page);
+	await question.getByRole('button', { name: 'Wechseln' }).tap();
+	await expect(button(page, 'Snowboard')).toHaveAttribute('aria-pressed', 'true');
+	expect(await felt(page)).toEqual([8]);
+
+	await openStation(page, 'teilen', { id: 'r2' });
+	await button(page, 'PDF weitergeben').tap();
+	await expect(button(page, 'Stattdessen speichern')).toBeVisible();
+	expect(await felt(page)).toEqual([]);
+	await button(page, 'Stattdessen speichern').tap();
+	expect(await felt(page)).toEqual([14]);
+});
+
 test('the menu switches it off, for good', async ({ page }) => {
 	await listen(page);
 	await openStation(page, 'bewerten');

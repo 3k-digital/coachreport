@@ -592,6 +592,21 @@ test('the third still opens the sheet and says "Höchstens zwei Standbilder. Ent
 	expect(await storedStills(page)).toBe(2);
 });
 
+test('a removed still leaves its place as high as it was, also the only one', async ({ page }) => {
+	for (const [id, video] of [['h1', 'hoch'], ['h2', 'quer']] as const) {
+		await openRate(page, { id, video });
+		await still(page).tap();
+		await accept(page);
+		if (video === 'hoch') await titleButton(page).tap();
+		await settled(page);
+		const place = page.getByRole('list', { name: 'Standbilder' });
+		const before = await box(place);
+		await page.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).tap();
+		await expect(page.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+		expect(await box(place)).toEqual(before);
+	}
+});
+
 test('with 50 stills in the report the sheet says so (spec 1, 5.5)', async ({ page }) => {
 	await openRate(page, { video: 'hoch', stills: [{ merkmal: 'gb3', n: 50 }] });
 	await still(page).tap();

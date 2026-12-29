@@ -252,6 +252,30 @@ test.describe('editing again', () => {
 		await shows(page, '2,0', 1);
 	});
 
+	test('a way back that failed on a full storage loses nothing: the next one brings part and marks', async ({ page }) => {
+		await openRate(page);
+		await openEditor(page);
+		await tool(page, 'Linie').click();
+		await drag(page, [0.2, 0.2], [0.8, 0.2]);
+		await accept(page);
+		const before = await stills(page);
+		await page.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).click();
+		const undo = page.getByRole('button', { name: 'Rückgängig' });
+		await expect(undo).toBeVisible();
+		await page.evaluate(() => {
+			const { add } = IDBObjectStore.prototype;
+			let times = 2;
+			IDBObjectStore.prototype.add = function (...args) {
+				if (times-- > 0) throw new DOMException('Simulated', 'QuotaExceededError');
+				return add.apply(this, args);
+			};
+		});
+		await undo.press('Enter');
+		await expect(page.getByText('Der Speicher dieses Geräts ist voll.').first()).toBeVisible();
+		await undo.press('Enter');
+		await expect.poll(() => stills(page)).toEqual(before);
+	});
+
 	test('a still without its frame is edited as it is, also without a video', async ({ page }) => {
 		await openRate(page);
 		await openEditor(page);

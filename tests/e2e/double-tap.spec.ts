@@ -82,6 +82,22 @@ test.describe('with a finger', () => {
 		});
 	});
 
+	test('a double tap on a bin takes one measure away and does not bring it back', async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 });
+		await openStation(page, 'fazit', { over: { korrekturmassnahmen: ['eins', 'zwei', 'drei', 'vier'] } });
+		await page.getByRole('tab', { name: 'Korrekturmaßnahmen' }).tap();
+		const measures = async () => (await stored(page)).korrekturmassnahmen;
+		// The left edge of the bin, where „Rückgängig“ comes up; then the next bin, while the offer still stands above it.
+		for (const [n, left] of [[1, ['zwei', 'drei', 'vier']], [1, ['drei', 'vier']]] as const) {
+			await settled(page);
+			const bin = await box(page.getByRole('button', { name: `Korrekturmaßnahme ${n} entfernen` }));
+			await multiTap(page, bin.x + 4, bin.y + bin.height / 2, 150, { finger: true });
+			await over(page);
+			await expect.poll(measures).toEqual([...left]);
+			await expect(page.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+		}
+	});
+
 	test('in one station every tap counts, however quick: „Nächstes Merkmal“ four times', async ({ page }) => {
 		await openStation(page, 'bewerten', NOTHING_RATED);
 		await settled(page);
@@ -110,6 +126,30 @@ test.describe('with the mouse', () => {
 			if (counted) await expect(hint).not.toBeFocused();
 			else await expect(hint).toBeFocused();
 		}
+	});
+
+	test('a double click on the bin of a still leaves it removed, one on „Rückgängig“ leaves it there', async ({ page }) => {
+		await page.setViewportSize({ width: 1500, height: 800 });
+		await openStation(page, 'bewerten', { ...NOTHING_RATED, stills: [{ merkmal: 'gb1', zeit: 0.5 }] });
+		const thumbs = page.getByTestId('still-thumb');
+		const undo = page.getByRole('button', { name: 'Rückgängig' });
+		const bin = await box(page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' }));
+		const place = [bin.x + bin.width / 2, bin.y + 8] as const;
+		await multiTap(page, ...place, 200);
+		await over(page);
+		await expect(thumbs).toHaveCount(0);
+		await expect(undo).toBeVisible();
+		await multiTap(page, ...(await middle(undo)), 200);
+		await over(page);
+		await expect(thumbs).toHaveCount(1);
+		// A key that is held goes no further than the offer.
+		await page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' }).focus();
+		await page.keyboard.down('Enter');
+		await expect(undo).toBeFocused();
+		for (let i = 0; i < 3; i++) await page.keyboard.down('Enter');
+		await page.keyboard.up('Enter');
+		await expect(thumbs).toHaveCount(0);
+		await expect(undo).toBeFocused();
 	});
 
 	test('a double click on a report starts no video and sets no place in it', async ({ page }) => {

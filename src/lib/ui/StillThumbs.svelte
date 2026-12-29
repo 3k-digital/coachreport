@@ -218,6 +218,10 @@
 			justify-content: start;
 			align-items: start;
 		}
+		/* As high as the two buttons that were here. */
+		.entfernt.quer {
+			min-height: calc(2 * var(--ziel-klein));
+		}
 		.bild.quer {
 			width: 100%;
 			height: auto;

@@ -224,14 +224,19 @@
 		});
 	});
 
-	/** Without the whole frame where there is no room for both: the still counts more than editing it again, and it is much smaller. */
-	async function store(still: StillRecord, speichere: (still: StillRecord) => Promise<void>): Promise<void> {
+	/**
+	 * Without the whole frame where there is no room for both: the still counts more than editing it again, and it is much
+	 * smaller. Resolves with what was stored; `still` itself stays whole, for another try.
+	 */
+	async function store(still: StillRecord, speichere: (still: StillRecord) => Promise<void>): Promise<StillRecord> {
 		try {
 			await speichere(still);
+			return still;
 		} catch (error) {
 			if (!isQuota(error) || !still.quelle) throw error;
-			delete still.quelle;
-			await speichere(still);
+			const { quelle: _bild, ...klein } = still;
+			await speichere(klein);
+			return klein;
 		}
 	}
 
@@ -261,8 +266,8 @@
 				jpeg: still.blob
 			};
 			if (ganz) record.quelle = { bild: ganz, bearbeitung: stand };
-			await store(record, (s) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s)));
-			stills = [...stills.filter((s) => s.kennung !== alt?.kennung), record];
+			const gespeichert = await store(record, (s) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s)));
+			stills = [...stills.filter((s) => s.kennung !== alt?.kennung), gespeichert];
 			feelDone();
 			ansage = alt ? 'Standbild geändert' : `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
 			stillsChanged();
@@ -309,8 +314,8 @@
 		holt = true;
 		vergiss();
 		try {
-			await store(still, (s) => addStill(db, s));
-			stills = [...stills, still];
+			const gespeichert = await store(still, (s) => addStill(db, s));
+			stills = [...stills, gespeichert];
 			stillsChanged();
 		} catch (error) {
 			void melde(isQuota(error) ? 'voll' : 'fehler');
@@ -390,7 +395,7 @@
 		{:else if note === 'fehler'}
 			<Message art="fehler"><p>Das Standbild ließ sich nicht speichern. Versuche es noch einmal.</p></Message>
 		{/if}
-		{#if reportFull && player.src}<p id="standbild-voll">{reportFull}</p>{/if}
+		{#if reportFull && player.src}<div id="standbild-voll"><Message art="info" still><p>{reportFull}</p></Message></div>{/if}
 	</div>
 {/snippet}
 
@@ -461,14 +466,11 @@
 	.keine {
 		margin: 0;
 	}
-	.ruhen,
-	.meldungen > p {
+	.ruhen {
+		margin: 8px 0 0;
 		font-size: 14px;
 		line-height: 1.4;
 		color: var(--color-text-muted);
-	}
-	.ruhen {
-		margin: 8px 0 0;
 	}
 	.meldungen > :global(*) {
 		margin: 10px 0 0;

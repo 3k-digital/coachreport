@@ -58,7 +58,10 @@
 	}
 </script>
 
-{#snippet zurueck()}<li class="entfernt"><UndoRow text={ENTFERNT} onundo={undo} /></li>{/snippet}
+<!-- A new one for every removal, also at the same place (UndoRow.svelte). -->
+{#snippet zurueck()}
+	{#key entfernt}<li class="entfernt"><UndoRow text={ENTFERNT} onundo={undo} /></li>{/key}
+{/snippet}
 
 <div class="massnahmen" bind:this={root}>
 	{#if measures.length || entfernt}
