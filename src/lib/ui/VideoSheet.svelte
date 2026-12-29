@@ -206,7 +206,7 @@
 </script>
 
 {#snippet answers()}
-	<Button variant="leise" disabled={busy} onclick={() => closeSheet('video')}>Abbrechen</Button>
+	<Button variant="leise" disabled={busy} onclick={() => closeSheet('video')}>Behalten</Button>
 	<Button variant="weg" disabled={busy} onclick={replace}>Ersetzen</Button>
 {/snippet}
 

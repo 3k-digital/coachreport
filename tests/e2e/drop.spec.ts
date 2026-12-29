@@ -286,7 +286,7 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 			await expect(veil(page)).toContainText('Bevor es das jetzige Video ersetzt, fragt die App nach.');
 			await drop(page, other);
 			await expect(question(page)).toContainText('quer-2s.mp4 verschwindet von diesem Gerät, sobald das neue Video gespeichert ist. Die Standbilder bleiben.');
-			await question(page).getByRole('button', { name: 'Abbrechen' }).click();
+			await question(page).getByRole('button', { name: 'Behalten' }).click();
 			await expect(question(page)).toBeHidden();
 			expect(await videoName(page)).toBe('quer-2s.mp4');
 
@@ -382,7 +382,7 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 		await expect(page.getByRole('region', { name: 'Video', exact: true }).getByText('Video fehlt', { exact: true })).toBeVisible();
 		await drop(page, fileAt(VIDEOS.hoch));
 		await expect(question(page)).toContainText('quer-2s.mp4 verschwindet von diesem Gerät');
-		await question(page).getByRole('button', { name: 'Abbrechen' }).click();
+		await question(page).getByRole('button', { name: 'Behalten' }).click();
 		await expect(question(page)).toBeHidden();
 		expect(await videoName(page)).toBe('quer-2s.mp4');
 		// The veil says so before the drop.
@@ -421,7 +421,7 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 			const sheet = page.getByRole('dialog', { name: 'Speicher' });
 			await sheet.getByRole('button', { name: 'Video entfernen' }).click();
 			return async () => {
-				await sheet.getByRole('button', { name: 'Entfernen' }).click();
+				await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
 				await expect.poll(() => videoName(page)).toBe('hoch-2s.mp4');
 				await sheet.getByRole('button', { name: 'Schließen' }).click();
 			};
@@ -467,7 +467,7 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 		});
 		await expect(question(page)).toContainText('quer-2s.mp4 verschwindet von diesem Gerät');
 		await page.evaluate(() => (window as unknown as { heal(): void }).heal());
-		await question(page).getByRole('button', { name: 'Abbrechen' }).click();
+		await question(page).getByRole('button', { name: 'Behalten' }).click();
 		await expect(page.getByRole('dialog')).toHaveCount(0);
 		expect(await videoName(page)).toBe('quer-2s.mp4');
 	});
@@ -501,7 +501,7 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 		await drop(page, fileAt(VIDEOS.hoch));
 		await expect(page.getByRole('banner')).not.toContainText('Video wird geprüft');
 		await page.keyboard.press('Escape');
-		await question(page).getByRole('button', { name: 'Abbrechen' }).click();
+		await question(page).getByRole('button', { name: 'Behalten' }).click();
 		await expect(duration).toBeVisible();
 		await page.goBack();
 		await expect(duration).toBeHidden();

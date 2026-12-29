@@ -328,6 +328,7 @@ Er ist der eine Ort zum Springen: oben die vier Stationen mit ihrem Stand, darun
 - Ein offener Bogen ist ein Eintrag im Verlauf des Browsers. Dafür nutzt die App die flache Navigation von SvelteKit (`goto` mit `state` und `shallow`, geprüft an der installierten Version 3.5.3).
 - Nach dem Neuladen ist kein Bogen offen.
 - Der Fokus geht auf den Titel des Bogens und nach dem Schließen dorthin zurück, wo er war.
+- **Nachtrag nach 1.2.0, Rückfragen:** Links steht das Verb, das alles lässt, wie es ist, rechts die Tat. „Abbrechen“ gibt es nicht mehr: Bei „Video ersetzen?“ und „Disziplin wechseln?“ heißt es „Behalten“, bei „Diesen Report gibt es schon“ „Nicht laden“. Auch in der Zeile im Bogen „Speicher“ steht „Behalten“ links und „Entfernen“ rechts. Weil „Entfernen“ damit dort erscheint, wo eben „Video entfernen“ war, bewirkt der zweite Tipp eines Doppeltipps nichts (7.4). Die Frage bleibt in der Zeile, denn über „Neuer Report“ wäre sie sonst der dritte Bogen übereinander.
 
 ### 8.4 Verlauf
 
@@ -453,6 +454,7 @@ Beim Abgleich mit der App sind Stellen aufgefallen, die der Entwurf offen lässt
 | Spec 1, 7.3: Knöpfe heißen überall „… weitergeben“ | am PC „… herunterladen“ | 9 |
 | Spec 1, 11.1 und 11.2: Pflichtlinks und Feedback im Fuß von Übersicht und Report-Seite | im Menü, Pflichtlinks auch im Inhaltsbogen | 5.2, 8.1 |
 | Nachtrag, Spec 1, 4.5, 5.2 und 5.3: Was sich nicht speichern lässt, meldet die App wie bei vollem Speicher | nur wenn er wirklich voll ist; sonst „Neu laden“ im Band und „Noch einmal versuchen“ beim Video | 11.1 |
+| Nachtrag nach 1.2.0, Spec 1, 5.3, 6.1 und 8.4: Rückfragen mit „Abbrechen“, „Entfernen“ vor „Behalten“ | links ein Verb, das alles lässt, rechts die Tat | 8.3 |
 
 Die Grenze zu den Kürzeln aus einem Buchstaben (Spec 1, 19.3) gilt weiter und umfasst jetzt auch H und die Ziffern.
 

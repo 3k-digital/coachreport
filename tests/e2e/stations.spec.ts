@@ -1369,7 +1369,7 @@ test.describe('the states of a report in one band (spec 2, 11.1)', () => {
 		await message(page).getByRole('button', { name: 'Speicher freigeben' }).click();
 		const storage = page.getByRole('dialog', { name: 'Speicher' });
 		await storage.getByRole('button', { name: 'Video entfernen' }).click();
-		await storage.getByRole('button', { name: 'Entfernen' }).click();
+		await storage.getByRole('button', { name: 'Entfernen' }).press('Enter');
 		await expect.poll(() => saved(page)).toBe('hoch-2s.mp4');
 		await storage.getByRole('button', { name: 'Schließen' }).click();
 		await newOneTaken(page);
@@ -1614,7 +1614,7 @@ test.describe('the video in every station (spec 2, 6.2, 11.2)', () => {
 			}
 			const question = page.getByRole('dialog', { name: 'Video ersetzen?' });
 			await expect(question).toContainText('quer-2s.mp4 verschwindet von diesem Gerät');
-			await question.getByRole('button', { name: 'Abbrechen' }).click();
+			await question.getByRole('button', { name: 'Behalten' }).click();
 			await expect(question).toBeHidden();
 			expect(await name()).toBe('quer-2s.mp4');
 			// The old one was there all the time.

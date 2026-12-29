@@ -1090,7 +1090,7 @@ test.describe('loading a report file (spec 8.3 to 8.5)', () => {
 		await expect(sheet.getByText('14.12.2026, 16:05')).toBeVisible();
 		await expect(sheet).toContainText('Die Datei ist älter als der Report auf diesem Gerät.');
 
-		await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+		await sheet.getByRole('button', { name: 'Nicht laden' }).click();
 		await expect(sheet).toBeHidden();
 		expect((await stored(page))?.gesamtbild).toBe('Auf dem Gerät.');
 

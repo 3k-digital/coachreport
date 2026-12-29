@@ -54,7 +54,7 @@
 	{#if !sperre}
 		<Button variant="weg" full disabled={busy} onclick={() => onchoice('ersetzen')}>Ersetzen</Button>
 	{/if}
-	<Button variant="flach" full disabled={busy} onclick={() => closeSheet()}>Abbrechen</Button>
+	<Button variant="flach" full disabled={busy} onclick={() => closeSheet()}>Nicht laden</Button>
 </Sheet>
 {/key}
 

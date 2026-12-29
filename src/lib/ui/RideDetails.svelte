@@ -180,7 +180,7 @@
 					: `${missing} Merkmale gibt es in ${disciplineName(key)} nicht. Ihre Bewertungen werden ausgeblendet.`}
 			</p>
 			{#snippet footer()}
-				<Button variant="leise" onclick={() => closeSheet()}>Abbrechen</Button>
+				<Button variant="leise" onclick={() => closeSheet()}>Behalten</Button>
 				<Button variant="tinte" onclick={confirmSwitch}>Wechseln</Button>
 			{/snippet}
 		</Sheet>

@@ -891,7 +891,7 @@ test.describe('the browser moves on its own', () => {
 				await expect(station(page, 'Bewerten')).toBeVisible();
 				await expect(replace(page)).toContainText('ALT.MOV');
 				await expect(page).toHaveURL(`/report/bewerten#${ID}`);
-				await replace(page).getByRole('button', { name: 'Abbrechen' }).click();
+				await replace(page).getByRole('button', { name: 'Behalten' }).click();
 				await expect(replace(page)).toBeHidden();
 				await expect(page).toHaveURL(`/report/bewerten#${ID}`);
 				// The question left no entry of its own behind.

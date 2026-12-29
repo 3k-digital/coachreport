@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { onReportsChanged } from '#lib/app/changes.ts';
-	import { sheets } from '#lib/app/nav.svelte.ts';
+	import { noteQuestion, sheets } from '#lib/app/nav.svelte.ts';
 	import { formatBytes, loadOverview, videoRows, type OverviewEntry } from '#lib/app/overview.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { removeVideoOf } from '#lib/report/current.svelte.ts';
@@ -21,8 +21,13 @@
 	const KOPIE = 'Für diesen Report wird gerade ein Video gespeichert.';
 
 	let entries = $state<OverviewEntry[]>([]);
-	/** The row that asks „Entfernen“ or „Behalten“. */
+	/** The row that asks „Behalten“ or „Entfernen“. */
 	let asking = $state<string | null>(null);
+	// „Entfernen“ comes up where „Video entfernen“ was, so a double tap must not reach it.
+	$effect(() => {
+		noteQuestion(asking);
+		return () => noteQuestion(null);
+	});
 	let working = $state<string | null>(null);
 	let notes = $state<Record<string, Note>>({});
 	let list: HTMLElement | undefined = $state();
@@ -128,8 +133,8 @@
 					</span>
 					<span class="knoepfe">
 						{#if asking === row.id}
-							<Button variant="weg" busy={working === row.id} busyLabel="Wird entfernt" onclick={() => remove(row.id)}>Entfernen</Button>
 							<Button variant="flach" data-knopf="behalten" onclick={(event) => keep(event, row.id)}>Behalten</Button>
+							<Button variant="weg" busy={working === row.id} busyLabel="Wird entfernt" onclick={() => remove(row.id)}>Entfernen</Button>
 						{:else}
 							<Button variant="leise" data-knopf="fragen" onclick={(event) => ask(event, row.id)}>Video entfernen</Button>
 						{/if}

@@ -569,7 +569,7 @@ test('the sheet „Speicher“ removes the video of the open report, and the sta
 	await page.getByRole('alert').getByRole('button', { name: 'Freigeben' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Speicher' });
 	await sheet.getByRole('button', { name: 'Video entfernen' }).click();
-	await sheet.getByRole('button', { name: 'Entfernen' }).click();
+	await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
 	await expect(sheet).toContainText('Kein Report hat ein Video.');
 	await sheet.getByRole('button', { name: 'Schließen' }).click();
 	const video = page.getByRole('main').getByRole('region', { name: 'Video der Fahrt' });

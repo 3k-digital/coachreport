@@ -230,7 +230,7 @@ Tickets: 02, 09, 21, 22, 47, 70, 71, 72, 75, 76, 77, 78, 79, 82, 86, 87, 88.
 
 ### 5.3 Ersetzen und Nachladen
 
-- Hat der Report schon ein Video, fragt die App vor dem Ersetzen nach, beim Ablegen wie bei „Anderes Video wählen“, am PC wie am Handy. Die Rückfrage nennt das jetzige Video beim Namen und sagt, dass es vom Gerät verschwindet und die Standbilder bleiben. Knöpfe: „Ersetzen“, „Abbrechen“.
+- Hat der Report schon ein Video, fragt die App vor dem Ersetzen nach, beim Ablegen wie bei „Anderes Video wählen“, am PC wie am Handy. Die Rückfrage nennt das jetzige Video beim Namen und sagt, dass es vom Gerät verschwindet und die Standbilder bleiben. Knöpfe: „Ersetzen“, „Abbrechen“. *Ersetzt durch `2026-12-23-bedienung-neu.md`, Abschnitt 8.3.*
 - Das alte Video verschwindet erst, wenn das neue vollständig kopiert und im Report eingetragen ist. Während der Kopie braucht es Platz für beide.
 - Scheitert die Kopie, kehrt die App sofort zum alten Video zurück: „Das neue Video konnte nicht gespeichert werden. ‹Alter Name› ist weiter das Video dieses Reports.“ Auswege: „Speicher freigeben“ und „Altes Video entfernen und noch einmal versuchen“. Der Report zeigt so nie ein anderes Video, als gespeichert ist. Standbilder, die man inzwischen vom neuen Video übernommen hat, bleiben. *Ersetzt durch `2026-12-23-bedienung-neu.md`, Abschnitt 11.1 (Ausweg, wenn der Speicher nicht voll ist).*
 - Weicht die Dauer des neuen Videos von der gespeicherten ab, folgt nach dem Ersetzen dieselbe Warnung wie beim Nachladen.
@@ -268,7 +268,7 @@ Tickets: 04, 09, 10, 11, 18, 26, 47, 64, 70, 72, 74, 76, 88.
 - „Report-Datei laden“ als leiser Knopf unter der Liste, mit dem Satz „Übernimmt einen Report von einem anderen Gerät, ohne Video.“
 - Gelöscht wird nicht in der Übersicht. Wischen und langes Drücken gibt es nicht. *Ersetzt durch `2026-12-23-bedienung-neu.md`, Abschnitt 7.4 (Wischen und Ziehen; langes Drücken gibt es weiter nicht).*
 - **Erster Start:** statt der Liste „Noch kein Report“, drei Sätze, was ein Report ist und dass Videos auf dem Gerät bleiben, und dieselben zwei Knöpfe.
-- **Bogen „Speicher“** (aus der Speicheranzeige): die Gesamtzahl, ein Satz, dass fast alles Videos sind und was beim Entfernen bleibt, die Reports mit Video nach Größe, je mit „Video entfernen“. Die Nachfrage steht in derselben Zeile („Entfernen“, „Behalten“).
+- **Bogen „Speicher“** (aus der Speicheranzeige): die Gesamtzahl, ein Satz, dass fast alles Videos sind und was beim Entfernen bleibt, die Reports mit Video nach Größe, je mit „Video entfernen“. Die Nachfrage steht in derselben Zeile („Entfernen“, „Behalten“). *Ersetzt durch `2026-12-23-bedienung-neu.md`, Abschnitt 8.3.*
 - **Meldungen über der Liste:** „Neue Version bereit“ mit „Jetzt aktualisieren“, Fehler beim Laden einer Report-Datei.
 - **Fuß**, in dieser Folge: auf Android und am PC der Satz zum Speicher mit dem leisen Knopf „Installieren“; die Zeile zum Offline-Stand mit Version; die Links Impressum, Datenschutz und „Über“; „Feedback geben“; zuletzt der Name der Instanz mit Zusatz (siehe 12.1).
 
@@ -461,7 +461,7 @@ Tickets: 08, 18, 19, 20, 23, 24, 50, 71, 72, 77.
 ### 8.4 Der Report existiert schon
 
 - Derselbe Report ist der mit derselben Kennung. Bei unbekannter Kennung entsteht er ohne Nachfrage und ohne Sperre, geschrieben mit „anlegen, wenn nicht vorhanden“. Gibt es ihn inzwischen doch, etwa weil ein zweites Fenster dieselbe Datei geladen hat, erscheint der Bogen aus dem nächsten Punkt.
-- Bei gleicher Kennung fragt ein Bogen „Diesen Report gibt es schon“ mit beiden Änderungsdaten: „Als Kopie anlegen“, „Ersetzen“ (mit roter Kante), „Abbrechen“. Ist die Datei älter als der Report auf dem Gerät, sagt die Nachfrage das ausdrücklich.
+- Bei gleicher Kennung fragt ein Bogen „Diesen Report gibt es schon“ mit beiden Änderungsdaten: „Als Kopie anlegen“, „Ersetzen“ (mit roter Kante), „Abbrechen“. *Ersetzt durch `2026-12-23-bedienung-neu.md`, Abschnitt 8.3.* Ist die Datei älter als der Report auf dem Gerät, sagt die Nachfrage das ausdrücklich.
 - Beim Ersetzen bleibt ein auf dem Gerät vorhandenes Video am Report, und es gelten die Angaben des Geräts: Dateiname, Größe, Dauer und letzte Videoposition. Die Angaben zum Video aus der Datei werden verworfen. Weicht die Dauer aus der Datei um mehr als eine halbe Sekunde ab, zeigt die App einmal die Warnung, dass die Standbilder aus einem anderen Video stammen könnten.
 - Eine Kopie bekommt eine neue Kennung und behält die Kennungen ihrer Standbilder.
 - Die App nimmt die Sperre des Reports erst beim Bestätigen und liest ihn dann neu. Hat sich sein Zähler (4.2) seit dem Anzeigen der Rückfrage bewegt, zeigt sie die Rückfrage noch einmal mit den neuen Daten. Gibt es den Report nicht mehr, legt sie ihn neu an. Der Zähler ersetzt hier „geändert“, weil ein geladener Report diesen Wert aus der Datei übernimmt.

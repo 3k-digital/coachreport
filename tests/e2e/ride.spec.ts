@@ -381,7 +381,7 @@ test('replace asks with the current video name', async ({ page }) => {
 	const sheet = page.getByRole('dialog', { name: 'Video ersetzen?' });
 	await expect(sheet).toContainText('hoch-2s.mp4');
 	await expect(sheet).toContainText('Standbilder bleiben');
-	await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+	await sheet.getByRole('button', { name: 'Behalten' }).click();
 	await expect(sheet).toBeHidden();
 	expect((await stored(page)).video?.dateiname).toBe('hoch-2s.mp4');
 
@@ -416,7 +416,7 @@ test('a switch of the discipline asks when a feature is missing there', async ({
 	await discipline(page, 'Snowboard').click();
 	const sheet = page.getByRole('dialog', { name: 'Disziplin wechseln?' });
 	await expect(sheet).toContainText('1 Merkmal gibt es in Snowboard nicht. Seine Bewertung wird ausgeblendet.');
-	await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+	await sheet.getByRole('button', { name: 'Behalten' }).click();
 	await expect(discipline(page, 'Ski alpin')).toHaveAttribute('aria-pressed', 'true');
 	expect((await stored(page)).disziplin).toBe('Ski');
 
