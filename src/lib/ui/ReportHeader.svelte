@@ -163,6 +163,10 @@
 		border: 0;
 		background: transparent;
 	}
+	/* The veil of a press begins before the name of the station, not at its first letter. */
+	.alles:active {
+		box-shadow: -8px 0 var(--druck);
+	}
 	.alles:focus-visible,
 	.zu:focus-visible {
 		outline-offset: -2px;

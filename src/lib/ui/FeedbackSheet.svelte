@@ -52,7 +52,7 @@
 </script>
 
 {#if enabled}
-	{#if button}<button type="button" class="ausloeser" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
+	{#if button}<button type="button" class="ausloeser textknopf" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
 	<Sheet name="feedback" title="Feedback geben" busy={sending}>
 		{#if result === 'gesendet'}
 			<Message art="erfolg"><p>Danke, dein Feedback ist angekommen.</p></Message>

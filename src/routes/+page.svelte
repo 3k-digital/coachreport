@@ -92,7 +92,7 @@
 {/snippet}
 
 {#snippet storage()}
-	<button type="button" class="speicher" aria-label="Speicher: {line}, Einzelheiten zeigen" onclick={() => openSheet('speicher')}>{line}</button>
+	<button type="button" class="speicher textknopf" aria-label="Speicher: {line}, Einzelheiten zeigen" onclick={() => openSheet('speicher')}>{line}</button>
 {/snippet}
 
 {#snippet first()}
@@ -124,7 +124,7 @@
 		<div class="hinweis" role="status">
 			<Icon name="info" size={20} />
 			<p>Neue Version bereit</p>
-			<button type="button" onclick={applyUpdate}>Jetzt aktualisieren</button>
+			<button type="button" class="textknopf" onclick={applyUpdate}>Jetzt aktualisieren</button>
 		</div>
 	{/if}
 	{#if webApp && reports.length}

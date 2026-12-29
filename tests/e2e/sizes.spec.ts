@@ -75,6 +75,44 @@ function rollsSideways(page: Page): Promise<string[]> {
 	);
 }
 
+/**
+ * What takes a tap and shows nothing while the finger lies on it: neither it nor anything in it looks different then.
+ * The video is not among them, it answers by itself.
+ */
+async function silent(page: Page): Promise<string[]> {
+	const look = () =>
+		page.evaluate(() =>
+			[...document.querySelectorAll('[data-probe]')].map((el) => ({
+				name: `${el.getAttribute('aria-label') ?? (el.textContent!.trim() || el.tagName)}`,
+				look: [el, ...el.querySelectorAll('*')]
+					.flatMap((e) => [getComputedStyle(e), getComputedStyle(e, '::before')])
+					// A veil without a colour is none.
+					.map((s) => [s.backgroundImage.replace(/^linear-gradient\(rgba\(0, 0, 0, 0\).*/, 'none'), s.backgroundColor, s.transform, s.opacity, s.filter].join())
+					.join()
+			}))
+		);
+	await page.evaluate(() => {
+		const still = new CSSStyleSheet();
+		still.replaceSync('*, *::before { transition: none !important; }');
+		document.adoptedStyleSheets.push(still);
+		const top = document.querySelector('[popover]:popover-open') ?? [...document.querySelectorAll('dialog[open]')].at(-1) ?? document;
+		for (const el of top.querySelectorAll<HTMLElement>('a[href], button:not([aria-label^="Video der Fahrt"]), summary, label:has(input)')) {
+			if (!el.closest('[inert]') && !el.matches(':disabled') && el.checkVisibility({ visibilityProperty: true })) el.dataset.probe = '';
+		}
+	});
+	const before = await look();
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('DOM.enable');
+	await cdp.send('CSS.enable');
+	const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
+	const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '[data-probe]' });
+	for (const nodeId of nodeIds) await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] });
+	const pressed = await look();
+	await cdp.detach();
+	expect(before.length).toBeGreaterThan(0);
+	return before.filter((b, i) => b.look === pressed[i].look).map((b) => b.name);
+}
+
 type Rating = ReportData['bewertungen'][number];
 const rated = (levels: Record<string, Rating['ampel']>, hinweis = ''): Rating[] => Object.entries(levels).map(([merkmal, ampel]) => ({ merkmal, ampel, hinweis }));
 const FIVE = rated({ gb1: 'gelb', gb2: 'rot', gb3: 'orange', gb4: 'gruen', gb5: 'gelb' }, 'Beim Kurvenwechsel aktiv nach vorne aufrichten.');
@@ -192,6 +230,14 @@ const VIEWS: Record<string, (page: Page) => Promise<unknown>> = {
 
 test.describe('on the phone', () => {
 	test.use({ ...FINGER, viewport: PHONE });
+
+	for (const [view, open] of Object.entries(VIEWS)) {
+		test(`${view}: whatever takes a tap answers while it is pressed`, async ({ page }) => {
+			await open(page);
+			await settled(page);
+			expect(await silent(page)).toEqual([]);
+		});
+	}
 
 	for (const [view, open] of Object.entries(VIEWS)) {
 		for (const scheme of ['light', 'dark'] as const) {

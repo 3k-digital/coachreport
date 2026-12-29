@@ -413,6 +413,7 @@ Hinweisseite, Weigerungsseite, Weichen, Seite nach gescheitertem Anheben und Ins
 - Zielwert: je Bildschirm im Ruhezustand höchstens ein erklärender Satz.
 - **Nachtrag beim Umsetzen:** Die eine Ausnahme ist der Bogen „Feedback geben“. Er behält seine Sätze zum Datenschutz, weil sie sagen, was gesendet wird und was nicht (Spec 1, 11.2).
 - Zeiten: Druck 100 ms, Einrasten der Ampel 160 ms, Merkmalwechsel 220 ms, Blatt und Bögen 260 ms. Bei `prefers-reduced-motion` ohne Bewegung; die 500 ms bis zum Weiterrücken bleiben.
+- **Nachtrag nach 1.2.0:** Jedes Ziel antwortet, solange der Finger darauf liegt, auch Zeilen, Reiter, Links und Textknöpfe. Wie, steht in `DESIGN.md` unter „Knöpfe“.
 
 ## 13. Was der Spec über den Entwurf hinaus festlegt
 

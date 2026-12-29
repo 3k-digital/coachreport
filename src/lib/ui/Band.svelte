@@ -30,9 +30,9 @@
 	<p><strong>{was}</strong>{dazu ? ` ${dazu}` : ''}</p>
 	{#if knopf && !layout.sideways}
 		{#if 'bogen' in knopf}
-			<button type="button" aria-haspopup="dialog" onclick={() => openSheet(knopf.bogen)}>{knopf.text}</button>
+			<button type="button" class="textknopf" aria-haspopup="dialog" onclick={() => openSheet(knopf.bogen)}>{knopf.text}</button>
 		{:else}
-			<button type="button" onclick={knopf.tut}>{knopf.text}</button>
+			<button type="button" class="textknopf" onclick={knopf.tut}>{knopf.text}</button>
 		{/if}
 	{/if}
 </div>

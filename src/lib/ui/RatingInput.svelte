@@ -72,6 +72,7 @@
 		<label class="feldname" for={id}>Hinweis{#if hinweis.length >= ZAEHLT_AB}, noch {LIMITS.hinweis - hinweis.length} Zeichen{/if}</label>{#if frame.pc && !frame.nurLesen}<kbd class="taste" aria-hidden="true">H</kbd>{/if}
 		<button
 			type="button"
+			class="textknopf"
 			aria-expanded={frame.wortlaut}
 			onclick={(event) => {
 				frame.wortlaut = !frame.wortlaut;

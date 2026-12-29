@@ -77,6 +77,7 @@
 		{#each haelften ?? [] as name, i (name)}
 			<button
 				type="button"
+				class="textknopf"
 				role="tab"
 				id="haelfte-{i + 1}"
 				aria-selected={frame.haelfte === i + 1}

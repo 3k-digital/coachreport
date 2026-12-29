@@ -149,6 +149,7 @@
 		min-height: 63px;
 	}
 	.bild {
+		--druck: transparent;
 		flex: none;
 		display: block;
 		height: 96px;
@@ -168,6 +169,10 @@
 		outline: 1px solid var(--color-divider);
 		outline-offset: -1px;
 		object-fit: contain;
+		transition: transform var(--dur-druck) ease-out;
+	}
+	button:active img {
+		transform: scale(0.96);
 	}
 	.daten {
 		display: flex;

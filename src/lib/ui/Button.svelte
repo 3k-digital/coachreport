@@ -69,6 +69,7 @@
 
 <style>
 	.knopf {
+		--druck: transparent;
 		position: relative;
 		isolation: isolate;
 		display: inline-flex;

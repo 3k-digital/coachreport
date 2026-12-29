@@ -297,7 +297,7 @@
 					<strong>{offen} Merkmale sind noch offen.</strong> Das PDF lässt sie weg.
 				{/if}
 			</p>
-			<button type="button" class="weiter" onclick={() => frame.select(frame.liste.find((m) => m.ampel === null)!.id)}>
+			<button type="button" class="weiter textknopf" onclick={() => frame.select(frame.liste.find((m) => m.ampel === null)!.id)}>
 				{offen === 1 ? 'Zum offenen Merkmal' : 'Zum ersten offenen Merkmal'}<Icon name="rechts" size={18} />
 			</button>
 		</Message>

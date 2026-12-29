@@ -371,7 +371,7 @@ Die vier Farben und die Schrift darauf sind in beiden Schemata gleich.
 Grün und Rot sind fast gleich hell (1,03:1 zueinander). Wer die Farben schlecht unterscheidet, erkennt die Stufe an ihrem Platz, am Haken und am Wort.
 
 ### Neutral: die Videofläche
-Die Fläche um das Video ist in beiden Schemata #0d1013. Darauf stehen Schrift #d5dae0, Bedienung #e9ecef, Nebentext #aab3bd, Kante #6b7681 und Fokus #9dc0e0; unter der Maus wird der Grund #1f262d. Was auf dieser Fläche bedient wird, trägt `data-footage`, damit der Fokusring dort hell ist.
+Die Fläche um das Video ist in beiden Schemata #0d1013. Darauf stehen Schrift #d5dae0, Bedienung #e9ecef, Nebentext #aab3bd, Kante #6b7681 und Fokus #9dc0e0; unter der Maus wird der Grund #1f262d, beim Drücken liegt 16 % Weiß darüber. Was auf dieser Fläche bedient wird, trägt `data-footage`, damit der Fokusring dort hell ist.
 
 ### Status
 Erfolg, Warnung und Fehler gibt es als Schrift, Kante und Symbol, nicht als Fläche.
@@ -565,6 +565,7 @@ Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px. Innena
 - **Zerstörend** (`weg`): Grund Blatt, Kante und Schrift in Fehler-Rot, nie gefüllt, damit er nicht wie das Rot der Ampel aussieht. Unter der Maus 5 % Tönung.
 - **Flach** (`flach`): ohne Kante, für Symbole und Nebenwege. Unter der Maus Fläche.
 - **Zustände**: gedrückt 97 %; gesperrt Deckkraft 0,4; beschäftigt `aria-busy`, ein Kreisel von 16 px und ein eigener Wortlaut („PDF wird erstellt“).
+- **Druck überall**: Jedes Ziel antwortet, solange der Finger liegt. Zeilen und Flächen bekommen einen Schleier aus 10 % Tinte, Textknöpfe und Reiter verblassen auf 55 %, Standbilder schrumpfen auf 96 %. Eine Regel in `app.css` gilt für alles, was man antippen kann; nur was anders antwortet, sagt es selbst. Das Video antwortet, indem es spielt oder anhält.
 - **Links am Fuß einer Seite** (Impressum, Datenschutz, „Feedback geben“) sind keine Knöpfe, aber überall 44 px hoch.
 
 ### Bögen
@@ -583,7 +584,7 @@ Das Band der Testinstanz steht darüber: weiße Schrift auf Tinte, 13px mit 600,
 Sie stehen dort, wo sie hingehören, im Blatt oder im Bogen. Volle Kante von 1 px in der Farbe der Art, Symbol links, Radius 2 px, keine Tönung, kein Balken an der Seite. Hinweise in Stahlblau, sonst Erfolg, Warnung oder Fehler.
 
 ### Listen
-Zeilen mit Haarlinien, die ganze Zeile ist das Ziel und wird unter der Maus zur Fläche.
+Zeilen mit Haarlinien, die ganze Zeile ist das Ziel, wird unter der Maus zur Fläche und antwortet auf den Finger mit dem Schleier.
 - **Merkmale**: Zeilen von 44 px, mit Maus 34 px. Links ein Farbfeld von 12 × 24 px, rechts die Stufe als Wort oder „offen“. Die aktuelle Zeile liegt auf Fläche tief.
 - **Merkmale wählen**: gleiche Höhe, Ankreuzfeld 20 px, gewählt Tinte mit Haken. Im Fuß stehen „Alle“, „Keines“ und „Fertig“.
 - **Rangfolge der Fehler**: Zeilen von mindestens 44 px mit Rang in Mono, Griff zum Ziehen, Text, einem Pfeil nach oben (nicht in Rang 1) und einem Kreuz zum Herausnehmen, beide 40 px breit. Die gezogene Zeile trägt 2 px Tinte, und die Ziffern zeigen schon beim Ziehen die neue Reihenfolge. Solange man zieht, ist das Wort „Hauptfehler“ in Rang 1 nicht zu sehen, sein Platz bleibt frei.

@@ -148,6 +148,7 @@
 		pointer-events: none;
 	}
 	button {
+		--druck: transparent;
 		position: relative;
 		grid-row: 1;
 		display: flex;

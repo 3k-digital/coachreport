@@ -8,7 +8,7 @@
 	let { text, onundo }: Props = $props();
 </script>
 
-<p {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>{text} <button type="button" onclick={onundo}>Rückgängig</button></p>
+<p {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>{text} <button type="button" class="textknopf" onclick={onundo}>Rückgängig</button></p>
 
 <style>
 	/* In a narrow place the button goes below the sentence. */

@@ -119,7 +119,9 @@
 </svelte:head>
 
 <!-- Here, because a sheet is often gone when the second tap of a double tap comes (spec 2, 8.3). The notice is like one. -->
+<!-- Safari on the iPhone shows a press (`:active`) only on a page that listens to touches. -->
 <svelte:window
+	ontouchstart={() => {}}
 	onpointerdowncapture={notePointer}
 	onmousedowncapture={(event) => {
 		// The press of the second tap would take the focus, in a text field with the keyboard. A finger sends it with its click.

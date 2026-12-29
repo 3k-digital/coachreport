@@ -237,6 +237,7 @@
 		outline-offset: -2px;
 	}
 	button {
+		--druck: transparent;
 		position: absolute;
 		inset: 0;
 		width: 100%;
@@ -248,6 +249,9 @@
 		top: 14px;
 		left: 50%;
 		transform: translateX(-50%);
+	}
+	button:active canvas {
+		opacity: 0.85;
 	}
 	.seiten > :global(canvas) {
 		display: block;

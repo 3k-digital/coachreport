@@ -148,9 +148,11 @@
 	:root {
 		color-scheme: light;
 		--fokus: var(--color-pulse-text);
+		--druck: color-mix(in srgb, var(--color-text-strong) 10%, transparent);
 	}
 	[data-footage] {
 		--fokus: var(--color-footage-focus);
+		--druck: color-mix(in srgb, var(--color-weiss) 16%, transparent);
 	}
 	/* Safari on iPhone and iPad zooms the page on a field below 16 px (spec 2, 3.2). */
 	@media (pointer: coarse) {
@@ -226,6 +228,14 @@
 	button {
 		cursor: pointer;
 		touch-action: manipulation;
+	}
+	/*
+	 * Whatever takes a tap answers while the finger lies on it: a veil over its ground (DESIGN.md › Zustände). What shrinks
+	 * instead sets `--druck` to transparent, and `.textknopf` fades. Important, because every component sets the ground of
+	 * its controls.
+	 */
+	:is(a[href], button, summary, label):active:not(:disabled) {
+		background-image: linear-gradient(var(--druck), var(--druck)) !important;
 	}
 	a {
 		color: var(--color-pulse-text);
@@ -307,6 +317,13 @@
 	/* The edge holds yellow on a light ground; on a dark one it would only dull it. */
 	:root:not([data-schema='dunkel']) .farbfeld[data-s='gelb'] {
 		box-shadow: inset 0 0 0 1px var(--color-ampel-gelb-kante);
+	}
+	/* Words that take a tap and have no ground: a veil would stick to the letters. */
+	.textknopf {
+		--druck: transparent;
+	}
+	.textknopf:active:not(:disabled) {
+		opacity: 0.55;
 	}
 	/* The name of an input field, and of a choice that stands among fields. */
 	.feldname {

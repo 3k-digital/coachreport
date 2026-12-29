@@ -51,7 +51,7 @@
 
 {#snippet merkmal(kurz: string, stufe: string)}
 	<h2>
-		<button type="button" class="titel" aria-expanded={offen} aria-controls={frame.faltbar ? 'station' : undefined} onclick={press}>
+		<button type="button" class="titel textknopf" aria-expanded={offen} aria-controls={frame.faltbar ? 'station' : undefined} onclick={press}>
 			<!-- Two lines at most hold 44 characters at full size; the sentence stands in one, beside „Zum Fazit“. -->
 			<span class={['kurz', { lang: fertig || kurz.length > 44, fertig }]}>{fertig ? FERTIG : kurz}</span>
 			{#if stufe}

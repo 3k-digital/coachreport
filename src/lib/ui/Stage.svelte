@@ -124,7 +124,9 @@
 		overflow: clip;
 		background: var(--color-footage);
 	}
+	/* The video answers by itself: it plays or stops. */
 	.tippen {
+		--druck: transparent;
 		position: absolute;
 		inset: 0;
 		display: block;

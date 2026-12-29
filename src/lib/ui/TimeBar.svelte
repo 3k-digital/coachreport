@@ -127,6 +127,7 @@
 		transition: transform var(--dur-blatt) var(--ease-cine);
 	}
 	button {
+		--druck: transparent;
 		position: relative;
 		flex: none;
 		display: flex;

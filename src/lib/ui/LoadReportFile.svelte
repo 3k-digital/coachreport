@@ -272,7 +272,7 @@
 		<Message art="fehler"><p>Die Report-Datei ließ sich nicht laden. Versuche es noch einmal.</p></Message>
 	{/if}
 	{#if where === 'bogen' && loading.showAll}
-		<button type="button" class="link" onclick={() => all?.click()}>Datei nicht dabei? Alle Dateien zeigen</button>
+		<button type="button" class="link textknopf" onclick={() => all?.click()}>Datei nicht dabei? Alle Dateien zeigen</button>
 	{/if}
 {/snippet}
 

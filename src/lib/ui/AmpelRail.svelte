@@ -109,6 +109,7 @@
 	}
 	/* The whole place takes the finger, the field inside is drawn smaller. */
 	button {
+		--druck: transparent;
 		position: relative;
 		min-width: 0;
 		padding: 0;
