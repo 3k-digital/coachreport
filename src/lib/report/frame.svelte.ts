@@ -4,6 +4,7 @@
 import { createContext, onMount, tick, untrack, type Snippet } from 'svelte';
 import { page } from '$app/state';
 import { damped, sheetAfter } from '#lib/app/gestures.ts';
+import { feelChoice, feelDone } from '#lib/app/haptics.svelte.ts';
 import { NACHLAUF_MS } from '#lib/app/keyboard.ts';
 import { isTextField, keyAction, type KeyAction } from '#lib/app/keys.ts';
 import { layout } from '#lib/app/layout.svelte.ts';
@@ -384,6 +385,8 @@ export class ReportFrame {
 				: [...r.bewertungen, { merkmal, ampel: wert, hinweis: '' }];
 			return { ...r, bewertungen };
 		});
+		if (wert && !vorher && this.liste.every((m) => m.ampel)) feelDone();
+		else feelChoice();
 		if (!this.pc) this.#weiter.bewertet({ merkmal, vorher, wert, liste: this.liste, gross: this.gross });
 	}
 

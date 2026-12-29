@@ -652,6 +652,8 @@ Zeiten und Wege der Bedienung:
 - **12 px**: So weit geht der Finger, bis eine Geste beginnt. Waagerecht ist sie, wenn der waagerechte Weg mehr als das 1,5-Fache des senkrechten ist. An den äußeren 24 px des Fensters beginnt keine seitliche Geste, dort geht Android zurück.
 - **300 px** auf dem Video sind vier Sekunden.
 
+Am Handy kommt eine kurze Vibration dazu, 8 ms beim Wählen und 14 ms beim Abschließen, sonst nie. Was wozu zählt, regelt Spec 2, Abschnitt 7.6.
+
 Bei `prefers-reduced-motion: reduce` sind alle Übergänge und Animationen aus. Die 500 ms bis zum nächsten Merkmal bleiben.
 
 ## Zielgrößen

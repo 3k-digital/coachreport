@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, followLink, goStart, openSheet, sheets, stackSheet } from '#lib/app/nav.svelte.ts';
 	import { mergeSelection } from '#lib/report/choice.ts';
 	import { current, deleteOpenReport } from '#lib/report/current.svelte.ts';
@@ -85,6 +86,7 @@
 		try {
 			if ((await deleteOpenReport()) === 'geloescht') {
 				deleted = true;
+				feelDone();
 				// The files take a moment, and by then the user may have gone somewhere else.
 				if (reportIdFromHash(page.url.hash) === frame.id) goStart();
 				return;

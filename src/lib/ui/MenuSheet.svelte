@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { canVibrate, feelChoice, haptics, setHaptics } from '#lib/app/haptics.svelte.ts';
 	import { followLink, openSheet } from '#lib/app/nav.svelte.ts';
 	import { scheme, setScheme } from '#lib/app/scheme.svelte.ts';
 	import type { SchemeChoice } from '#lib/app/scheme.ts';
@@ -35,7 +36,34 @@
 		['hell', 'Hell'],
 		['dunkel', 'Dunkel']
 	];
+	const VIBRATION: [boolean, string][] = [
+		[true, 'An'],
+		[false, 'Aus']
+	];
+	const vibrates = canVibrate();
 </script>
+
+{#snippet choice<T>(name: string, values: [T, string][], current: T, choose: (value: T) => void)}
+	<fieldset>
+		<legend>{name}</legend>
+		<div class="wahl">
+			{#each values as [value, label] (value)}
+				<label>
+					<input
+						type="radio"
+						{name}
+						checked={current === value}
+						onchange={() => {
+							choose(value);
+							feelChoice();
+						}}
+					/>
+					<span>{label}</span>
+				</label>
+			{/each}
+		</div>
+	</fieldset>
+{/snippet}
 
 <Sheet name="menue" title="Menü" fromEnd>
 	<div class="menue">
@@ -51,17 +79,8 @@
 		{#if feedback}<button type="button" class="zeile" onclick={() => openSheet('feedback')}>Feedback geben<Icon name="bogen" size={18} /></button>{/if}
 		{#if install}<button type="button" class="zeile" onclick={() => openSheet('installieren')}>Installieren<Icon name="bogen" size={18} /></button>{/if}
 		<button type="button" class="zeile" onclick={() => openSheet('speicher')}>Speicher {#if storage}<span>{storage}</span>{/if}<Icon name="bogen" size={18} /></button>
-		<fieldset>
-			<legend>Schema</legend>
-			<div class="wahl">
-				{#each SCHEMES as [value, label] (value)}
-					<label>
-						<input type="radio" name="schema" {value} checked={scheme.choice === value} onchange={() => setScheme(value)} />
-						<span>{label}</span>
-					</label>
-				{/each}
-			</div>
-		</fieldset>
+		{#if vibrates}{@render choice('Vibration', VIBRATION, haptics.on, setHaptics)}{/if}
+		{@render choice('Schema', SCHEMES, scheme.choice, setScheme)}
 	</div>
 </Sheet>
 
@@ -115,6 +134,9 @@
 		padding: 12px var(--innen) 0;
 		border: 0;
 		border-top: 1px solid var(--color-border-soft);
+	}
+	fieldset + fieldset {
+		margin-top: 12px;
 	}
 	/* Out of the edge of the fieldset, where the browser puts it. */
 	legend {

@@ -2,6 +2,7 @@
 	import { flushSync } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { outside } from '#lib/app/gestures.ts';
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { LIMITS } from '#lib/format/limits.ts';
 	import type { Ampel, ReportData } from '#lib/format/types.ts';
 	import { current } from '#lib/report/current.svelte.ts';
@@ -48,6 +49,7 @@
 
 	/** Every change by hand goes through `set`, so it replaces the ranking the session remembers (spec 2, 7.3). */
 	function rank(change: (rangfolge: string[]) => string[]): void {
+		feelChoice();
 		current.session?.set((r) => ({ ...r, rangfolge: change(ranking(r)) }));
 	}
 

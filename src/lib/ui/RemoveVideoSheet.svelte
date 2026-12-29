@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import { removeOpenVideo, videoView } from '#lib/report/current.svelte.ts';
 	import { useFrame } from '#lib/report/frame.svelte.ts';
@@ -39,6 +40,7 @@
 			// Another window cannot hold the lock while this one has the report open; a copy elsewhere makes it read-only.
 			done = (await removeOpenVideo()) === 'entfernt';
 			failed = !done;
+			if (done) feelDone();
 		} catch {
 			failed = true;
 		} finally {

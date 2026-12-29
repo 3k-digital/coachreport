@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { openSheet } from '#lib/app/nav.svelte.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { config } from '#lib/config.ts';
@@ -97,6 +98,13 @@
 	let gone = false;
 	onDestroy(() => (gone = true));
 
+	/** Hands the file out; it can be felt when it is on its way. */
+	async function handOut(file: File): Promise<Outcome> {
+		const result = await deliver(file, kind);
+		if (result === 'geteilt' || result === 'download-gestartet') feelDone();
+		return result;
+	}
+
 	const mengen = $derived(
 		(
 			[
@@ -140,7 +148,7 @@
 			const file = s.ready;
 			s.ready = null;
 			// Refused again on a fresh tap: no third round, the failure message.
-			const result = await deliver(file, kind);
+			const result = await handOut(file);
 			if (s.file === file) s.outcome = result === 'geste-abgelaufen' ? 'teilen-fehler' : result;
 			return;
 		}
@@ -169,7 +177,7 @@
 			s.ready = file;
 			return;
 		}
-		const result = await deliver(file, kind);
+		const result = await handOut(file);
 		// The report has changed while the share menu was open: what became of the old file is over (see `madeFrom`).
 		if (s.file !== file) return;
 		// The browser refused the share menu for want of a tap: the created file waits for a second one.

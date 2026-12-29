@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { onReportsChanged } from '#lib/app/changes.ts';
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { noteQuestion, sheets } from '#lib/app/nav.svelte.ts';
 	import { formatBytes, loadOverview, videoRows, type OverviewEntry } from '#lib/app/overview.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
@@ -108,7 +109,7 @@
 			// The list follows the broadcast of the removal.
 			if (result === 'gesperrt') {
 				notes = { ...notes, [id]: { art: 'gesperrt', text: (await copyRunningElsewhere(id)) ? KOPIE : ANDERES_FENSTER } };
-			}
+			} else feelDone();
 		} catch {
 			asking = null;
 			notes = { ...notes, [id]: { art: 'fehler', text: 'Das Video ließ sich gerade nicht entfernen. Versuche es noch einmal.' } };

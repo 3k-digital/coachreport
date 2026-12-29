@@ -25,7 +25,7 @@
 	<ul>
 		<li>Reports mit allen Eingaben, Videos und Standbildern speichert die App im Speicher deines Browsers auf diesem Gerät.</li>
 		<li>Das PDF entsteht auf deinem Gerät. Ob und an wen du es weitergibst, entscheidest du.</li>
-		<li>Deine Wahl für helles oder dunkles Schema.</li>
+		<li>Deine Wahl für helles oder dunkles Schema und ob das Handy beim Tippen vibriert.</li>
 	</ul>
 	<p>
 		Löschen kannst du einen einzelnen Report in der App mit „Report löschen“, alles zusammen, indem du die Websitedaten im Browser

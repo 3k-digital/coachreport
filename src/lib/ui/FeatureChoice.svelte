@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import type { Ampel, CatalogMerkmal } from '#lib/format/types.ts';
 	import Button from './Button.svelte';
@@ -41,6 +42,7 @@
 	});
 
 	function choose(next: string[]): void {
+		feelChoice();
 		none = next.length === 0;
 		asked = false;
 		if (!none) onchange(next);

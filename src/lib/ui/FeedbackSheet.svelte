@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { go, openSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import { activeFeedback, MAX_NAME, MAX_TEXT, sendFeedback } from '#lib/feedback.ts';
 	import Button from './Button.svelte';
@@ -33,6 +34,7 @@
 			sending = false;
 		}
 		if (result === 'gesendet') {
+			feelDone();
 			draft.text = '';
 			draft.name = '';
 		}

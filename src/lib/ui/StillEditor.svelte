@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { feldVon, schiebe, zoome, zoomMax, type Punkt } from '#lib/still/crop.ts';
 	import { FARBE, griffBei, imBild, laenge, verschoben, zeichneMarken, type Art, type Markierung } from '#lib/still/marks.ts';
 	import type { Bearbeitung } from '#lib/video/still.ts';
@@ -311,6 +312,7 @@
 					disabled={busy}
 					onclick={(event) => {
 						werkzeug = w.key;
+						feelChoice();
 						releaseAfterPointer(event);
 					}}
 				>

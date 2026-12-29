@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy, tick, untrack } from 'svelte';
+	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, openSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import { app } from '#lib/app/startup.svelte.ts';
 	import { LIMITS } from '#lib/format/limits.ts';
@@ -262,6 +263,7 @@
 			if (ganz) record.quelle = { bild: ganz, bearbeitung: stand };
 			await store(record, (s) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s)));
 			stills = [...stills.filter((s) => s.kennung !== alt?.kennung), record];
+			feelDone();
 			ansage = alt ? 'Standbild geändert' : `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
 			stillsChanged();
 		} catch (error) {

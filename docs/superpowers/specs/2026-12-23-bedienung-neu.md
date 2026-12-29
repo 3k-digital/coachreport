@@ -142,6 +142,7 @@ Ein Bogen, von unten nach oben nach Häufigkeit: Schema, Speicher mit der belegt
 
 - „Installieren“ erscheint nur, wenn der Browser es anbietet oder abgelehnt hat oder wenn er dauerhaften Speicher verweigert. Der Bogen dahinter trägt die Sätze aus Spec 1, 4.7 und 9.3 und den Knopf.
 - „Feedback geben“ erscheint nur mit eingerichtetem Dienst (Spec 1, 11.2).
+- **Nachtrag nach 1.2.0:** Über dem Schema steht der Schalter „Vibration“ (7.6).
 - Impressum, Datenschutz und „Über“ bleiben eigene Seiten unter ihren Adressen, mit einem Pfeil zurück. Drittlizenzen und Zusatzerlaubnis hängen weiter an „Über“.
 - Ganz oben im Menü steht klein der Name der Instanz mit Zusatz, der Offline-Stand und die Version.
 
@@ -306,6 +307,15 @@ Heute fällt ein Fehler sofort und endgültig aus der Rangfolge, wenn sein Merkm
 | Esc | verlässt ein Feld, schließt einen Bogen | alle |
 
 Alles andere bleibt wie in Spec 1, 6.8: Im Textfeld ruhen die Tasten, das Bedienelement mit Fokus gewinnt bei der Leertaste, ein Klick lässt keinen Fokus zurück, Kappen zeigt nur das PC-Layout. Ein voller Durchgang mit allen Merkmalen gelingt allein mit der Tastatur, ohne Maus.
+
+### 7.6 Vibration
+
+**Nachtrag nach 1.2.0:** Am Handy antwortet die App dem Finger auch spürbar.
+
+- **8 ms beim Wählen:** eine Stufe der Ampel, ein Rang, die Disziplin, ein Merkmal in der Auswahl, ein Werkzeug im Editor, eine Einstellung im Menü, „Rückgängig“.
+- **14 ms beim Abschließen:** das letzte offene Merkmal ist bewertet, ein Standbild ist übernommen, PDF oder Report-Datei sind hinausgegangen, das Feedback ist gesendet, ein Report oder ein Video ist gelöscht.
+- Sonst nie, auch nicht beim Blättern, Spulen und Öffnen. Sie ist nie die einzige Antwort, denn das iPhone kann sie nicht.
+- Im Menü lässt sie sich ausschalten. Den Schalter gibt es nur, wo der Browser vibrieren kann und das Hauptzeigegerät der Finger ist. Die Wahl liegt in `localStorage` unter `coachreport-vibration`, ohne Eintrag ist sie an; die Seite „Datenschutz“ nennt sie. Den Wortlaut prüft der Betreiber.
 
 ## 8. Bögen
 

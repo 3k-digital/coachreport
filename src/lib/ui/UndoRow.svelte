@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { feelChoice } from '#lib/app/haptics.svelte.ts';
+
 	/**
 	 * What stands in the place of something that was removed (spec 2, 6.3 and 6.6): the sentence and the way back, until
 	 * the next action. Whoever shows it also has a region that is always there, so a screen reader hears the sentence.
@@ -8,7 +10,17 @@
 	let { text, onundo }: Props = $props();
 </script>
 
-<p {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>{text} <button type="button" class="textknopf" onclick={onundo}>Rückgängig</button></p>
+<p {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>
+	{text}
+	<button
+		type="button"
+		class="textknopf"
+		onclick={(event) => {
+			feelChoice();
+			onundo(event);
+		}}>Rückgängig</button
+	>
+</p>
 
 <style>
 	/* In a narrow place the button goes below the sentence. */
