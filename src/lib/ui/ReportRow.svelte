@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { followLink } from '#lib/app/nav.svelte.ts';
 	import type { RowView } from '#lib/app/overview.ts';
+	import Icon from './Icon.svelte';
 	import LightStrip from './LightStrip.svelte';
 
 	/**
@@ -40,6 +41,7 @@
 			<span class="zahl">{row.datum.slice(0, 6)}</span>
 			<span class="zahl">{@render stand()}</span>
 		</span>
+		<span class="zeichen"><Icon name="winkel" size={18} /></span>
 		<span class="streifen"><LightStrip levels={row.levels} /></span>
 	{/if}
 </a>
@@ -50,7 +52,7 @@
 		--streifen-luecke: 2px;
 		position: relative;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr) auto auto;
 		column-gap: 12px;
 		padding: 9px 12px 10px;
 		color: inherit;
@@ -104,6 +106,11 @@
 	}
 	.rechts {
 		text-align: right;
+	}
+	.zeichen {
+		align-self: center;
+		margin-right: -4px;
+		color: var(--color-text-muted);
 	}
 	/* On the line of the name. */
 	.text > .zahl:first-child {

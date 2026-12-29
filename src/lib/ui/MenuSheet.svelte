@@ -5,6 +5,7 @@
 	import { versions, VERSION_LABEL, type OfflineState } from '#lib/app/versions.svelte.ts';
 	import { config } from '#lib/config.ts';
 	import { activeFeedback } from '#lib/feedback.ts';
+	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
 
 	/**
@@ -43,13 +44,13 @@
 			<p class="meta">{OFFLINE[versions.offlineState]} · Version {VERSION_LABEL}</p>
 		</div>
 		<nav aria-label="Rechtliches">
-			<a class="zeile" href="/impressum" onclick={followLink}>Impressum</a>
-			<a class="zeile" href="/datenschutz" onclick={followLink}>Datenschutz</a>
-			<a class="zeile" href="/ueber" onclick={followLink}>Über</a>
+			<a class="zeile" href="/impressum" onclick={followLink}>Impressum<Icon name="winkel" size={18} /></a>
+			<a class="zeile" href="/datenschutz" onclick={followLink}>Datenschutz<Icon name="winkel" size={18} /></a>
+			<a class="zeile" href="/ueber" onclick={followLink}>Über<Icon name="winkel" size={18} /></a>
 		</nav>
-		{#if feedback}<button type="button" class="zeile" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
-		{#if install}<button type="button" class="zeile" onclick={() => openSheet('installieren')}>Installieren</button>{/if}
-		<button type="button" class="zeile" onclick={() => openSheet('speicher')}>Speicher {#if storage}<span>{storage}</span>{/if}</button>
+		{#if feedback}<button type="button" class="zeile" onclick={() => openSheet('feedback')}>Feedback geben<Icon name="bogen" size={18} /></button>{/if}
+		{#if install}<button type="button" class="zeile" onclick={() => openSheet('installieren')}>Installieren<Icon name="bogen" size={18} /></button>{/if}
+		<button type="button" class="zeile" onclick={() => openSheet('speicher')}>Speicher {#if storage}<span>{storage}</span>{/if}<Icon name="bogen" size={18} /></button>
 		<fieldset>
 			<legend>Schema</legend>
 			<div class="wahl">
@@ -99,7 +100,11 @@
 	.zeile:focus-visible {
 		outline-offset: -2px;
 	}
+	.zeile > :global(.icon) {
+		color: var(--color-text-muted);
+	}
 	.zeile > span {
+		margin-left: auto;
 		font-size: 14px;
 		font-weight: 400;
 		color: var(--color-text-muted);

@@ -90,7 +90,7 @@
 	{:else}
 		<h2 class="nur">{titel}</h2>
 		{#if frame.vorschau?.bereit}
-			<button type="button" class="ansehen" aria-haspopup="dialog" onclick={() => openSheet('vorschau')}>Ansehen</button>
+			<button type="button" class="ansehen" aria-haspopup="dialog" onclick={() => openSheet('vorschau')}>Ansehen<Icon name="bogen" size={18} /></button>
 		{/if}
 	{/if}
 	<span class={['lauf', { laeuft }]} aria-hidden="true"></span>
@@ -161,6 +161,9 @@
 	}
 	.ansehen {
 		align-self: stretch;
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		margin-left: auto;
 		padding: 0 12px;
 		font-size: 14px;

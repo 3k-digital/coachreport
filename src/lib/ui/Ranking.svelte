@@ -177,7 +177,7 @@
 						>
 					{/if}
 					<button type="button" aria-label="Aus der Rangfolge nehmen" title="Aus der Rangfolge nehmen" aria-describedby="{id}-{n}" onclick={(event) => out(n, event)}
-						><Icon name="zu" size={18} /></button
+						><Icon name="minus" size={18} /></button
 					>
 				{/if}
 			</li>

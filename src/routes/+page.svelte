@@ -92,7 +92,7 @@
 {/snippet}
 
 {#snippet storage()}
-	<button type="button" class="speicher textknopf" aria-label="Speicher: {line}, Einzelheiten zeigen" onclick={() => openSheet('speicher')}>{line}</button>
+	<button type="button" class="speicher textknopf" aria-label="Speicher: {line}, Einzelheiten zeigen" onclick={() => openSheet('speicher')}>{line}<Icon name="bogen" size={18} /></button>
 {/snippet}
 
 {#snippet first()}
@@ -361,6 +361,9 @@
 		color: var(--color-text-strong);
 	}
 	.speicher {
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		min-height: var(--ziel-klein);
 		padding: 0;
 		border: 0;

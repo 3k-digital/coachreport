@@ -30,7 +30,7 @@
 	<p><strong>{was}</strong>{dazu ? ` ${dazu}` : ''}</p>
 	{#if knopf && !layout.sideways}
 		{#if 'bogen' in knopf}
-			<button type="button" class="textknopf" aria-haspopup="dialog" onclick={() => openSheet(knopf.bogen)}>{knopf.text}</button>
+			<button type="button" class="textknopf" aria-haspopup="dialog" onclick={() => openSheet(knopf.bogen)}>{knopf.text}<Icon name="bogen" size={18} /></button>
 		{:else}
 			<button type="button" class="textknopf" onclick={knopf.tut}>{knopf.text}</button>
 		{/if}
@@ -66,6 +66,9 @@
 	}
 	button {
 		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		min-height: 40px;
 		margin: -4px;
 		padding: 0 4px;

@@ -1,16 +1,18 @@
 <script lang="ts" module>
 	export type IconName =
-		| 'links' | 'rechts' | 'auf' | 'ab' | 'winkel' | 'plus' | 'haken' | 'fehler' | 'warn' | 'info' | 'drehen' | 'video' | 'weg' | 'hoch' | 'zu'
+		| 'links' | 'rechts' | 'auf' | 'ab' | 'winkel' | 'bogen' | 'plus' | 'minus' | 'haken' | 'fehler' | 'warn' | 'info' | 'drehen' | 'video' | 'weg' | 'hoch' | 'zu'
 		| 'abspielen' | 'pause' | 'bild-zurueck' | 'bild-vor' | 'kamera' | 'datei' | 'teilen' | 'holen' | 'menue' | 'inhalt' | 'griff'
 		| 'bewegen' | 'linie' | 'pfeil' | 'kreis' | 'rueckgaengig' | 'stift';
 </script>
 
 <script lang="ts">
-	// Authored icons in one stroke (DESIGN.md › Shapes): 2.25 px, square ends, mitre joins, 22 px by default.
+	// Authored icons in one stroke (DESIGN.md › Shapes): 2.25 px, square ends, mitre joins, 22 px by default. Three of them
+	// tell what a row or a text button opens (DESIGN.md › Richtungszeichen): `winkel` a page, `bogen` a sheet, `hoch` what
+	// folds out, turned by 180 degrees while it is closed.
 	let { name, size = 22 }: { name: IconName; size?: number } = $props();
 </script>
 
-<svg class="icon" viewBox="0 0 24 24" style:width="{size}px" style:height="{size}px" aria-hidden="true">
+<svg class="icon" data-icon={name} viewBox="0 0 24 24" style:width="{size}px" style:height="{size}px" aria-hidden="true">
 	{#if name === 'links'}
 		<path d="M19 12H5M11 6l-6 6 6 6" />
 	{:else if name === 'rechts'}
@@ -21,6 +23,10 @@
 		<path d="M12 5v14M6 13l6 6 6-6" />
 	{:else if name === 'winkel'}
 		<path d="M9 5l7 7-7 7" />
+	{:else if name === 'bogen'}
+		<path d="M5 13l7-7 7 7M5 19h14" />
+	{:else if name === 'minus'}
+		<path d="M5 12h14" />
 	{:else if name === 'plus'}
 		<path d="M12 5v14M5 12h14" />
 	{:else if name === 'haken'}

@@ -76,7 +76,7 @@
 					/>
 					{#if !frame.nurLesen}
 						<button type="button" class="weg" aria-label="Korrekturmaßnahme {i + 1} entfernen" title="Entfernen" onclick={(event) => remove(i, event)}>
-							<Icon name="zu" size={18} />
+							<Icon name="weg" size={18} />
 						</button>
 					{/if}
 				</li>

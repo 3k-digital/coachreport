@@ -18,7 +18,7 @@
 	{#if row.fahraufgabe}<span class="aufgabe">{row.fahraufgabe}</span>{/if}
 	<span class="stand">{stand}</span>
 	{#if row.katalog}<span class="katalog">{row.katalog}</span>{/if}
-	<span class="pfeil"><Icon name="rechts" /></span>
+	<span class="pfeil"><Icon name="winkel" /></span>
 	<span class="streifen"><LightStrip levels={row.levels} /></span>
 </a>
 

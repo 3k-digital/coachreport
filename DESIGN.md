@@ -587,7 +587,7 @@ Sie stehen dort, wo sie hingehören, im Blatt oder im Bogen. Volle Kante von 1 p
 Zeilen mit Haarlinien, die ganze Zeile ist das Ziel, wird unter der Maus zur Fläche und antwortet auf den Finger mit dem Schleier.
 - **Merkmale**: Zeilen von 44 px, mit Maus 34 px. Links ein Farbfeld von 12 × 24 px, rechts die Stufe als Wort oder „offen“. Die aktuelle Zeile liegt auf Fläche tief.
 - **Merkmale wählen**: gleiche Höhe, Ankreuzfeld 20 px, gewählt Tinte mit Haken. Im Fuß stehen „Alle“, „Keines“ und „Fertig“.
-- **Rangfolge der Fehler**: Zeilen von mindestens 44 px mit Rang in Mono, Griff zum Ziehen, Text, einem Pfeil nach oben (nicht in Rang 1) und einem Kreuz zum Herausnehmen, beide 40 px breit. Die gezogene Zeile trägt 2 px Tinte, und die Ziffern zeigen schon beim Ziehen die neue Reihenfolge. Solange man zieht, ist das Wort „Hauptfehler“ in Rang 1 nicht zu sehen, sein Platz bleibt frei.
+- **Rangfolge der Fehler**: Zeilen von mindestens 44 px mit Rang in Mono, Griff zum Ziehen, Text, einem Pfeil nach oben (nicht in Rang 1) und einem Minus zum Herausnehmen, beide 40 px breit. Das Minus ist das Gegenstück zum Plus in der Liste darüber. Die gezogene Zeile trägt 2 px Tinte, und die Ziffern zeigen schon beim Ziehen die neue Reihenfolge. Solange man zieht, ist das Wort „Hauptfehler“ in Rang 1 nicht zu sehen, sein Platz bleibt frei.
 
 ### Eingaben
 - **Textfeld**: Grund Fläche, 1 px Kante, 2 px Radius, 44 px hoch, mit Maus 36 px, mehrzeilig mindestens 88 px. Der Feldname steht darüber. Bei einem Fehler wird die Kante rot und der Satz steht darunter. In einem Report, der nur zu lesen ist, bleiben Text und Haarlinie.
@@ -596,6 +596,17 @@ Zeilen mit Haarlinien, die ganze Zeile ist das Ziel, wird unter der Maus zur Fl�
 
 ### Standbilder
 96 px hoch, quer gefilmt 63 px, daneben die Zeit und die Knöpfe zum Bearbeiten und Entfernen. Am Handy stehen sie neben einem quer gefilmten Bild übereinander und die Zeit darunter. Leere Plätze zeigen vier Ecken im selben Format.
+
+### Richtungszeichen
+Zeilen und Textknöpfe zeigen am Ende, was sie öffnen, mit einem Symbol von 18 px in der Farbe des gedämpften Texts oder des Textknopfs:
+- **Winkel nach rechts** (`winkel`): eine Seite oder eine Station.
+- **Winkel nach oben über einer Linie** (`bogen`): ein Bogen.
+- **Winkel nach unten** (`hoch`, um 180 Grad gedreht): klappt hier auf. Offen zeigt er nach oben; die Linie unterscheidet ihn vom Bogen.
+- **Pfeil schräg nach oben**: verlässt die App. Er steht hinter den Links in den Rechtstexten.
+
+Knöpfe mit Kante oder Fläche tragen keines, ihr Wort sagt, was sie tun. In der Tafel am PC fehlt es, dort zeigt die Zeile unter der Maus, dass sie ein Ziel ist. Das „i“ öffnet immer eine Erklärung im Bogen.
+
+Das Kreuz schließt, einen Bogen oder den Report, und tut sonst nichts. Entfernen trägt den Papierkorb.
 
 ### Rückgängig
 Was man entfernt und zurückholen kann, hinterlässt an seinem Platz einen Satz in gedämpfter Schrift (14px) und „Rückgängig“ als Textknopf (600, Stahlblau als Schrift). Der Platz bleibt so hoch, wie er war, damit nichts verrutscht. Beides geht mit der nächsten Handlung, nicht nach einer Zeit. So ist es bei Standbildern und Korrekturmaßnahmen.

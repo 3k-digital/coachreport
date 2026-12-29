@@ -77,7 +77,7 @@
 			onclick={(event) => {
 				frame.wortlaut = !frame.wortlaut;
 				releaseAfterPointer(event);
-			}}><Icon name="info" size={18} />Merkmal im Wortlaut</button
+			}}>Merkmal im Wortlaut<Icon name="hoch" size={18} /></button
 		>
 	</div>
 	{#if frame.wortlaut}
@@ -138,6 +138,12 @@
 		font-size: 13px;
 		font-weight: 600;
 		color: var(--color-pulse-text);
+	}
+	button > :global(.icon) {
+		transition: transform var(--dur-ampel) var(--ease-cine);
+	}
+	[aria-expanded='false'] > :global(.icon) {
+		transform: rotate(180deg);
 	}
 	button:focus-visible {
 		outline-offset: -2px;

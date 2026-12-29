@@ -62,6 +62,16 @@
 		padding-left: 20px;
 		list-style: square;
 	}
+	/* Leads out of the app: an arrow in the stroke of the icons. */
+	.text :global(a[rel='noreferrer'])::after {
+		content: '';
+		display: inline-block;
+		width: 0.7em;
+		height: 0.7em;
+		margin-left: 0.2em;
+		background: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5'%3E%3Cpath d='M4 20L19 5M7 5h12v12'/%3E%3C/svg%3E") center / contain no-repeat;
+	}
 	.text :global(pre) {
 		margin: 0;
 		font-family: var(--font-body);

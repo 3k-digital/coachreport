@@ -10,6 +10,7 @@
 	import DeleteReportSheet from './DeleteReportSheet.svelte';
 	import FeatureChoice from './FeatureChoice.svelte';
 	import FeatureList from './FeatureList.svelte';
+	import Icon from './Icon.svelte';
 	import Sheet from './Sheet.svelte';
 
 	/**
@@ -115,13 +116,13 @@
 			</nav>
 			<div class="kopf">
 				<h3>Merkmale</h3>
-				{#if !frame.nurLesen}<button type="button" onclick={() => stackSheet('auswahl')}>Merkmale wählen</button>{/if}
+				{#if !frame.nurLesen}<button type="button" onclick={() => stackSheet('auswahl')}>Merkmale wählen<Icon name="bogen" size={18} /></button>{/if}
 			</div>
 			<div class="rollt" bind:this={rollt}>
 				<FeatureList liste={frame.liste} aktuell={frame.merkmal} onselect={toFeature} />
 				<div class="schluss">
-					<button type="button" onclick={goStart}>Zur Startseite</button>
-					{#if !frame.nurLesen}<button type="button" class="weg" onclick={() => openSheet('loeschen')}>Report löschen</button>{/if}
+					<button type="button" onclick={goStart}>Zur Startseite<Icon name="winkel" size={18} /></button>
+					{#if !frame.nurLesen}<button type="button" class="weg" onclick={() => openSheet('loeschen')}>Report löschen<Icon name="bogen" size={18} /></button>{/if}
 					<nav aria-label="Rechtliches">
 						<a href="/impressum" onclick={followLink}>Impressum</a>
 						<a href="/datenschutz" onclick={followLink}>Datenschutz</a>
@@ -204,6 +205,9 @@
 	}
 	.kopf button {
 		align-self: stretch;
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		padding: 0 var(--innen);
 		border: 0;
 		background: transparent;
@@ -221,7 +225,9 @@
 		border-top: 1px solid var(--color-border-soft);
 	}
 	.schluss button {
-		display: block;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		width: 100%;
 		height: 44px;
 		padding: 0 var(--innen);
@@ -231,6 +237,9 @@
 		text-align: left;
 		font-weight: 600;
 		color: var(--color-text-strong);
+	}
+	.schluss button:not(.weg) > :global(.icon) {
+		color: var(--color-text-muted);
 	}
 	.schluss .weg {
 		color: var(--color-state-error);

@@ -329,6 +329,7 @@ Er ist der eine Ort zum Springen: oben die vier Stationen mit ihrem Stand, darun
 - Nach dem Neuladen ist kein Bogen offen.
 - Der Fokus geht auf den Titel des Bogens und nach dem Schließen dorthin zurück, wo er war.
 - **Nachtrag nach 1.2.0, Rückfragen:** Links steht das Verb, das alles lässt, wie es ist, rechts die Tat. „Abbrechen“ gibt es nicht mehr: Bei „Video ersetzen?“ und „Disziplin wechseln?“ heißt es „Behalten“, bei „Diesen Report gibt es schon“ „Nicht laden“. Auch in der Zeile im Bogen „Speicher“ steht „Behalten“ links und „Entfernen“ rechts. Weil „Entfernen“ damit dort erscheint, wo eben „Video entfernen“ war, bewirkt der zweite Tipp eines Doppeltipps nichts (7.4). Die Frage bleibt in der Zeile, denn über „Neuer Report“ wäre sie sonst der dritte Bogen übereinander.
+- **Nachtrag nach 1.2.0, Richtungszeichen:** Zeilen und Textknöpfe zeigen, ob sie eine Seite öffnen, einen Bogen oder etwas, das darunter aufklappt; Links, die die App verlassen, tragen einen eigenen Pfeil (`DESIGN.md`, „Richtungszeichen“). „Merkmal im Wortlaut“ hat deshalb einen Winkel statt des „i“. Das Kreuz schließt nur noch: Eine Korrekturmaßnahme entfernt man am Papierkorb, einen Fehler nimmt man mit dem Minus aus der Rangfolge. Das Kreuz links oben im Report bleibt, weil es den ganzen Report schließt, über alle Stationen hinweg, und der Pfeil nach links auf demselben Bildschirm schon „voriges Merkmal“ heißt.
 
 ### 8.4 Verlauf
 

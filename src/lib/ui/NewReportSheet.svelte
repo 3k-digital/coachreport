@@ -204,7 +204,7 @@
 		</div>
 		{#if waiting}<p role="status">{waiting.file.name} kommt dazu, sobald die Disziplin feststeht.</p>{/if}
 		<button type="button" class="zeile" aria-haspopup="dialog" disabled={video.checking} onclick={() => withDiscipline(() => stackSheet('auswahl'))}>
-			{row}<b>Ändern</b>
+			{row}<b>Ändern<Icon name="bogen" size={18} /></b>
 		</button>
 		{#if video.note}
 			<VideoMessages note={video.note} {handy} neu onfree={() => {}} onaccept={() => video.acceptLarge()} />
@@ -271,6 +271,9 @@
 		text-align: left;
 	}
 	.zeile > b {
+		display: flex;
+		align-items: center;
+		gap: 6px;
 		font-size: 14px;
 		font-weight: 600;
 		color: var(--color-pulse-text);
