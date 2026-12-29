@@ -193,7 +193,12 @@
 {#if frame.pc}{@render ranks()}{/if}
 <div class="merkmale" bind:this={features}>
 	{#if empty}
-		<p>{empty === 'alle-gruen' ? 'Bisher ist alles grün, es gibt keinen Fehler zum Einordnen.' : 'Noch kein Merkmal bewertet.'}</p>
+		<div class="leer">
+			<p>{empty === 'alle-gruen' ? 'Bisher ist alles grün, es gibt keinen Fehler zum Einordnen.' : 'Noch kein Merkmal bewertet.'}</p>
+			{#if empty !== 'alle-gruen' && !frame.nurLesen}
+				<button type="button" class="weiter textknopf" onclick={() => frame.goTo('bewerten')}>Zum Bewerten<Icon name="winkel" size={18} /></button>
+			{/if}
+		</div>
 	{:else if waiting.length}
 		<FeatureList label="Bewertete Merkmale" liste={waiting} symbol="plus" disabled={full || frame.nurLesen} onselect={take} />
 	{/if}
@@ -213,9 +218,12 @@
 	.merkmale > :global(ul) {
 		margin-top: auto;
 	}
-	p {
+	.leer {
 		margin: auto 0;
 		padding: 12px var(--innen, 12px);
+	}
+	p {
+		margin: 0;
 		font-size: 14px;
 		line-height: 1.4;
 		color: var(--color-text-muted);
@@ -301,6 +309,16 @@
 	}
 	button:focus-visible {
 		outline-offset: -2px;
+	}
+	.weiter {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		width: auto;
+		min-height: var(--ziel-klein);
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--color-pulse-text);
 	}
 	.zieht li:not(.gezogen),
 	.daneben {

@@ -400,6 +400,18 @@ export function slowSession(page: Page, ms: number): Promise<void> {
 	}, ms);
 }
 
+/** For `ms` no report can be written or read: a transaction holds them so long. */
+export function holdReports(page: Page, ms: number): Promise<void> {
+	return page.evaluate(async (ms) => {
+		const store = (await window.__coachreport.db()).transaction('reports', 'readwrite').objectStore('reports');
+		const end = performance.now() + ms;
+		const hold = () => {
+			if (performance.now() < end) store.get('').onsuccess = hold;
+		};
+		hold();
+	}, ms);
+}
+
 /** From now on every video of the page takes `ms` longer until it shows a picture. */
 export function slowVideoCheck(page: Page, ms: number): Promise<void> {
 	return page.evaluate((ms) => {

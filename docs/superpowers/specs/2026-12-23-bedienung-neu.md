@@ -236,6 +236,8 @@ Name, Coach, Datum und Fahraufgabe trägt man in „Fahrt“ ein. Fehlt der Name
 
 **Nachtrag beim Umsetzen:** Beim Ziehen zeigen die Ziffern schon die Plätze, die beim Loslassen gelten. Das Wort „Hauptfehler“ ist so lange nicht zu sehen.
 
+**Nachtrag nach 1.2.0:** Unter „Noch kein Merkmal bewertet.“ steht „Zum Bewerten“.
+
 **Fazit, Korrekturmaßnahmen:** bis zu sechs Zeilen, je mit Entfernen. Nach dem Entfernen einer beschriebenen Zeile steht dort „Korrekturmaßnahme entfernt.“ mit „Rückgängig“, bis zur nächsten Handlung.
 
 **Nachtrag nach 1.2.0:** Der Satz steht am Platz der entfernten Zeile, nicht mehr unter allen.
@@ -344,6 +346,7 @@ Er ist der eine Ort zum Springen: oben die vier Stationen mit ihrem Stand, darun
 ### 8.4 Verlauf
 
 - Jede Station ist ein Eintrag. Die Startseite ist immer der erste: Das Schließkreuz geht so weit zurück, bis sie erreicht ist. Die Zurück-Taste führt danach nicht wieder in den geschlossenen Report.
+- **Nachtrag nach 1.2.0:** Ein Klick auf die Station, die schon offen ist, legt keinen Eintrag an.
 - Wer einen Report über einen Link öffnet, hat keinen Eintrag davor; dann ersetzt die Startseite die Station.
 - Ein Wechsel des Merkmals und das große Blatt sind keine Einträge. Die Zurück-Taste führt aus „Bewerten“ zur Seite davor. Verloren geht dabei nichts, „Weiter bei …“ führt zurück.
 

@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { ReportData } from '../../src/lib/format/types.ts';
 import { pdfPageCount, pdfText } from '../fixtures/pdf-text.ts';
-import { allReports, dropFile, openApp, openNew, openStation, REPORT_ID, reportFileText, seedReport, settled, slowVideo, stored, tab } from './helpers.ts';
+import { allReports, dropFile, holdReports, openApp, openNew, openStation, REPORT_ID, reportFileText, seedReport, settled, slowVideo, stored, tab } from './helpers.ts';
 
 // Spec 2, 9 (the station „Teilen“ with its preview), spec 7.3 (the way out of the app), 8.2 to 8.5 (sharing and
 // loading a report file), 6.7 (a report file dropped on the start page).
@@ -745,7 +745,10 @@ test.describe('the station „Teilen“ (spec 2, 9)', () => {
 		const sheet = page.getByRole('dialog', { name: 'Diesen Report gibt es schon' });
 		await expect(sheet.getByText('Auf diesem Gerät, geändert')).toBeVisible();
 		await expect(sheet.getByText('In der Datei, geändert')).toBeVisible();
+		await holdReports(page, 800);
 		await sheet.getByRole('button', { name: 'Als Kopie anlegen' }).click();
+		await expect(sheet.getByRole('button', { name: 'Wird angelegt' })).toBeVisible();
+		await expect(sheet.getByRole('button', { name: 'Ersetzen' })).toBeDisabled();
 		await expect(page).toHaveURL(/\/report\/bewerten#/);
 		expect(new URL(page.url()).hash).not.toBe(`#${REPORT_ID}`);
 		await expect(page.getByRole('banner').getByText('Mara K.')).toBeVisible();

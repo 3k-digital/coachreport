@@ -564,7 +564,7 @@ Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px. Innena
 - **Leise** (`leise`): Grund Blatt, 1 px Kante. Unter der Maus Kante Stahlblau.
 - **Zerstörend** (`weg`): Grund Blatt, Kante und Schrift in Fehler-Rot, nie gefüllt, damit er nicht wie das Rot der Ampel aussieht. Unter der Maus 5 % Tönung.
 - **Flach** (`flach`): ohne Kante, für Symbole und Nebenwege. Unter der Maus Fläche.
-- **Zustände**: gedrückt 97 %; gesperrt Deckkraft 0,4; beschäftigt `aria-busy`, ein Kreisel von 16 px und ein eigener Wortlaut („PDF wird erstellt“).
+- **Zustände**: gedrückt 97 %; gesperrt Deckkraft 0,4; beschäftigt `aria-busy`, ein Kreisel von 16 px und ein eigener Wortlaut („PDF wird erstellt“). Ein gesperrter Hauptknopf sagt, was fehlt („Dein Feedback fehlt noch“).
 - **Druck überall**: Jedes Ziel antwortet, solange der Finger liegt. Zeilen und Flächen bekommen einen Schleier aus 10 % Tinte, Textknöpfe und Reiter verblassen auf 55 %, Standbilder schrumpfen auf 96 %. Eine Regel in `app.css` gilt für alles, was man antippen kann; nur was anders antwortet, sagt es selbst. Das Video antwortet, indem es spielt oder anhält.
 - **Links am Fuß einer Seite** (Impressum, Datenschutz, „Feedback geben“) sind keine Knöpfe, aber überall 44 px hoch.
 
@@ -581,7 +581,7 @@ Eine Zeile über dem Kopf für den Zustand des ganzen Reports: Änderungen oder 
 Das Band der Testinstanz steht darüber: weiße Schrift auf Tinte, 13px mit 600, in beiden Schemata.
 
 ### Meldungen
-Sie stehen dort, wo sie hingehören, im Blatt oder im Bogen. Volle Kante von 1 px in der Farbe der Art, Symbol links, Radius 2 px, keine Tönung, kein Balken an der Seite. Hinweise in Stahlblau, sonst Erfolg, Warnung oder Fehler.
+Sie stehen dort, wo sie hingehören, im Blatt oder im Bogen. Volle Kante von 1 px in der Farbe der Art, Symbol links, Radius 2 px, keine Tönung, kein Balken an der Seite. Hinweise in Stahlblau, sonst Erfolg, Warnung oder Fehler. Auch ein einzelner Satz steht in dieser Form. Nur was zu einem Feld oder einer Auswahl gehört, steht als roter Satz gleich darunter.
 
 ### Listen
 Zeilen mit Haarlinien, die ganze Zeile ist das Ziel, wird unter der Maus zur Fläche und antwortet auf den Finger mit dem Schleier.

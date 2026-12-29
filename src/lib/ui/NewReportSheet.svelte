@@ -17,6 +17,7 @@
 	import FeatureChoice from './FeatureChoice.svelte';
 	import Icon from './Icon.svelte';
 	import { checksReportFile, clearReportNote, leaveReportFile, loadButton, loadMessages, storesReportFile } from './LoadReportFile.svelte';
+	import Message from './Message.svelte';
 	import Sheet from './Sheet.svelte';
 	import VideoMessages from './VideoMessages.svelte';
 
@@ -45,7 +46,8 @@
 	let missing = $state(false);
 	/** A checked video that waits for the discipline (spec 2, 10). */
 	let waiting = $state.raw<Checked | null>(null);
-	let creating = $state(false);
+	/** The report is being created, and how. */
+	let creating = $state<'mit-video' | 'ohne-video' | null>(null);
 	/** The last try created no report; the sheet says so until the next tap (spec 4.3). */
 	let failed = $state(false);
 	/** The start page has gone. */
@@ -146,7 +148,7 @@
 	async function begin(checked?: Checked): Promise<void> {
 		// A report file that is being stored opens in a moment.
 		if (creating || storesReportFile()) return;
-		creating = true;
+		creating = checked ? 'mit-video' : 'ohne-video';
 		// First, or a check that ends now makes a second report.
 		leaveReportFile();
 		try {
@@ -164,7 +166,7 @@
 		} finally {
 			// Only for this arrival, not for a later one.
 			playOnArrival(null);
-			creating = false;
+			creating = null;
 		}
 	}
 
@@ -195,7 +197,7 @@
 	export const checksVideo = (): boolean => video.checking;
 </script>
 
-<Sheet name="neu" title="Neuer Report" busy={creating || storesReportFile()}>
+<Sheet name="neu" title="Neuer Report" busy={creating !== null || storesReportFile()}>
 	<div class="neu" onclickcapture={() => (failed = false)}>
 		<div class="disziplin">
 			<span class="titel" id="neu-disziplin">Disziplin</span>
@@ -211,15 +213,29 @@
 		{/if}
 		{@render loadMessages('bogen')}
 		{#if failed}
-			<p class="fehlt" role="alert">Der Report wurde nicht angelegt. Versuche es noch einmal.</p>
+			<Message art="fehler"><p>Der Report wurde nicht angelegt. Versuche es noch einmal.</p></Message>
 		{/if}
 		<!-- Always there, whatever else the sheet has to say (spec 2, 12). -->
 		<p>Filme nur Personen, die einverstanden sind.</p>
 		<div class="paar">
-			<Button variant="leise" disabled={video.checking} onclick={() => withDiscipline(() => void begin())}>Ohne Video beginnen</Button>
-			{@render loadButton(video.checking)}
+			<Button
+				variant="leise"
+				busy={creating === 'ohne-video'}
+				busyLabel="Wird angelegt"
+				disabled={video.checking || creating === 'mit-video'}
+				onclick={() => withDiscipline(() => void begin())}>Ohne Video beginnen</Button
+			>
+			{@render loadButton(video.checking || creating !== null)}
 		</div>
-		<Button variant="marke" gross full busy={video.checking} busyLabel="Video wird geprüft" onclick={() => withDiscipline(() => picker?.click())}>
+		<Button
+			variant="marke"
+			gross
+			full
+			busy={video.checking || creating === 'mit-video'}
+			busyLabel={creating ? 'Report wird angelegt' : 'Video wird geprüft'}
+			disabled={creating === 'ohne-video'}
+			onclick={() => withDiscipline(() => picker?.click())}
+		>
 			<Icon name="video" />Video wählen
 		</Button>
 		<!-- In the sheet, because everything outside is inert while it is open. -->

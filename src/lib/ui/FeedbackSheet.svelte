@@ -45,6 +45,12 @@
 		if (sheets.has('feedback')) result = null;
 	});
 
+	const missing = $derived(draft.text.trim() === '');
+	// The thanks belong to the last text; the next one begins anew.
+	$effect(() => {
+		if (!missing && result === 'gesendet') result = null;
+	});
+
 	/** The page takes the entry of the sheet, so „Zurück“ there leads to the page below it. */
 	function toPrivacy(event: MouseEvent): void {
 		if (event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -67,7 +73,9 @@
 			Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen
 			Reports, kein Video. Mehr in der <a href="/datenschutz" onclick={toPrivacy}>Datenschutzerklärung</a>.
 		</p>
-		<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={draft.text.trim() === ''} onclick={send}>Senden</Button>
+		<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={missing} onclick={send}
+			>{!missing ? 'Senden' : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
+		>
 	</Sheet>
 {/if}
 

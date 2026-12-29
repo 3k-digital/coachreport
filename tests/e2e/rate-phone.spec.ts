@@ -579,6 +579,7 @@ test('the third still opens the sheet and says "Höchstens zwei Standbilder. Ent
 	await still(page).tap();
 	await expect(titleButton(page)).toHaveAttribute('aria-expanded', 'true');
 	await expect(inSheet(page, FULL)).toBeInViewport();
+	await expect(page.locator('.meldung[data-art=info]')).toHaveText(FULL);
 	await expect(spoken(page)).toHaveText(FULL);
 	expect(await storedStills(page)).toBe(2);
 

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
+	holdReports,
 	allReports, chooseVideo, dropFile, inRating, multiTap, openApp, openNew, refuseReportLocks, rememberDiscipline, REPORT_ID, reportFileText, seedReport, slowFileCheck, slowVideoCheck, VIDEOS
 } from './helpers.ts';
 
@@ -297,6 +298,15 @@ test('two quick taps on "Ohne Video beginnen" create one report', async ({ page 
 	expect(await depth(page)).toBe(n);
 });
 
+test('while the report is being created the button says so', async ({ page }) => {
+	const sheet = await openKnown(page);
+	await holdReports(page, 800);
+	await sheet.getByRole('button', { name: 'Ohne Video beginnen' }).click();
+	await expect(sheet.getByRole('button', { name: 'Wird angelegt' })).toBeVisible();
+	await expect(sheet.getByRole('button', { name: 'Report-Datei laden' })).toBeDisabled();
+	await inRating(page);
+});
+
 test('a report that cannot be created: the sheet says so until the next tap, and the next try creates one', async ({ page }) => {
 	// Only this error: the blocked service worker of the tests (playwright.config.ts) makes one at the start, too.
 	let reported = 0;
@@ -307,6 +317,7 @@ test('a report that cannot be created: the sheet says so until the next tap, and
 	const failed = async () => {
 		await begin.click();
 		await expect(sheet.getByRole('alert')).toHaveText('Der Report wurde nicht angelegt. Versuche es noch einmal.');
+		await expect(sheet.getByRole('alert')).toHaveAttribute('data-art', 'fehler');
 		await expect(sheet.getByText(CONSENT)).toBeVisible();
 	};
 	const cleared = async () => {

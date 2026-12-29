@@ -232,6 +232,20 @@ test.describe('the way through a report (spec 2, 6.2, 8.4)', () => {
 		await expect(page).toHaveTitle(`Test · ${APP}`);
 	});
 
+	test('PC: a click on the open station leaves no entry behind', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await openStation(page, 'bewerten');
+		await tab(page, 'Fazit').click();
+		await expect(page).toHaveURL(/fazit/);
+		const depth = await page.evaluate(() => history.length);
+		await tab(page, 'Fazit').click();
+		await tab(page, 'Fazit').press('Enter');
+		await page.waitForTimeout(300);
+		expect(await page.evaluate(() => history.length)).toBe(depth);
+		await page.goBack();
+		await expect(page).toHaveURL(/bewerten/);
+	});
+
 	test.describe('phone: a focus that the way to another station has cost goes to the station', () => {
 		test.use({ viewport: PHONE, hasTouch: true, isMobile: true });
 		const arrow = (page: Page, name: string) => page.getByRole('navigation', { name: 'Werkzeuge' }).getByRole('button', { name: `Zur Station ${name}` });

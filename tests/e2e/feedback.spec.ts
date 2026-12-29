@@ -77,6 +77,8 @@ test.describe('with a finger', () => {
 
 	test('a double tap on "Feedback geben" opens the sheet, not the keyboard for the field that comes up there', async ({ page }) => {
 		await withFeedback(page);
+		// Without the switch for it in the menu the row lies where the field comes up.
+		await page.addInitScript(() => delete (Navigator.prototype as { vibrate?: unknown }).vibrate);
 		await openApp(page);
 		const row = (await openMenu(page)).getByRole('button', { name: 'Feedback geben' });
 		await settled(page);
@@ -94,13 +96,24 @@ test.describe('with a finger', () => {
 	});
 });
 
-test('Senden waits for a text', async ({ page }) => {
+test('Senden waits for a text, and the button says so', async ({ page }) => {
 	await withFeedback(page);
+	await page.route(SERVICE, (route) => route.fulfill({ status: 201, body: '' }));
 	await openApp(page);
 	const sheet = await openFeedback(page);
-	await expect(sheet.getByRole('button', { name: 'Senden' })).toBeDisabled();
+	const missing = sheet.getByRole('button', { name: 'Dein Feedback fehlt noch' });
+	const send = sheet.getByRole('button', { name: 'Senden' });
+	await expect(missing).toBeDisabled();
 	await sheet.getByLabel('Dein Feedback').fill('   ');
-	await expect(sheet.getByRole('button', { name: 'Senden' })).toBeDisabled();
+	await expect(missing).toBeDisabled();
+	await sheet.getByLabel('Dein Feedback').fill('Gute App');
+	await send.click();
+	// Right after that nothing is missing.
+	await expect(sheet.getByRole('button', { name: 'Gesendet' })).toBeDisabled();
+	await sheet.getByLabel('Dein Feedback').fill('Noch etwas');
+	await expect(send).toBeEnabled();
+	await sheet.getByLabel('Dein Feedback').fill('');
+	await expect(missing).toBeDisabled();
 });
 
 const PHONE = { width: 360, height: 680 };
@@ -134,7 +147,7 @@ for (const [way, from, to] of [['from the phone to the PC', PHONE, PC], ['from t
 			release();
 			await expect(sheet.getByText(text)).toBeVisible();
 			await expect(sheet.getByLabel('Dein Feedback')).toHaveValue(status === 201 ? '' : 'Gute App');
-			await expect(sheet.getByRole('button', { name: 'Senden' })).toBeVisible();
+			await expect(sheet.getByRole('button', { name: status === 201 ? 'Gesendet' : 'Senden' })).toBeVisible();
 		});
 	}
 }

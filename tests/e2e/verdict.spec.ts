@@ -342,6 +342,16 @@ test('green features are missing; both empty states have their sentence', async 
 	}
 });
 
+test('without a rated feature the way to rating is one tap away', async ({ page }) => {
+	await openVerdict(page, { bewertungen: [], rangfolge: [] });
+	await main(page).getByRole('button', { name: 'Zum Bewerten' }).click();
+	await expect(page).toHaveURL(`/report/bewerten#${ID}`);
+	// With all of them green there is nothing to do.
+	await openStation(page, 'fazit', { id: crypto.randomUUID(), over: { bewertungen: rated({ gb1: 'gruen' }) } });
+	await expect(main(page).getByText('Bisher ist alles grün')).toBeVisible();
+	await expect(main(page).getByRole('button', { name: 'Zum Bewerten' })).toHaveCount(0);
+});
+
 test('PC: the ranks stand above the list', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 720 });
 	await openApp(page);

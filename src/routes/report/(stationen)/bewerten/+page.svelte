@@ -376,7 +376,8 @@
 {#snippet meldungen()}
 	<div class="meldungen">
 		{#if satz}
-			<p>{satz}</p>
+			<!-- A screen reader hears it from `ansage`. -->
+			<Message art={note === 'oeffnen' ? 'fehler' : 'info'} still><p>{satz}</p></Message>
 		{:else if note === 'voll'}
 			<Message art="fehler">
 				<p><strong>Das Standbild wurde nicht übernommen.</strong> Der Speicher dieses Geräts ist voll.</p>

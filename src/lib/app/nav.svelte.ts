@@ -204,13 +204,13 @@ export function goOnce(href: string): void {
 }
 
 /**
- * For links: a plain click goes with `go`, so the entry knows how many lie before it. With a key held down the
- * browser opens its own tab or window.
+ * For links: a plain click goes with `go`, so the entry knows how many lie before it. One to the page that is open does
+ * nothing, or Back would lead from it to itself. With a key held down the browser opens its own tab or window.
  */
 export function followLink(event: MouseEvent & { currentTarget: HTMLAnchorElement }): void {
 	if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 	event.preventDefault();
-	goOnce(event.currentTarget.href);
+	if (event.currentTarget.href !== page.url.href) goOnce(event.currentTarget.href);
 }
 
 /**

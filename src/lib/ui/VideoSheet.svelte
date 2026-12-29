@@ -207,7 +207,7 @@
 
 {#snippet answers()}
 	<Button variant="leise" disabled={busy} onclick={() => closeSheet('video')}>Behalten</Button>
-	<Button variant="weg" disabled={busy} onclick={replace}>Ersetzen</Button>
+	<Button variant="weg" {busy} busyLabel="Wird ersetzt" onclick={replace}>Ersetzen</Button>
 {/snippet}
 
 <Sheet name="video" title={asks ? 'Video ersetzen?' : 'Video der Fahrt'} {busy} footer={asks ? answers : undefined}>

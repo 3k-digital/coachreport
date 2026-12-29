@@ -22,7 +22,7 @@
 </script>
 
 {#if installAvailable.offer}
-	<Button variant="leise" onclick={install} disabled={busy}><Icon name="holen" />Installieren</Button>
+	<Button variant="leise" onclick={install} {busy} busyLabel="Wird installiert"><Icon name="holen" />Installieren</Button>
 {:else if installAvailable.refused}
 	<!-- Invented wording after ticket 97; the operator checks it before the go-live. -->
 	<p class="klein muted" role="status">

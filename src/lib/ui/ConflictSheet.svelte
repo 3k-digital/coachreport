@@ -31,6 +31,13 @@
 	}
 
 	const wer = $derived([vorhanden.fahrerin.trim() || 'Ohne Namen', vorhanden.fahraufgabe.trim()].filter(Boolean).join(', '));
+	/** The last answer, for the word on its button while it works. */
+	let gewaehlt = $state<'kopie' | 'ersetzen' | null>(null);
+	function choose(choice: 'kopie' | 'ersetzen'): void {
+		gewaehlt = choice;
+		onchoice(choice);
+	}
+
 	const GRUND = { 'anderes-fenster': 'In einem anderen Fenster geöffnet.', kopie: 'Für diesen Report wird gerade ein Video gespeichert.', eigen: '' };
 </script>
 
@@ -50,9 +57,13 @@
 			<p><strong>Die Datei ist älter als der Report auf diesem Gerät.</strong> Ersetzen verwirft die neueren Eingaben. Das Video bleibt.</p>
 		</Message>
 	{/if}
-	<Button variant="leise" full disabled={busy} onclick={() => onchoice('kopie')}>Als Kopie anlegen</Button>
+	<Button variant="leise" full busy={busy && gewaehlt === 'kopie'} busyLabel="Wird angelegt" disabled={busy && gewaehlt !== 'kopie'} onclick={() => choose('kopie')}
+		>Als Kopie anlegen</Button
+	>
 	{#if !sperre}
-		<Button variant="weg" full disabled={busy} onclick={() => onchoice('ersetzen')}>Ersetzen</Button>
+		<Button variant="weg" full busy={busy && gewaehlt === 'ersetzen'} busyLabel="Wird ersetzt" disabled={busy && gewaehlt !== 'ersetzen'} onclick={() => choose('ersetzen')}
+			>Ersetzen</Button
+		>
 	{/if}
 	<Button variant="flach" full disabled={busy} onclick={() => closeSheet()}>Nicht laden</Button>
 </Sheet>

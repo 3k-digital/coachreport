@@ -249,6 +249,14 @@ test.describe('the PC (spec 9.3)', () => {
 		await expectNoInstall(page);
 	});
 
+	test('while the browser installs the button says so', async ({ page }) => {
+		await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'install', { configurable: true, value: () => new Promise(() => {}) }));
+		await openApp(page);
+		const sheet = await openInstall(page);
+		await sheet.getByRole('button', { name: 'Installieren' }).press('Enter');
+		await expect(sheet.getByRole('button', { name: 'Wird installiert' })).toBeVisible();
+	});
+
 	test('a browser that refuses installing: the button gives way to a sentence (ticket 97)', async ({ page }) => {
 		await page.addInitScript(() => {
 			Object.defineProperty(Navigator.prototype, 'install', {
