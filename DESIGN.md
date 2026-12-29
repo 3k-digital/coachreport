@@ -596,6 +596,9 @@ Zeilen mit Haarlinien, die ganze Zeile ist das Ziel und wird unter der Maus zur 
 ### Standbilder
 96 px hoch, quer gefilmt 63 px, daneben die Zeit und die Knöpfe zum Bearbeiten und Entfernen. Am Handy stehen sie neben einem quer gefilmten Bild übereinander und die Zeit darunter. Leere Plätze zeigen vier Ecken im selben Format.
 
+### Rückgängig
+Was man entfernt und zurückholen kann, hinterlässt an seinem Platz einen Satz in gedämpfter Schrift (14px) und „Rückgängig“ als Textknopf (600, Stahlblau als Schrift). Der Platz bleibt so hoch, wie er war, damit nichts verrutscht. Beides geht mit der nächsten Handlung, nicht nach einer Zeit. So ist es bei Standbildern und Korrekturmaßnahmen.
+
 ### Standbild bearbeiten
 Ein Bogen über das ganze Fenster, am PC höchstens 1160 × 820 px. Das Bild steht auf der Videofläche mit 12 px Luft ringsum, darunter die Bedienung; ist mehr Breite als Höhe da, steht sie rechts, 208 bis 300 px breit. Von oben: ein Satz, was der Finger gerade tut, der Regler für die Vergrößerung (wie die Zeitleiste, mit dem Wert in Mono) mit Rückgängig und Löschen, vier Werkzeuge mit Namen, das gewählte in Stahlblau auf `pulse-weak`, und am unteren Rand „Übernehmen“ in Tinte. Markierungen haben eine Farbe, 0,4 % der langen Kante Strichbreite und keinen Rand; die Griffe der gewählten sind weiße Quadrate von 11 px mit magentafarbener Kante. Den Ablauf regelt Spec 3 (`docs/superpowers/specs/2026-12-27-standbild-bearbeiten.md`).
 

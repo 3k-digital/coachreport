@@ -223,6 +223,17 @@
 		});
 	});
 
+	/** Without the whole frame where there is no room for both: the still counts more than editing it again, and it is much smaller. */
+	async function store(still: StillRecord, speichere: (still: StillRecord) => Promise<void>): Promise<void> {
+		try {
+			await speichere(still);
+		} catch (error) {
+			if (!isQuota(error) || !still.quelle) throw error;
+			delete still.quelle;
+			await speichere(still);
+		}
+	}
+
 	async function uebernimm(): Promise<void> {
 		const db = app.db;
 		if (!db || !offen || speichert) return;
@@ -248,16 +259,8 @@
 				hoehe: still.hoehe,
 				jpeg: still.blob
 			};
-			const speichere = (s: StillRecord) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s));
 			if (ganz) record.quelle = { bild: ganz, bearbeitung: stand };
-			try {
-				await speichere(record);
-			} catch (error) {
-				// The still counts more than editing it again, and it is much smaller.
-				if (!isQuota(error) || !record.quelle) throw error;
-				delete record.quelle;
-				await speichere(record);
-			}
+			await store(record, (s) => (alt ? replaceStill(db, alt.kennung, s) : addStill(db, s)));
 			stills = [...stills.filter((s) => s.kennung !== alt?.kennung), record];
 			ansage = alt ? 'Standbild geändert' : `Standbild ${stillsOf(merkmalId).length} von ${LIMITS.standbilderJeMerkmal} übernommen`;
 			stillsChanged();
@@ -271,6 +274,17 @@
 		}
 	}
 
+	/** What an action in this station changes. A jump, playing and a look into the editor change nothing. */
+	const bestand = $derived(
+		JSON.stringify([frame.merkmal, frame.nurLesen, report?.disziplin, report?.auswahl, report?.bewertungen, stills.map((s) => s.kennung)])
+	);
+	/** The still removed last, and what the station held right after that: until then it can be brought back. */
+	let entfernt = $state.raw<{ still: StillRecord; bestand: string } | null>(null);
+	let holt = false;
+	$effect(() => {
+		if (entfernt && entfernt.bestand !== bestand) entfernt = null;
+	});
+
 	async function removeStill(still: StillRecord): Promise<void> {
 		const db = app.db;
 		if (!db || frame.nurLesen) return;
@@ -278,9 +292,28 @@
 		try {
 			await deleteStill(db, still.reportKennung, still.kennung);
 			stills = stills.filter((s) => s.kennung !== still.kennung);
+			entfernt = { still, bestand };
+			ansage = 'Standbild entfernt.';
 			stillsChanged();
 		} catch {
 			void melde('fehler');
+		}
+	}
+
+	async function undoRemoval(): Promise<void> {
+		const db = app.db;
+		if (!db || !entfernt || frame.nurLesen || holt) return;
+		const { still } = entfernt;
+		holt = true;
+		vergiss();
+		try {
+			await store(still, (s) => addStill(db, s));
+			stills = [...stills, still];
+			stillsChanged();
+		} catch (error) {
+			void melde(isQuota(error) ? 'voll' : 'fehler');
+		} finally {
+			holt = false;
 		}
 	}
 
@@ -376,7 +409,9 @@
 					video={!player.src ? null : player.hoehe > player.breite ? 'hoch' : 'quer'}
 					onjump={jump}
 					onedit={frame.nurLesen ? undefined : (still) => void editStill(still)}
-					onremove={frame.nurLesen ? undefined : (still) => void removeStill(still)}
+					onremove={frame.nurLesen ? undefined : removeStill}
+					entfernt={entfernt?.still.merkmal === id ? entfernt.still : null}
+					onundo={undoRemoval}
 				/>
 			</div>
 		</RatingInput>

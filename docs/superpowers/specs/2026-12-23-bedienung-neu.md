@@ -2,7 +2,7 @@
 
 Stand: 2026-12-23, **vom Betreiber der Instanz von 3K freigegeben**, hier kurz „der Betreiber“.
 
-**Nachtrag beim Umsetzen:** Was sich beim Bauen ergeben hat und wer die App benutzt bemerkt, steht seit dem 2026-12-24 an seiner Stelle und beginnt mit diesen Worten.
+**Nachtrag beim Umsetzen:** Was sich beim Bauen ergeben hat und wer die App benutzt bemerkt, steht seit dem 2026-12-24 an seiner Stelle und beginnt mit diesen Worten. Was sich an der Bedienung später geändert hat, beginnt mit „Nachtrag nach 1.2.0“.
 
 Dieser Spec beschreibt den Umbau der Oberfläche von Coachreport 1.0.1. Er beruht auf dem Auftrag `.scratch/bedienung-neu/auftrag.md` und auf dem klickbaren Entwurf `docs/design/entwuerfe/bedienung-neu/`, den der Betreiber am 2026-12-23 abgenommen hat. Er ändert den Spec der ersten Fassung (`2026-12-16-erste-fassung.md`, hier „Spec 1“). Alles, was hier nicht steht, gilt dort weiter. Abschnitt 14 nennt jede ersetzte Regel mit Fundstelle.
 
@@ -204,6 +204,8 @@ Name, Coach, Datum und Fahraufgabe trägt man in „Fahrt“ ein. Fehlt der Name
 
 **Standbilder:** Wie Spec 1, 5.5. Beim dritten geht das Blatt auf und sagt „Höchstens zwei Standbilder. Entferne zuerst eines.“ Dasselbe Bild wird kein zweites Mal übernommen. Alle Meldungen zum Standbild stehen dort: 50 je Report, voller Speicher, kein Bild bekommen, Stelle gibt es im jetzigen Video nicht. Quer gehalten steht die Meldung kurz in der Titelzeile.
 
+**Nachtrag nach 1.2.0:** Wer ein Standbild entfernt, findet an seinem Platz „Standbild entfernt.“ mit „Rückgängig“, bis zur nächsten Handlung: eine andere Stufe, ein Zeichen im Hinweis, ein anderes Merkmal, ein neues, geändertes oder entferntes Standbild. Springen, Abspielen und ein Blick in den Editor zählen nicht. Zurück kommt es mit Ausschnitt und Markierungen.
+
 ### 6.4 Bewerten, Handy quer gehalten
 
 - In der Mitte das Video, links die fünf Werkzeuge als Spalte auf der dunklen Fläche, rechts die Ampelspalte. Unten eine Leiste von 36 px mit Zeitleiste, Nummer, Kurztitel und gewählter Stufe. Der Kopf entfällt, ein Band aus 11.1 bleibt.
@@ -234,6 +236,8 @@ Name, Coach, Datum und Fahraufgabe trägt man in „Fahrt“ ein. Fehlt der Name
 **Nachtrag beim Umsetzen:** Beim Ziehen zeigen die Ziffern schon die Plätze, die beim Loslassen gelten. Das Wort „Hauptfehler“ ist so lange nicht zu sehen.
 
 **Fazit, Korrekturmaßnahmen:** bis zu sechs Zeilen, je mit Entfernen. Nach dem Entfernen einer beschriebenen Zeile steht dort „Korrekturmaßnahme entfernt.“ mit „Rückgängig“, bis zur nächsten Handlung.
+
+**Nachtrag nach 1.2.0:** Der Satz steht am Platz der entfernten Zeile, nicht mehr unter allen.
 
 **Teilen:** siehe Abschnitt 9.
 

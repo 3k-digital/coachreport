@@ -601,7 +601,7 @@ test.describe('the corrective measures', () => {
 
 	test('removing a written measure offers "Rückgängig" until the next action and brings it back to its place', async ({ page }) => {
 		await openVerdict(page, { bewertungen: rated({ gb1: 'rot' }), korrekturmassnahmen: ['eins', 'zwei'] });
-		const sentence = main(page).getByText('Korrekturmaßnahme entfernt.');
+		const sentence = main(page).getByRole('listitem').filter({ hasText: 'Korrekturmaßnahme entfernt.' });
 		await expect(sentence).toHaveCount(0);
 		await add(page).click();
 		await page.keyboard.type('drei');
@@ -638,6 +638,28 @@ test.describe('the corrective measures', () => {
 			await expect(add(page)).toBeVisible();
 		});
 		expect(await measures(page)).toEqual([]);
+	});
+
+	test('"Rückgängig" stands where the measure was, and nothing else moves', async ({ page }) => {
+		await openVerdict(page, { korrekturmassnahmen: ['eins', 'zwei', 'drei'] });
+		for (const n of [1, 3]) {
+			const { y, height } = await box(measure(page, n));
+			const others = [1, 2, 3].filter((m) => m !== n);
+			const before = await Promise.all(others.map(async (m) => (await box(measure(page, m))).y));
+			await remove(page, n).click();
+			const offer = await box(undo(page));
+			expect(offer.y).toBeGreaterThanOrEqual(y);
+			expect(offer.y + offer.height).toBeLessThanOrEqual(y + height);
+			expect([(await box(measure(page, 1))).y, (await box(measure(page, 2))).y]).toEqual(before);
+			await undo(page).click();
+			await expect(measure(page, 3)).toHaveValue('drei');
+		}
+		await remove(page, 1).click();
+		await remove(page, 1).click();
+		await remove(page, 1).click();
+		await expect(main(page).getByRole('textbox')).toHaveCount(0);
+		await undo(page).click();
+		await expect(measure(page, 1)).toHaveValue('drei');
 	});
 
 	test('by key the focus goes to "Rückgängig" and back into the measure', async ({ page }) => {

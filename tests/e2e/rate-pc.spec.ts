@@ -367,9 +367,19 @@ test.describe('the focus (spec 2, 8.3)', () => {
 		await expect(page.getByRole('main')).toBeFocused();
 		await page.keyboard.press('Tab');
 		await expect(all(page)).toBeFocused();
-		await page.getByRole('button', { name: 'Standbild bei 1,00 entfernen' }).focus();
+		const remove = page.getByRole('button', { name: 'Standbild bei 1,00 entfernen' });
+		const undo = page.getByRole('button', { name: 'Rückgängig' });
+		await remove.focus();
 		await page.keyboard.press('Enter');
 		await expect(thumbs(page)).toHaveCount(0);
+		await expect(undo).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(remove).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(undo).toBeFocused();
+		// The offer goes with the next action, and it had the focus.
+		await page.keyboard.press('1');
+		await expect(undo).toHaveCount(0);
 		await expect(page.getByRole('main')).toBeFocused();
 	});
 

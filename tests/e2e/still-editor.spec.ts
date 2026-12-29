@@ -236,6 +236,22 @@ test.describe('editing again', () => {
 		await expect(pencil(page)).toBeFocused();
 	});
 
+	test('a still that was removed and brought back still has its part and marks', async ({ page }) => {
+		await openRate(page);
+		await openEditor(page);
+		await editor(page).getByRole('slider', { name: 'Vergrößerung' }).fill('1');
+		await tool(page, 'Linie').click();
+		await drag(page, [0.2, 0.2], [0.8, 0.2]);
+		await accept(page);
+		const before = await stills(page);
+		await page.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).click();
+		await expect.poll(() => stills(page)).toEqual([]);
+		await page.getByRole('button', { name: 'Rückgängig' }).click();
+		await expect.poll(() => stills(page)).toEqual(before);
+		await editAgain(page);
+		await shows(page, '2,0', 1);
+	});
+
 	test('a still without its frame is edited as it is, also without a video', async ({ page }) => {
 		await openRate(page);
 		await openEditor(page);

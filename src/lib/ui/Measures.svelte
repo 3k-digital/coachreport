@@ -8,15 +8,17 @@
 	import { releaseAfterPointer } from './focus.ts';
 	import Icon from './Icon.svelte';
 	import TextArea from './TextArea.svelte';
+	import UndoRow from './UndoRow.svelte';
 
 	/**
 	 * The second half of „Fazit“ (spec 2, 6.6): up to six measures, each with a remove button. One that said something
-	 * can be brought back until the next action.
+	 * can be brought back at its place until the next action.
 	 */
 	let { report }: { report: ReportData } = $props();
 
 	const frame = useFrame();
 	const measures = $derived(report.korrekturmassnahmen);
+	const ENTFERNT = 'Korrekturmaßnahme entfernt.';
 
 	let root: HTMLElement | undefined = $state();
 	const field = (i: number) => root!.querySelectorAll('textarea')[i];
@@ -45,7 +47,7 @@
 		change((m) => m.filter((_, j) => j !== i));
 		if (text.trim()) flushSync(() => (entfernt = { i, text, stand }));
 		if (event.detail) releaseAfterPointer(event);
-		else root!.querySelector<HTMLElement>(entfernt ? '.zurueck button' : ':scope > button')?.focus();
+		else root!.querySelector<HTMLElement>(entfernt ? '.entfernt button' : ':scope > button')?.focus();
 	}
 
 	function undo(event: MouseEvent): void {
@@ -56,10 +58,13 @@
 	}
 </script>
 
+{#snippet zurueck()}<li class="entfernt"><UndoRow text={ENTFERNT} onundo={undo} /></li>{/snippet}
+
 <div class="massnahmen" bind:this={root}>
-	{#if measures.length}
+	{#if measures.length || entfernt}
 		<ol>
 			{#each measures as text, i (i)}
+				{#if entfernt?.i === i}{@render zurueck()}{/if}
 				<li>
 					<TextArea
 						field="korrekturmassnahme"
@@ -76,18 +81,13 @@
 					{/if}
 				</li>
 			{/each}
+			{#if entfernt && entfernt.i >= measures.length}{@render zurueck()}{/if}
 		</ol>
 	{/if}
 	{#if measures.length < LIMITS.korrekturmassnahmen && !frame.nurLesen}
 		<Button variant="leise" full onclick={add}><Icon name="plus" size={18} />Korrekturmaßnahme hinzufügen</Button>
 	{/if}
-	<div class="zurueck" role="status">
-		{#if entfernt}
-			<p {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>
-				Korrekturmaßnahme entfernt. <button type="button" onclick={undo}>Rückgängig</button>
-			</p>
-		{/if}
-	</div>
+	<span class="sr" role="status">{entfernt ? ENTFERNT : ''}</span>
 </div>
 
 <style>
@@ -125,25 +125,10 @@
 		font-weight: 700;
 		letter-spacing: normal;
 	}
-	/* Always there, so a screen reader hears what comes into it. */
-	.zurueck:empty {
-		display: contents;
-	}
-	p {
-		display: flex;
+	/* As high as the field that was here. */
+	.entfernt {
 		align-items: center;
-		gap: 12px;
-		margin: 0;
-		scroll-margin-block: 12px;
-		font-size: 14px;
-		line-height: 1.4;
-		color: var(--color-text-muted);
-	}
-	p button {
-		min-height: 40px;
-		padding: 0;
-		font-weight: 600;
-		color: var(--color-pulse-text);
+		min-height: max(36px, var(--ziel));
 	}
 	@media (hover: hover) {
 		.weg:hover {

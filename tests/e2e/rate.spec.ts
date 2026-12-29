@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { accept, fillIndexedDb, openApp, openStation, REPORT_ID as ID, seedReport, setQuota, stillEditor, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
 
 // Spec 6.3, 6.4, 6.8, 5.4, 5.5 and spec 2, 6.2 and 6.3: the station „Bewerten“ with player, stills and keys.
@@ -12,6 +12,8 @@ const storedStills = (page: Page) => page.evaluate(async (id) => (await window._
 
 const playing = (page: Page) => page.evaluate(() => !document.querySelector('video')!.paused);
 const time = (page: Page) => page.evaluate(() => document.querySelector('video')!.currentTime);
+/** As the app writes a place in the first ten seconds. */
+const formatted = (seconds: number) => seconds.toFixed(2).replace('.', ',');
 
 const KURZ = { gb1: 'Rhythmisch und kurvenangepasst', gb2: 'Aktionen aus den Beinen', gb3: 'Skienden folgen den Skispitzen' };
 const REST = 'Die Tasten fürs Video ruhen, solange du schreibst. Esc verlässt das Feld.';
@@ -74,6 +76,92 @@ test('taking and removing a still raise the counter and „geändert“ of the r
 	await page.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).click();
 	await expect(page.getByTestId('still-thumb')).toHaveCount(0);
 	await expect.poll(async () => (await stored(page)).zaehler).toBeGreaterThan(taken.zaehler);
+});
+
+test('a removed still can be brought back at its place until the next action', async ({ page }) => {
+	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
+	const thumbs = page.getByTestId('still-thumb');
+	const remove = (time: string) => page.getByRole('button', { name: `Standbild bei ${time} entfernen` });
+	const undo = page.getByRole('button', { name: 'Rückgängig' });
+	const records = () =>
+		page.evaluate(async (id) => (await window.__coachreport.listStills(await window.__coachreport.db(), id)).map(({ jpeg, ...s }) => ({ ...s, size: jpeg.size })), ID);
+	const box = async (what: Locator) => (await what.boundingBox())!;
+	await expect(thumbs).toHaveCount(2);
+	const before = await records();
+	const [first, second] = [await box(thumbs.first()), await box(thumbs.last())];
+
+	await remove('0,50').click();
+	await expect(thumbs).toHaveCount(1);
+	await expect(page.getByRole('listitem').filter({ hasText: 'Standbild entfernt.' })).toBeVisible();
+	expect(await records()).toEqual(before.slice(1));
+	// At its place, and the other still stays where it was.
+	const offer = await box(undo);
+	expect(offer.x).toBeGreaterThanOrEqual(first.x);
+	expect(offer.x + offer.width).toBeLessThanOrEqual(second.x);
+	expect(offer.y).toBeGreaterThanOrEqual(first.y);
+	expect(await box(thumbs.first())).toEqual(second);
+
+	const { zaehler } = await stored(page);
+	await undo.click();
+	await expect(thumbs).toHaveCount(2);
+	await expect(undo).toHaveCount(0);
+	expect(await records()).toEqual(before);
+	await expect.poll(async () => (await stored(page)).zaehler).toBeGreaterThan(zaehler);
+
+	const goneAfter = async (time: string, action: () => Promise<unknown>) => {
+		await remove(time).click();
+		await expect(undo).toBeVisible();
+		await action();
+		await expect(undo).toHaveCount(0);
+	};
+	await goneAfter('1,00', () => page.keyboard.press('1'));
+	await stillButton(page).click();
+	await accept(page);
+	await expect(thumbs).toHaveCount(2);
+	await goneAfter('0,50', () => hint(page).fill('Hüfte vorn'));
+	await goneAfter(formatted(await time(page)), async () => {
+		await page.keyboard.press('Escape');
+		await page.keyboard.press('ArrowDown');
+		await expect(feature(page, 2)).toBeVisible();
+		await page.keyboard.press('ArrowUp');
+		await expect(feature(page, 1)).toBeVisible();
+	});
+	expect(await records()).toEqual([]);
+});
+
+test('a jump, playing and an editor closed without "Übernehmen" leave the offer to bring a still back', async ({ page }) => {
+	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
+	const undo = page.getByRole('button', { name: 'Rückgängig' });
+	await page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' }).click();
+	await page.getByRole('button', { name: 'Zum Standbild bei 1,00 springen' }).click();
+	await page.keyboard.press('ArrowRight');
+	await stillButton(page).click();
+	await expect(stillEditor(page)).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(stillEditor(page)).toBeHidden();
+	await undo.click();
+	await expect(page.getByTestId('still-thumb')).toHaveCount(2);
+});
+
+test('a still that cannot be brought back says why, and the offer stays', async ({ page }) => {
+	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }] });
+	await page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' }).click();
+	const undo = page.getByRole('button', { name: 'Rückgängig' });
+	await expect(undo).toBeVisible();
+	await page.evaluate(() => {
+		const { add } = IDBObjectStore.prototype;
+		IDBObjectStore.prototype.add = function () {
+			IDBObjectStore.prototype.add = add;
+			throw new DOMException('Simulated', 'QuotaExceededError');
+		};
+	});
+	await undo.click();
+	await expect(page.getByText('Der Speicher dieses Geräts ist voll.').first()).toBeVisible();
+	expect(await storedStills(page)).toBe(0);
+	await undo.click();
+	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
+	expect(await storedStills(page)).toBe(1);
+	await expect(page.getByText('Der Speicher dieses Geräts ist voll.')).toHaveCount(0);
 });
 
 test('the still button is blocked with 50 stills in the report', async ({ page }) => {

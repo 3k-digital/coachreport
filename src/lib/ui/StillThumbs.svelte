@@ -1,13 +1,16 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import type { StillRecord } from '#lib/format/types.ts';
 	import { LIMITS } from '#lib/format/limits.ts';
 	import { formatZeit } from '#lib/report/route.ts';
 	import { releaseAfterPointer } from './focus.ts';
 	import Icon from './Icon.svelte';
+	import UndoRow from './UndoRow.svelte';
 
 	/**
 	 * The stills of a feature with their time (spec 2, 6.3; spec 1, 5.5). A tap on a picture jumps to its time as long as
 	 * there is a video. An empty frame shows that another one fits; without any still a sentence says how to take one.
+	 * The one removed last can be brought back at its place until the next action.
 	 */
 	type Props = {
 		stills: StillRecord[];
@@ -16,12 +19,33 @@
 		onjump: (still: StillRecord) => void;
 		/** Both are missing while the report is only shown. */
 		onedit?: (still: StillRecord) => void;
-		onremove?: (still: StillRecord) => void;
+		/** Resolves once the still is gone, or stays. */
+		onremove?: (still: StillRecord) => Promise<void>;
+		/** The still that `onundo` brings back. */
+		entfernt?: StillRecord | null;
+		onundo?: () => Promise<void>;
 	};
 
-	let { stills, video, onjump, onedit, onremove }: Props = $props();
+	let { stills, video, onjump, onedit, onremove, entfernt = null, onundo }: Props = $props();
 
-	const frei = $derived(video !== null && !!onremove && stills.length < LIMITS.standbilderJeMerkmal);
+	/** Never beside the still itself: it may be back already, or a list read before the removal still has it. */
+	const luecke = $derived(stills.some((s) => s.kennung === entfernt?.kennung) ? null : entfernt);
+	const plaetze = $derived(luecke ? [...stills, luecke].sort((a, b) => a.zeit - b.zeit) : stills);
+	const frei = $derived(video !== null && !!onremove && plaetze.length < LIMITS.standbilderJeMerkmal);
+
+	let list: HTMLElement | undefined = $state();
+
+	/** After a press by key the focus stays at the place, because the button itself goes. */
+	async function wechsle(still: StillRecord, event: MouseEvent, tut: () => Promise<void>): Promise<void> {
+		const taste = event.detail === 0;
+		releaseAfterPointer(event);
+		await tut();
+		if (!taste) return;
+		await tick();
+		// „Rückgängig“ or, last at a still, the button that removes it.
+		const buttons = list?.querySelectorAll<HTMLElement>(`[data-platz="${CSS.escape(still.kennung)}"] button`);
+		buttons?.item(buttons.length - 1)?.focus();
+	}
 
 	// One object URL per still, given back when the still or the component goes.
 	let urls = $state<Record<string, string>>({});
@@ -33,57 +57,61 @@
 	});
 </script>
 
-{#if stills.length}
-	<ul aria-label="Standbilder">
-		{#each stills as s (s.kennung)}
+{#if plaetze.length}
+	<ul aria-label="Standbilder" bind:this={list}>
+		{#each plaetze as s (s.kennung)}
 			{@const zeit = formatZeit(s.zeit)}
-			{@const form = ['bild', { quer: s.breite >= s.hoehe }]}
-			<li data-testid="still-thumb">
-				{#if video}
-					<button
-						type="button"
-						class={form}
-						style:aspect-ratio="{s.breite} / {s.hoehe}"
-						aria-label="Zum Standbild bei {zeit} springen"
-						onclick={(event) => {
-							onjump(s);
-							releaseAfterPointer(event);
-						}}
-					>
-						<img src={urls[s.kennung]} alt="" />
-					</button>
-				{:else}
-					<span class={form} style:aspect-ratio="{s.breite} / {s.hoehe}"><img src={urls[s.kennung]} alt="Standbild bei {zeit}" /></span>
-				{/if}
-				<div class={['daten', { quer: s.breite >= s.hoehe }]}>
-					<span>{zeit}</span>
-					<div>
-						{#if onedit}
-							<button
-								type="button"
-								class="knopf"
-								aria-label="Standbild bei {zeit} bearbeiten"
-								aria-haspopup="dialog"
-								onclick={(event) => {
-									onedit(s);
-									releaseAfterPointer(event);
-								}}><Icon name="stift" size={20} /></button
-							>
-						{/if}
-						{#if onremove}
-							<button
-								type="button"
-								class="knopf"
-								aria-label="Standbild bei {zeit} entfernen"
-								onclick={(event) => {
-									onremove(s);
-									releaseAfterPointer(event);
-								}}><Icon name="weg" size={20} /></button
-							>
-						{/if}
+			{@const quer = s.breite >= s.hoehe}
+			{@const form = ['bild', { quer }]}
+			{#if s === luecke}
+				<li class={['entfernt', { quer }]} data-platz={s.kennung}>
+					<UndoRow text="Standbild entfernt." onundo={(event) => void wechsle(s, event, onundo!)} />
+				</li>
+			{:else}
+				<li data-testid="still-thumb" data-platz={s.kennung}>
+					{#if video}
+						<button
+							type="button"
+							class={form}
+							style:aspect-ratio="{s.breite} / {s.hoehe}"
+							aria-label="Zum Standbild bei {zeit} springen"
+							onclick={(event) => {
+								onjump(s);
+								releaseAfterPointer(event);
+							}}
+						>
+							<img src={urls[s.kennung]} alt="" />
+						</button>
+					{:else}
+						<span class={form} style:aspect-ratio="{s.breite} / {s.hoehe}"><img src={urls[s.kennung]} alt="Standbild bei {zeit}" /></span>
+					{/if}
+					<div class={['daten', { quer }]}>
+						<span>{zeit}</span>
+						<div>
+							{#if onedit}
+								<button
+									type="button"
+									class="knopf"
+									aria-label="Standbild bei {zeit} bearbeiten"
+									aria-haspopup="dialog"
+									onclick={(event) => {
+										onedit(s);
+										releaseAfterPointer(event);
+									}}><Icon name="stift" size={20} /></button
+								>
+							{/if}
+							{#if onremove}
+								<button
+									type="button"
+									class="knopf"
+									aria-label="Standbild bei {zeit} entfernen"
+									onclick={(event) => void wechsle(s, event, () => onremove(s))}><Icon name="weg" size={20} /></button
+								>
+							{/if}
+						</div>
 					</div>
-				</div>
-			</li>
+				</li>
+			{/if}
 		{/each}
 		{#if frei}<li aria-hidden="true"><span class={['rahmen', video]}></span></li>{/if}
 	</ul>
@@ -111,6 +139,14 @@
 		align-items: flex-end;
 		gap: 4px;
 		min-width: 0;
+	}
+	/* As high as the picture that was here. */
+	.entfernt {
+		align-items: center;
+		min-height: 96px;
+	}
+	.entfernt.quer {
+		min-height: 63px;
 	}
 	.bild {
 		flex: none;
