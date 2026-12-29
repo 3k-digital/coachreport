@@ -281,9 +281,12 @@
 		}
 	}
 
-	/** What an action in this station changes. A jump, playing and a look into the editor change nothing. */
+	/**
+	 * What an action in this station changes. A jump, playing and a look into the editor change nothing, and neither does
+	 * the order in which the stills are read.
+	 */
 	const bestand = $derived(
-		JSON.stringify([frame.merkmal, frame.nurLesen, report?.disziplin, report?.auswahl, report?.bewertungen, stills.map((s) => s.kennung)])
+		JSON.stringify([frame.merkmal, frame.nurLesen, report?.disziplin, report?.auswahl, report?.bewertungen, stills.map((s) => s.kennung).sort()])
 	);
 	/** The still removed last, and what the station held right after that: until then it can be brought back. */
 	let entfernt = $state.raw<{ still: StillRecord; bestand: string } | null>(null);
