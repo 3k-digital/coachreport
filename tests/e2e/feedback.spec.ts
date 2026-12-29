@@ -109,11 +109,31 @@ test('Senden waits for a text, and the button says so', async ({ page }) => {
 	await sheet.getByLabel('Dein Feedback').fill('Gute App');
 	await send.click();
 	// Right after that nothing is missing.
-	await expect(sheet.getByRole('button', { name: 'Gesendet' })).toBeDisabled();
+	await expect(sheet.getByRole('button', { name: 'Gesendet', exact: true })).toBeDisabled();
 	await sheet.getByLabel('Dein Feedback').fill('Noch etwas');
 	await expect(send).toBeEnabled();
 	await sheet.getByLabel('Dein Feedback').fill('');
 	await expect(missing).toBeDisabled();
+});
+
+test('what is written while the text is on its way stays', async ({ page }) => {
+	await withFeedback(page);
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route(SERVICE, async (route) => {
+		await held;
+		await route.fulfill({ status: 201, body: '' });
+	});
+	await openApp(page);
+	const sheet = await openFeedback(page);
+	await sheet.getByLabel('Dein Feedback').fill('Gute App');
+	await sheet.getByRole('button', { name: 'Senden' }).click();
+	await expect(sheet.getByRole('button', { name: 'Wird gesendet' })).toBeVisible();
+	await sheet.getByLabel('Dein Feedback').fill('Gute App. Noch etwas');
+	release();
+	await expect(sheet.getByText('Danke, dein Feedback ist angekommen.')).toBeVisible();
+	await expect(sheet.getByRole('button', { name: 'Senden', exact: true })).toBeEnabled();
+	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Gute App. Noch etwas');
 });
 
 const PHONE = { width: 360, height: 680 };
@@ -147,7 +167,7 @@ for (const [way, from, to] of [['from the phone to the PC', PHONE, PC], ['from t
 			release();
 			await expect(sheet.getByText(text)).toBeVisible();
 			await expect(sheet.getByLabel('Dein Feedback')).toHaveValue(status === 201 ? '' : 'Gute App');
-			await expect(sheet.getByRole('button', { name: status === 201 ? 'Gesendet' : 'Senden' })).toBeVisible();
+			await expect(sheet.getByRole('button', { name: status === 201 ? 'Gesendet' : 'Senden', exact: true })).toBeVisible();
 		});
 	}
 }

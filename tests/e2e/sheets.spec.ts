@@ -57,15 +57,28 @@ const byEscape = (page: Page) => page.keyboard.press('Escape');
 const byHandle = (page: Page) => dragHead(page, 120);
 const byBack = (page: Page) => page.goBack().then(() => {});
 
-/** Drags the head of the open sheet down by `way` px with the mouse. It rests before the release, unless `thrown`. */
+/**
+ * Drags the head of the open sheet down by `way` px with the mouse. It rests before the release, unless `thrown`: then
+ * the events carry their times themselves, because a slow machine would turn a flick into a slow drag.
+ */
 async function dragHead(page: Page, way: number, thrown = false): Promise<void> {
 	const box = (await page.getByRole('dialog').boundingBox())!;
 	const [x, y] = [box.x + box.width / 2, box.y + 20];
+	if (thrown) {
+		const cdp = await page.context().newCDPSession(page);
+		const start = Date.now();
+		const mouse = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', dy: number, ms: number) =>
+			cdp.send('Input.dispatchMouseEvent', { type, x, y: y + dy, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, timestamp: (start + ms) / 1000 });
+		await mouse('mousePressed', 0, 0);
+		for (const n of [1, 2, 3, 4]) await mouse('mouseMoved', (way * n) / 4, 16 * n);
+		await mouse('mouseReleased', way, 70);
+		return cdp.detach();
+	}
 	await page.mouse.move(x, y);
 	await page.mouse.down();
 	await page.mouse.move(x, y + way / 2);
 	await page.mouse.move(x, y + way);
-	if (!thrown) await page.waitForTimeout(150);
+	await page.waitForTimeout(150);
 	await page.mouse.up();
 }
 

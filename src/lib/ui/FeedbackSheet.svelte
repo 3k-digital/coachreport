@@ -28,15 +28,17 @@
 	async function send(): Promise<void> {
 		sending = true;
 		result = null;
+		const { text, name } = draft;
 		try {
-			result = await sendFeedback(draft.text, draft.name);
+			result = await sendFeedback(text, name);
 		} finally {
 			sending = false;
 		}
 		if (result === 'gesendet') {
 			feelDone();
-			draft.text = '';
-			draft.name = '';
+			// What was written meanwhile is not sent yet, so it stays.
+			if (draft.text === text) draft.text = '';
+			if (draft.name === name) draft.name = '';
 		}
 	}
 
@@ -46,10 +48,10 @@
 	});
 
 	const missing = $derived(draft.text.trim() === '');
-	// The thanks belong to the last text; the next one begins anew.
-	$effect(() => {
-		if (!missing && result === 'gesendet') result = null;
-	});
+	/** The thanks belong to the last text; the next one begins anew. */
+	function begin(): void {
+		if (result === 'gesendet') result = null;
+	}
 
 	/** The page takes the entry of the sheet, so „Zurück“ there leads to the page below it. */
 	function toPrivacy(event: MouseEvent): void {
@@ -67,7 +69,7 @@
 		{:else if result === 'fehler'}
 			<Message art="fehler"><p>Senden ging nicht. Bist du offline?</p></Message>
 		{/if}
-		<TextArea label="Dein Feedback" limit={MAX_TEXT} rows={5} bind:value={draft.text} />
+		<TextArea label="Dein Feedback" limit={MAX_TEXT} rows={5} bind:value={draft.text} oninput={begin} />
 		<TextField label="Name (freiwillig)" limit={MAX_NAME} autocomplete="name" bind:value={draft.name} />
 		<p class="klein muted">
 			Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen
