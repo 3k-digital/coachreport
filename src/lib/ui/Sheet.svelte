@@ -9,13 +9,11 @@
 	 */
 	const again = (gone: Element) =>
 		[...document.getElementsByTagName(gone.tagName)].find((el) => el.className === gone.className && nameOf(el) === nameOf(gone) && el.getClientRects().length > 0);
-
-	/** On the phone the head follows the finger down; from this way on it closes the sheet (spec 2, 7.4). */
-	const CLOSING_WAY = 80;
 </script>
 
 <script lang="ts">
 	import { tick, type Snippet } from 'svelte';
+	import { closesSheet } from '#lib/app/gestures.ts';
 	import { layout } from '#lib/app/layout.svelte.ts';
 	import { closeSheet, holdSheet, openSheet, sheets, type SheetKey } from '#lib/app/nav.svelte.ts';
 	import { versions } from '#lib/app/versions.svelte.ts';
@@ -135,6 +133,7 @@
 	/** Dragging out of a text field may end on the curtain; only a press that began there closes. */
 	let pressedCurtain = false;
 
+	/** On the phone the head follows the finger down and closes the sheet (spec 2, 7.4). */
 	const pull = drag({
 		axis: 'senkrecht',
 		except: 'button',
@@ -145,9 +144,9 @@
 		onmove: ({ wegY }) => {
 			if (dialog) dialog.style.transform = `translateY(${Math.max(0, wegY)}px)`;
 		},
-		onend: ({ dy }, cancelled) => {
+		onend: (m, cancelled) => {
 			still(false);
-			if (!cancelled && !busy && dy >= CLOSING_WAY) closeSheet();
+			if (!cancelled && !busy && closesSheet(m)) closeSheet();
 			else if (dialog) dialog.style.transform = '';
 		}
 	});

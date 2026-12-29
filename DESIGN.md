@@ -569,7 +569,7 @@ Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px. Innena
 
 ### Bögen
 Ein Bogen fragt oder zeigt etwas über der Seite. Die Zurück-Geste und Esc schließen ihn.
-- **Am Handy** kommt er von unten, höchstens 640 px breit und 88 % hoch, mit einem Kopf von 48 px und Griff. Man schließt ihn, indem man den Kopf mindestens 80 px nach unten zieht, auf den Vorhang tippt oder das Kreuz nimmt.
+- **Am Handy** kommt er von unten, höchstens 640 px breit und 88 % hoch, mit einem Kopf von 48 px und Griff. Man schließt ihn, indem man den Kopf nach unten zieht (ab 80 px, mit Schwung ab 24 px), auf den Vorhang tippt oder das Kreuz nimmt.
 - **Am PC** steht er mittig, 520 px breit, höchstens 88 % der Höhe und 720 px hoch, mit 1 px Kante, Eckwinkeln, einem Kopf von 64 px und 24 px Rand.
 - Der Inhalt rollt innen, Kopf und Fuß bleiben stehen. Rückfragen nennen, was verloren geht und was bleibt.
 - Mit offener Tastatur steht der Bogen auf ihr.

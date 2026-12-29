@@ -57,14 +57,15 @@ const byEscape = (page: Page) => page.keyboard.press('Escape');
 const byHandle = (page: Page) => dragHead(page, 120);
 const byBack = (page: Page) => page.goBack().then(() => {});
 
-/** Drags the head of the open sheet down by `way` px with the mouse. */
-async function dragHead(page: Page, way: number): Promise<void> {
+/** Drags the head of the open sheet down by `way` px with the mouse. It rests before the release, unless `thrown`. */
+async function dragHead(page: Page, way: number, thrown = false): Promise<void> {
 	const box = (await page.getByRole('dialog').boundingBox())!;
 	const [x, y] = [box.x + box.width / 2, box.y + 20];
 	await page.mouse.move(x, y);
 	await page.mouse.down();
 	await page.mouse.move(x, y + way / 2);
 	await page.mouse.move(x, y + way);
+	if (!thrown) await page.waitForTimeout(150);
 	await page.mouse.up();
 }
 
@@ -96,6 +97,20 @@ test('dragging the handle less than 80 px springs back', async ({ page }) => {
 	expect(await sheet(page).boundingBox()).toEqual(place);
 	await dragHead(page, 80);
 	await expect(sheet(page)).toBeHidden();
+});
+
+test('a thrown sheet closes after a short way, but not when it is thrown up', async ({ page }) => {
+	await overview(page);
+	await open(page);
+	const place = await sheet(page).boundingBox();
+	await dragHead(page, 20, true);
+	await dragHead(page, -60, true);
+	await settled(page);
+	expect(await sheet(page).boundingBox()).toEqual(place);
+	await dragHead(page, 40, true);
+	await expect(sheet(page)).toBeHidden();
+	await expect(menuButton(page)).toBeFocused();
+	expect(await entry(page)).not.toContain('menue');
 });
 
 test('the focus starts on the title, not on the first button', async ({ page }) => {

@@ -12,8 +12,10 @@ export const SPULEN = 4 / 300;
 
 /** A finger faster than this throws what it holds. */
 const SCHWUNG = 0.3;
-/** A thrown swipe goes further than this. */
+/** What is thrown, a swipe or the head of a sheet, goes further than this. */
 const WURF = 24;
+/** From this way down on a sheet closes, however slow the finger is. */
+const ZUZIEHEN = 80;
 /** Beside the traffic light and the ranks the finger still counts up to here. */
 const DANEBEN = 56;
 /** The most the row of features gives way at its ends, as a part of its width. */
@@ -43,6 +45,11 @@ export function swipe({ dx, vx, breite }: { dx: number; vx: number; breite: numb
 /** Whether the sheet is large after the finger let go of it at `p`, between 0 (small) and 1 (large). */
 export function sheetAfter({ p, vy }: { p: number; vy: number }): boolean {
 	return Math.abs(vy) > SCHWUNG ? vy < 0 : p > 0.5;
+}
+
+/** Whether a sheet closes after the finger let go of its head, `dy` below where it came down. */
+export function closesSheet({ dy, vy }: { dy: number; vy: number }): boolean {
+	return dy >= ZUZIEHEN || (dy > WURF && vy > SCHWUNG);
 }
 
 /** What the row of features gives way at the first and at the last one; like `w` a part of its width. */

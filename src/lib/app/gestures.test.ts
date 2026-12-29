@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { atEdge, axisOf, damped, levelAt, outside, RAND, sheetAfter, SPULEN, swipe } from './gestures.ts';
+import { atEdge, axisOf, closesSheet, damped, levelAt, outside, RAND, sheetAfter, SPULEN, swipe } from './gestures.ts';
 
 test('a gesture starts at 12 px; it is horizontal above 1.5 times the vertical way', () => {
 	expect(axisOf(11, 0)).toBeNull();
@@ -40,6 +40,17 @@ test('the sheet follows the swing, otherwise the nearer size', () => {
 	expect(sheetAfter({ p: 0.1, vy: -0.3 })).toBe(false);
 	expect(sheetAfter({ p: 0.51, vy: 0 })).toBe(true);
 	expect(sheetAfter({ p: 0.49, vy: 0 })).toBe(false);
+});
+
+test('closesSheet: from 80 px down on, or thrown more than 24 px', () => {
+	expect(closesSheet({ dy: 80, vy: 0 })).toBe(true);
+	expect(closesSheet({ dy: 79, vy: 0.3 })).toBe(false);
+	expect(closesSheet({ dy: 79, vy: 0.31 })).toBe(true);
+	expect(closesSheet({ dy: 25, vy: 0.31 })).toBe(true);
+	expect(closesSheet({ dy: 24, vy: 2 })).toBe(false);
+	// Thrown back up, or never down.
+	expect(closesSheet({ dy: 60, vy: -1 })).toBe(false);
+	expect(closesSheet({ dy: -100, vy: -2 })).toBe(false);
 });
 
 test('damped never exceeds 12 % of the width', () => {

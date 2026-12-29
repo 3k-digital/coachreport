@@ -286,6 +286,7 @@ Heute fällt ein Fehler sofort und endgültig aus der Rangfolge, wenn sein Merkm
 - Eine Geste beginnt nach 12 px. Als waagerecht gilt sie, wenn der waagerechte Weg mehr als das 1,5-Fache des senkrechten ist. Danach wechselt sie ihre Art nicht mehr.
 - Seitliche Gesten auf Video und Blatt beginnen nicht in den äußeren 24 px, dort liegt die Zurück-Geste von Android.
 - Ein Wischen zählt ab einem Viertel der Breite oder ab 24 px mit mehr als 0,3 px je ms. Am ersten und letzten Merkmal gibt es nur einen gedämpften Ausschlag.
+- **Nachtrag nach 1.2.0:** Ein Bogen schließt auch mit Schwung: ab 24 px nach unten mit mehr als 0,3 px je ms. Langsam gezogen bleibt es bei 80 px.
 - Textfelder, Zeitleiste und Ampel haben Vorrang vor dem Wischen.
 - Ziehen nach unten lädt die Seite nicht neu. Langes Drücken gibt es nicht.
 - **Nachtrag beim Umsetzen:** Der zweite Tipp eines Doppeltipps bewirkt nichts auf dem, was der erste geöffnet, geschlossen oder gewechselt hat, bei Bögen wie bei Stationen. Als zweiter Tipp gilt, was höchstens 350 ms später und höchstens 24 px daneben kommt; bei der Maus reicht der Doppelklick des Systems. Schnelle Tipps in derselben Station, etwa beim Bewerten, sind davon nicht betroffen.
