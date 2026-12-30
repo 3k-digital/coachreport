@@ -198,6 +198,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		flex-wrap: wrap;
 		min-height: 44px;
 		padding-left: var(--innen);
 		border-bottom: 1px solid var(--color-border-soft);
@@ -210,7 +211,8 @@
 		color: var(--color-text-muted);
 	}
 	.kopf button {
-		align-self: stretch;
+		min-height: 44px;
+		margin-left: auto;
 		display: flex;
 		align-items: center;
 		gap: 6px;
@@ -262,7 +264,8 @@
 	}
 	.schluss nav {
 		display: flex;
-		gap: 20px;
+		flex-wrap: wrap;
+		gap: 0 20px;
 		padding: 0 var(--innen);
 	}
 	.schluss a {

@@ -78,6 +78,7 @@
 	.name {
 		flex: 1;
 		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.stufe {
 		font-size: 0.875rem;

@@ -102,6 +102,7 @@
 
 <style>
 	p {
+		min-width: 0;
 		margin: 0;
 	}
 	/* A link in the footer by look, a button by role: it opens the sheet (DESIGN.md › Knöpfe, 44 px). */

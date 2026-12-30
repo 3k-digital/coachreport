@@ -352,7 +352,7 @@
 	/* What the PDF holds and the button of the report file, each with the „i“ that explains it. */
 	.zeile {
 		display: grid;
-		grid-template-columns: 1fr 40px;
+		grid-template-columns: minmax(0, 1fr) 40px;
 		align-items: center;
 		gap: 4px;
 	}

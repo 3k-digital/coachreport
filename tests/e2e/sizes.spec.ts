@@ -234,8 +234,56 @@ const VIEWS: Record<string, (page: Page) => Promise<unknown>> = {
 	}
 };
 
+/**
+ * Every text that shows: too small ones, and what a box cuts off at a side. What only waits below the edge of a list that
+ * rolls is not cut. The words below the tools count as names in a bar (DESIGN.md › Typography).
+ */
+function texts(page: Page): Promise<{ small: string[]; cut: string[] }> {
+	return page.evaluate(() => {
+		const top = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.querySelector('.app')!;
+		const small: string[] = [];
+		const cut: string[] = [];
+		const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+		while (walk.nextNode()) {
+			const text = walk.currentNode.textContent!.trim();
+			const el = walk.currentNode.parentElement!;
+			if (!text || !el.checkVisibility({ visibilityProperty: true }) || el.closest('.sr, [inert], [aria-hidden="true"], textarea')) continue;
+			const range = document.createRange();
+			range.selectNodeContents(walk.currentNode);
+			const box = range.getBoundingClientRect();
+			if (!box.width) continue;
+			if (parseFloat(getComputedStyle(el).fontSize) < 14 && !el.closest('nav[aria-label="Werkzeuge"], .werkzeuge, .taste')) small.push(text);
+			let [left, right] = [0, innerWidth];
+			for (let up: Element | null = el; up; up = up.parentElement) {
+				const { overflowX, textOverflow } = getComputedStyle(up);
+				if (overflowX === 'visible') continue;
+				const b = up.getBoundingClientRect();
+				[left, right] = [Math.max(left, b.left), Math.min(right, b.right)];
+				if (textOverflow === 'ellipsis' && up.scrollWidth > up.clientWidth) cut.push(`${text} …`);
+			}
+			if (box.left < left - 1 || box.right > right + 1) cut.push(text);
+		}
+		return { small, cut };
+	});
+}
+
 test.describe('on the phone', () => {
 	test.use({ ...FINGER, viewport: PHONE });
+
+	for (const [view, open] of Object.entries(VIEWS)) {
+		test(`${view}: text of 14 px at least, and with double the font size nothing is cut at 320 px`, async ({ page }) => {
+			await open(page);
+			await settled(page);
+			expect((await texts(page)).small).toEqual([]);
+			// As Chrome on Android hands on the font size of the phone (app.html): the root has it, and everything counts in rem.
+			await page.evaluate(() => (document.documentElement.style.fontSize = '32px'));
+			await resize(page, { width: 320, height: 640 });
+			await painted(page);
+			expect((await texts(page)).cut).toEqual([]);
+			expect(await rollsSideways(page)).toEqual([]);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+		});
+	}
 
 	for (const [view, open] of Object.entries(VIEWS)) {
 		for (const colorScheme of ['light', 'dark'] as const) {
