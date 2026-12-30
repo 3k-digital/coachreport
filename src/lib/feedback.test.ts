@@ -97,6 +97,11 @@ describe('sendFeedback', () => {
 	test('a refused request surely did not arrive, without an answer nobody knows', async () => {
 		captureFetch(new Response(null, { status: 400 }));
 		expect(await sendFeedback('Text', '')).toBe('fehler');
+		// A proxy that got no answer says nothing about the service.
+		for (const status of [502, 504]) {
+			captureFetch(new Response(null, { status }));
+			expect(await sendFeedback('Text', '')).toBe('unbekannt');
+		}
 		captureFetch(new TypeError('Failed to fetch'));
 		expect(await sendFeedback('Text', '')).toBe('unbekannt');
 		captureFetch(new DOMException('The operation timed out.', 'TimeoutError'));
@@ -104,7 +109,7 @@ describe('sendFeedback', () => {
 	});
 
 	test('a draft that is missing, broken or of another kind is empty', () => {
-		const leer = { text: '', name: '' };
+		const leer = { text: '', name: '', unklar: false };
 		expect(readDraft(() => null)).toEqual(leer);
 		expect(readDraft(() => 'x{')).toEqual(leer);
 		expect(readDraft(() => 'null')).toEqual(leer);
@@ -114,6 +119,6 @@ describe('sendFeedback', () => {
 				throw new DOMException('', 'SecurityError');
 			})
 		).toEqual(leer);
-		expect(readDraft(() => '{"text":"Gute","name":"Kim"}')).toEqual({ text: 'Gute', name: 'Kim' });
+		expect(readDraft(() => '{"text":"Gute","name":"Kim"}')).toEqual({ text: 'Gute', name: 'Kim', unklar: false });
 	});
 });

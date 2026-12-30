@@ -31,13 +31,16 @@ export type FeedbackResult = 'gesendet' | 'fehler' | 'unbekannt';
 /** Key in localStorage: a text that is not sent yet. */
 export const DRAFT_KEY = 'coachreport-feedback-entwurf';
 
+/** `unklar`: the text, or an earlier wording of it, was sent and no answer came. */
+export type Draft = { text: string; name: string; unklar: boolean };
+
 /** The stored draft; empty where there is none, where storage is blocked and while prerendering. */
-export function readDraft(stored: () => string | null): { text: string; name: string } {
+export function readDraft(stored: () => string | null): Draft {
 	try {
-		const { text, name } = JSON.parse(stored() ?? '{}');
-		return { text: typeof text === 'string' ? text : '', name: typeof name === 'string' ? name : '' };
+		const { text, name, unklar } = JSON.parse(stored() ?? '{}');
+		return { text: typeof text === 'string' ? text : '', name: typeof name === 'string' ? name : '', unklar: unklar === true };
 	} catch {
-		return { text: '', name: '' };
+		return { text: '', name: '', unklar: false };
 	}
 }
 
@@ -75,7 +78,9 @@ export async function sendFeedback(text: string, name: string): Promise<Feedback
 			}),
 			signal: AbortSignal.timeout(TIMEOUT_MS)
 		});
-		return response.ok ? 'gesendet' : 'fehler';
+		if (response.ok) return 'gesendet';
+		// Said by what stands before the service: it may have the text all the same.
+		return response.status === 502 || response.status === 504 ? 'unbekannt' : 'fehler';
 	} catch {
 		return 'unbekannt';
 	}

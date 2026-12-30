@@ -1,9 +1,11 @@
 <script lang="ts" module>
 	import { DRAFT_KEY, readDraft } from '#lib/feedback.ts';
 
-	/** The draft lives with the app, not with the footer, and on the device until it is sent (spec 11.2). */
-	const draft = $state(readDraft(() => localStorage.getItem(DRAFT_KEY)));
+	/** The draft lives with the app, not with the footer, and on the device until it is sent (spec 11.2). All windows share it. */
+	const stored = () => readDraft(() => localStorage.getItem(DRAFT_KEY));
+	const draft = $state(stored());
 	function keepDraft(): void {
+		if (!draft.text.trim()) draft.unklar = false;
 		try {
 			if (draft.text || draft.name) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
 			else localStorage.removeItem(DRAFT_KEY);
@@ -38,20 +40,37 @@
 	async function send(): Promise<void> {
 		sending = true;
 		result = null;
-		const { text, name } = draft;
+		const { text, name, unklar } = draft;
+		// Before it goes out: a window that closes meanwhile never learns what became of it.
+		draft.unklar = true;
+		keepDraft();
 		try {
 			result = await sendFeedback(text, name);
 		} finally {
 			sending = false;
 		}
-		if (result === 'gesendet') {
+		// Another window may have gone on writing: its text counts, not the one that was sent from here.
+		const other = stored();
+		const fremd = other.text !== '' && other.text !== text && draft.text === text;
+		if (fremd) Object.assign(draft, other);
+		if (result === 'fehler') draft.unklar = unklar;
+		else if (result === 'gesendet') {
 			feelDone();
 			// What was written meanwhile is not sent yet, so it stays.
 			if (draft.text === text) draft.text = '';
-			if (draft.name === name) draft.name = '';
-			keepDraft();
+			if (draft.name === name && !fremd) draft.name = '';
+			draft.unklar = false;
 		}
+		keepDraft();
 	}
+
+	/** Another window has written: what stands here is an older state of the same draft. */
+	function follow(event: StorageEvent): void {
+		if (event.key === DRAFT_KEY && !sending) Object.assign(draft, stored());
+	}
+
+	/** Nobody knows whether the text arrived. It stays so when the sheet or the app opens again. */
+	const unklar = $derived(draft.unklar && !sending && result !== 'fehler');
 
 	// The answer to the last text is gone when the sheet opens again.
 	$effect(() => {
@@ -73,6 +92,8 @@
 	}
 </script>
 
+<svelte:window onstorage={follow} />
+
 {#if enabled}
 	{#if button}<button type="button" class="ausloeser textknopf" onclick={() => openSheet('feedback')}>Feedback geben</button>{/if}
 	<Sheet name="feedback" title="Feedback geben" busy={sending}>
@@ -80,7 +101,7 @@
 			<Message art="erfolg"><p>Danke, dein Feedback ist angekommen.</p></Message>
 		{:else if result === 'fehler'}
 			<Message art="fehler"><p>Senden ging nicht, dein Text bleibt hier stehen. Bist du offline?</p></Message>
-		{:else if result === 'unbekannt'}
+		{:else if unklar}
 			<!-- The service does not know a text again, so nobody can look whether it has it. -->
 			<Message art="warnung">
 				<p>Unklar, ob dein Feedback angekommen ist: Es kam keine Antwort. Dein Text bleibt hier stehen. Schickst du ihn noch einmal, kommt er vielleicht doppelt an.</p>
@@ -94,7 +115,7 @@
 		</p>
 		{#snippet footer()}
 			<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={missing} onclick={send}
-				>{!missing ? (result === 'unbekannt' ? 'Noch einmal senden' : 'Senden') : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
+				>{!missing ? (unklar ? 'Noch einmal senden' : 'Senden') : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
 			>
 		{/snippet}
 	</Sheet>

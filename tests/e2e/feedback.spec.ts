@@ -92,6 +92,58 @@ test('a connection that breaks while sending: nobody knows whether the text arri
 	await expect(sheet.getByText('Unklar, ob dein Feedback angekommen ist')).toBeVisible();
 	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Gute App');
 	await expect(sheet.getByRole('button', { name: 'Noch einmal senden' })).toBeEnabled();
+
+	// It stays so when the sheet opens again, and after a reload.
+	await page.keyboard.press('Escape');
+	await openFeedback(page);
+	await expect(sheet.getByText('Unklar, ob dein Feedback angekommen ist')).toBeVisible();
+	await page.reload();
+	await openFeedback(page);
+	await expect(sheet.getByRole('button', { name: 'Noch einmal senden' })).toBeEnabled();
+	await page.unroute(SERVICE);
+	await page.route(SERVICE, (route) => route.fulfill({ status: 201, body: '' }));
+	await sheet.getByRole('button', { name: 'Noch einmal senden' }).click();
+	await expect(sheet.getByText('Danke, dein Feedback ist angekommen.')).toBeVisible();
+	await sheet.getByLabel('Dein Feedback').fill('Ein neues');
+	await expect(sheet.getByRole('button', { name: 'Senden', exact: true })).toBeEnabled();
+	await expect(sheet.getByText('Unklar')).toHaveCount(0);
+});
+
+test('a window that closes while sending leaves the text as one that may have arrived', async ({ page }) => {
+	await withFeedback(page);
+	await page.route(SERVICE, () => {});
+	await openApp(page);
+	let sheet = await openFeedback(page);
+	await sheet.getByLabel('Dein Feedback').fill('Gute App');
+	await sheet.getByRole('button', { name: 'Senden' }).click();
+	await expect(sheet.getByRole('button', { name: 'Wird gesendet' })).toBeVisible();
+	await page.reload();
+	sheet = await openFeedback(page);
+	await expect(sheet.getByText('Unklar, ob dein Feedback angekommen ist')).toBeVisible();
+});
+
+test('two windows share one draft: sending one text never takes the other away', async ({ page, context }) => {
+	await withFeedback(page);
+	const other = await context.newPage();
+	await withFeedback(other);
+	let release = () => {};
+	const held = new Promise<void>((resolve) => (release = resolve));
+	await page.route(SERVICE, async (route) => {
+		await held;
+		await route.fulfill({ status: 201, body: '' });
+	});
+	await openApp(page);
+	await openApp(other);
+	const [here, there] = [await openFeedback(page), await openFeedback(other)];
+	await here.getByLabel('Dein Feedback').fill('kurz');
+	await expect(there.getByLabel('Dein Feedback')).toHaveValue('kurz');
+	await here.getByRole('button', { name: 'Senden' }).click();
+	await there.getByLabel('Dein Feedback').fill('ein langer Text aus dem anderen Fenster');
+	release();
+	await expect(here.getByText('Danke, dein Feedback ist angekommen.')).toBeVisible();
+	await expect(here.getByLabel('Dein Feedback')).toHaveValue('ein langer Text aus dem anderen Fenster');
+	await other.reload();
+	await expect((await openFeedback(other)).getByLabel('Dein Feedback')).toHaveValue('ein langer Text aus dem anderen Fenster');
 });
 
 test.describe('with a finger', () => {
