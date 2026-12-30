@@ -94,7 +94,7 @@ test.describe('with a finger', () => {
 			await multiTap(page, bin.x + 4, bin.y + bin.height / 2, 150, { finger: true });
 			await over(page);
 			await expect.poll(measures).toEqual([...left]);
-			await expect(page.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
+			await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(4 - left.length);
 		}
 	});
 

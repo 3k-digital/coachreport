@@ -10,7 +10,7 @@
 	/**
 	 * The stills of a feature with their time (spec 2, 6.3; spec 1, 5.5). A tap on a picture jumps to its time as long as
 	 * there is a video. An empty frame shows that another one fits; without any still a sentence says how to take one.
-	 * The one removed last can be brought back at its place until the next action.
+	 * Every one removed can be brought back at its place until something else changes.
 	 */
 	type Props = {
 		stills: StillRecord[];
@@ -21,16 +21,16 @@
 		onedit?: (still: StillRecord) => void;
 		/** Resolves once the still is gone, or stays. */
 		onremove?: (still: StillRecord) => Promise<void>;
-		/** The still that `onundo` brings back. */
-		entfernt?: StillRecord | null;
-		onundo?: () => Promise<void>;
+		/** The stills that `onundo` brings back. */
+		entfernt?: StillRecord[];
+		onundo?: (still: StillRecord) => Promise<void>;
 	};
 
-	let { stills, video, onjump, onedit, onremove, entfernt = null, onundo }: Props = $props();
+	let { stills, video, onjump, onedit, onremove, entfernt = [], onundo }: Props = $props();
 
 	/** Never beside the still itself: it may be back already, or a list read before the removal still has it. */
-	const luecke = $derived(stills.some((s) => s.kennung === entfernt?.kennung) ? null : entfernt);
-	const plaetze = $derived(luecke ? [...stills, luecke].sort((a, b) => a.zeit - b.zeit) : stills);
+	const luecken = $derived(entfernt.filter((e) => !stills.some((s) => s.kennung === e.kennung)));
+	const plaetze = $derived(luecken.length ? [...stills, ...luecken].sort((a, b) => a.zeit - b.zeit) : stills);
 	const frei = $derived(video !== null && !!onremove && plaetze.length < LIMITS.standbilderJeMerkmal);
 
 	let list: HTMLElement | undefined = $state();
@@ -63,9 +63,9 @@
 			{@const zeit = formatZeit(s.zeit)}
 			{@const quer = s.breite >= s.hoehe}
 			{@const form = ['bild', { quer }]}
-			{#if s === luecke}
+			{#if luecken.includes(s)}
 				<li class={['entfernt', { quer }]} data-platz={s.kennung}>
-					<UndoRow text="Standbild entfernt." onundo={(event) => void wechsle(s, event, onundo!)} />
+					<UndoRow text="Standbild {zeit} entfernt." onundo={(event) => void wechsle(s, event, () => onundo!(s))} />
 				</li>
 			{:else}
 				<li data-testid="still-thumb" data-platz={s.kennung}>

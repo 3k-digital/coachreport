@@ -609,9 +609,9 @@ test.describe('the corrective measures', () => {
 		await expect.poll(() => measures(page)).toEqual(['Hüfte nach vorn']);
 	});
 
-	test('removing a written measure offers "Rückgängig" until the next action and brings it back to its place', async ({ page }) => {
+	test('removing a written measure offers "Rückgängig" until something else changes and brings it back to its place', async ({ page }) => {
 		await openVerdict(page, { bewertungen: rated({ gb1: 'rot' }), korrekturmassnahmen: ['eins', 'zwei'] });
-		const sentence = main(page).getByRole('listitem').filter({ hasText: 'Korrekturmaßnahme entfernt.' });
+		const sentence = main(page).getByRole('listitem').filter({ hasText: '“ entfernt.' });
 		await expect(sentence).toHaveCount(0);
 		await add(page).click();
 		await page.keyboard.type('drei');
@@ -633,9 +633,13 @@ test.describe('the corrective measures', () => {
 		};
 		await goneAfter(() => add(page).click());
 		await expect.poll(() => measures(page)).toEqual(['zwei', 'drei', '']);
-		await goneAfter(() => remove(page, 2).click());
+		// Taking out the empty one leaves the offer, another change does not.
+		await remove(page, 1).click();
+		await remove(page, 2).click();
+		await expect(undo(page)).toHaveCount(1);
 		await expect.poll(() => measures(page)).toEqual(['drei']);
 		await add(page).click();
+		await expect(undo(page)).toHaveCount(0);
 		await page.keyboard.type('vier');
 		await goneAfter(() => measure(page, 1).pressSequentially('!'));
 		await expect.poll(() => measures(page)).toEqual(['vier!']);
@@ -668,8 +672,12 @@ test.describe('the corrective measures', () => {
 		await remove(page, 1).click();
 		await remove(page, 1).click();
 		await expect(main(page).getByRole('textbox')).toHaveCount(0);
+		// Each has its own line at its own place, and they come back in any order.
+		await expect(main(page).getByRole('listitem').filter({ hasText: 'entfernt.' })).toHaveText([/„eins“ entfernt/, /„zwei“ entfernt/, /„drei“ entfernt/]);
+		await undo(page).nth(1).click();
+		await undo(page).last().click();
 		await undo(page).click();
-		await expect(measure(page, 1)).toHaveValue('drei');
+		await expect.poll(() => measures(page)).toEqual(['eins', 'zwei', 'drei']);
 	});
 
 	test('by key the focus goes to "Rückgängig" and back into the measure', async ({ page }) => {
@@ -677,14 +685,15 @@ test.describe('the corrective measures', () => {
 		await remove(page, 1).focus();
 		await page.keyboard.press('Enter');
 		await expect(undo(page)).toBeFocused();
-		await expect(said(page, 'Korrekturmaßnahme entfernt.')).toHaveCount(1);
+		await expect(said(page, '„eins“ entfernt.')).toHaveCount(1);
 		await page.keyboard.press('Enter');
 		await expect.poll(() => measures(page)).toEqual(['eins', ' ', 'drei']);
 		await expect(measure(page, 1)).toBeFocused();
 		await remove(page, 2).focus();
 		await page.keyboard.press('Enter');
 		await expect.poll(() => measures(page)).toEqual(['eins', 'drei']);
-		await expect(add(page)).toBeFocused();
+		// An empty one leaves no line: the focus goes on to the next one.
+		await expect(remove(page, 2)).toBeFocused();
 	});
 
 	test('a seventh measure cannot be added; an empty one goes without a question', async ({ page }) => {

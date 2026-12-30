@@ -78,7 +78,7 @@ test('taking and removing a still raise the counter and „geändert“ of the r
 	await expect.poll(async () => (await stored(page)).zaehler).toBeGreaterThan(taken.zaehler);
 });
 
-test('a removed still can be brought back at its place until the next action', async ({ page }) => {
+test('a removed still can be brought back at its place until something else changes', async ({ page }) => {
 	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
 	const thumbs = page.getByTestId('still-thumb');
 	const remove = (time: string) => page.getByRole('button', { name: `Standbild bei ${time} entfernen` });
@@ -92,7 +92,7 @@ test('a removed still can be brought back at its place until the next action', a
 
 	await remove('0,50').click();
 	await expect(thumbs).toHaveCount(1);
-	await expect(page.getByRole('listitem').filter({ hasText: 'Standbild entfernt.' })).toBeVisible();
+	await expect(page.getByRole('listitem').filter({ hasText: 'Standbild 0,50 entfernt.' })).toBeVisible();
 	expect(await records()).toEqual(before.slice(1));
 	// At its place, and the other still stays where it was.
 	const offer = await box(undo);
@@ -127,6 +127,21 @@ test('a removed still can be brought back at its place until the next action', a
 		await expect(feature(page, 1)).toBeVisible();
 	});
 	expect(await records()).toEqual([]);
+});
+
+test('two removed stills can both be brought back, in any order', async ({ page }) => {
+	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
+	const thumbs = page.getByTestId('still-thumb');
+	const undo = page.getByRole('button', { name: 'Rückgängig' });
+	for (const time of ['0,50', '1,00']) await page.getByRole('button', { name: `Standbild bei ${time} entfernen` }).click();
+	await expect(thumbs).toHaveCount(0);
+	await expect(undo).toHaveCount(2);
+	await undo.first().click();
+	await expect(thumbs).toHaveCount(1);
+	await expect(page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' })).toBeVisible();
+	await undo.click();
+	await expect(thumbs).toHaveCount(2);
+	expect(await storedStills(page)).toBe(2);
 });
 
 test('a jump, playing and an editor closed without "Übernehmen" leave the offer to bring a still back', async ({ page }) => {

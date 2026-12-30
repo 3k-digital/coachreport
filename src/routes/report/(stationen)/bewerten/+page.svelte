@@ -7,6 +7,7 @@
 	import type { StillRecord } from '#lib/format/types.ts';
 	import { current } from '#lib/report/current.svelte.ts';
 	import { useFrame } from '#lib/report/frame.svelte.ts';
+	import { formatZeit } from '#lib/report/route.ts';
 	import { selected } from '#lib/rules.ts';
 	import { broadcast } from '#lib/storage/channel.ts';
 	import { addStill, deleteStill, listStills, replaceStill } from '#lib/storage/stills.ts';
@@ -288,11 +289,13 @@
 	const bestand = $derived(
 		JSON.stringify([frame.merkmal, frame.nurLesen, report?.disziplin, report?.auswahl, report?.bewertungen, stills.map((s) => s.kennung).sort()])
 	);
-	/** The still removed last, and what the station held right after that: until then it can be brought back. */
-	let entfernt = $state.raw<{ still: StillRecord; bestand: string } | null>(null);
+	/** The stills removed. They can be brought back until something else changes: another removal is no such change. */
+	let entfernt = $state.raw<StillRecord[]>([]);
+	/** What the station held after the last removal or return. */
+	let gilt = '';
 	let holt = false;
 	$effect(() => {
-		if (entfernt && entfernt.bestand !== bestand) entfernt = null;
+		if (entfernt.length && gilt !== bestand) entfernt = [];
 	});
 
 	async function removeStill(still: StillRecord): Promise<void> {
@@ -302,23 +305,25 @@
 		try {
 			await deleteStill(db, still.reportKennung, still.kennung);
 			stills = stills.filter((s) => s.kennung !== still.kennung);
-			entfernt = { still, bestand };
-			ansage = 'Standbild entfernt.';
+			entfernt = [...entfernt, still];
+			gilt = bestand;
+			ansage = `Standbild ${formatZeit(still.zeit)} entfernt.`;
 			stillsChanged();
 		} catch {
 			void melde('fehler');
 		}
 	}
 
-	async function undoRemoval(): Promise<void> {
+	async function undoRemoval(still: StillRecord): Promise<void> {
 		const db = app.db;
-		if (!db || !entfernt || frame.nurLesen || holt) return;
-		const { still } = entfernt;
+		if (!db || !entfernt.includes(still) || frame.nurLesen || holt) return;
 		holt = true;
 		vergiss();
 		try {
 			const gespeichert = await store(still, (s) => addStill(db, s));
 			stills = [...stills, gespeichert];
+			entfernt = entfernt.filter((s) => s !== still);
+			gilt = bestand;
 			stillsChanged();
 		} catch (error) {
 			void melde(isQuota(error) ? 'voll' : 'fehler');
@@ -421,7 +426,7 @@
 					onjump={jump}
 					onedit={frame.nurLesen ? undefined : (still) => void editStill(still)}
 					onremove={frame.nurLesen ? undefined : removeStill}
-					entfernt={entfernt?.still.merkmal === id ? entfernt.still : null}
+					entfernt={entfernt.filter((s) => s.merkmal === id)}
 					onundo={undoRemoval}
 				/>
 			</div>

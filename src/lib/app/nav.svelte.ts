@@ -34,15 +34,13 @@ export const sheets = {
 	}
 };
 
-/** What has taken the place of a button in the page or the sheet on top: a question or „Rückgängig“. */
-let instead = $state.raw<string | null>(null);
+/** What has taken the place of a button in the page or the sheet on top: a question, or one „Rückgängig“ for each removal. */
+let instead = $state.raw<string[]>([]);
 
-/** Says so for as long as it stands there; returns the call that ends this. `key` tells it from the one before. */
+/** Says so for as long as it stands there; returns the call that ends this. `key` tells it from the others. */
 export function noteInstead(key: string): () => void {
-	instead = key;
-	return () => {
-		if (instead === key) instead = null;
-	};
+	untrack(() => (instead = [...instead, key]));
+	return () => untrack(() => (instead = instead.filter((k) => k !== key)));
 }
 
 /**
