@@ -88,7 +88,7 @@ test.describe('old addresses (spec 2, 6.1)', () => {
 			await page.goBack();
 			await expect(page).toHaveURL('/impressum');
 		}
-		// The half does not stick: a station opened later starts with its first one.
+		// The half does not outlast the app: after a reload a station starts with its first one.
 		await page.goto(`/report/fazit#${ID}`);
 		await expect(tab(page, 'Fehler')).toHaveAttribute('aria-selected', 'true');
 	});
@@ -1026,7 +1026,7 @@ test.describe('the content sheet (spec 2, 8.1)', () => {
 	});
 });
 
-test('phone: a half begins at its top, however far the other one was scrolled', async ({ page }) => {
+test('phone: each half stands as it was left, the first time at its top', async ({ page }) => {
 	await page.setViewportSize(PHONE);
 	const over = {
 		bewertungen: ['gb1', 'gb2', 'gb3', 'gb4', 'gb5'].map((merkmal) => ({ merkmal, ampel: 'rot' as const, hinweis: '' })),
@@ -1043,6 +1043,8 @@ test('phone: a half begins at its top, however far the other one was scrolled', 
 	await toEnd(sheet);
 	await tab(page, 'Gesamtbild').click();
 	await expect.poll(() => top(sheet)).toBe(0);
+	await tab(page, 'Angaben').click();
+	await expect.poll(() => top(sheet)).toBeGreaterThan(0);
 
 	await page.goto(`/report/fazit#${ID}`);
 	// The features roll by themselves above the ranks.
@@ -1054,7 +1056,14 @@ test('phone: a half begins at its top, however far the other one was scrolled', 
 	await toEnd(sheet);
 	await tab(page, 'Fehler').click();
 	await expect.poll(() => top(sheet)).toBe(0);
-	expect(await top(features)).toBe(0);
+	await expect.poll(() => top(features)).toBeGreaterThan(0);
+	// Through another station the half and its place stay, too.
+	await tab(page, 'Korrekturmaßnahmen').click();
+	await page.getByRole('button', { name: 'Zur Station Teilen' }).click();
+	await expect(page).toHaveURL(/teilen/);
+	await page.goBack();
+	await expect(tab(page, 'Korrekturmaßnahmen')).toHaveAttribute('aria-selected', 'true');
+	await expect.poll(() => top(sheet)).toBeGreaterThan(0);
 });
 
 test('the header keeps a name of 80 characters on one line at 320 px', async ({ page }) => {

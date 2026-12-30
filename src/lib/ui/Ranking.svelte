@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { flushSync } from 'svelte';
+	import { flushSync, untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { outside } from '#lib/app/gestures.ts';
 	import { feelChoice } from '#lib/app/haptics.svelte.ts';
@@ -150,9 +150,9 @@
 		zug = null;
 	});
 
-	// As the sheet itself, the features begin at their top when their half opens.
+	// As the sheet itself, the features stand where the user left them.
 	$effect(() => {
-		if (frame.zeigt(1)) features?.scrollTo(0, 0);
+		if (frame.zeigt(1)) features?.scrollTo(0, untrack(() => frame.gerollt('merkmale')));
 	});
 </script>
 
@@ -191,7 +191,7 @@
 {/snippet}
 
 {#if frame.pc}{@render ranks()}{/if}
-<div class="merkmale" bind:this={features}>
+<div class="merkmale" bind:this={features} onscroll={({ currentTarget }) => frame.zeigt(1) && frame.merkeRolle(currentTarget.scrollTop, 'merkmale')}>
 	{#if empty}
 		<div class="leer">
 			<p>{empty === 'alle-gruen' ? 'Bisher ist alles grün, es gibt keinen Fehler zum Einordnen.' : 'Noch kein Merkmal bewertet.'}</p>

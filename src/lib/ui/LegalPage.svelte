@@ -1,7 +1,13 @@
+<script lang="ts" module>
+	/** How far each page was rolled when it was left. */
+	const gerollt = new Map<string, number>();
+</script>
+
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { leftBy } from '#lib/app/start-place.ts';
 	import Header from './Header.svelte';
 
 	/**
@@ -13,8 +19,14 @@
 
 	let { title, fallback = '/', children }: Props = $props();
 
+	let rolle: HTMLElement | undefined = $state();
+	const pfad = page.url.pathname;
+	onMount(() => leftBy(null));
+
 	let fromApp = false;
-	afterNavigate(({ from, to }) => {
+	afterNavigate(({ from, to, type }) => {
+		// Back leads to where it was read; by a link it begins at its top.
+		if (rolle && type === 'popstate') rolle.scrollTop = gerollt.get(pfad) ?? 0;
 		// A sheet that opens or closes on this page counts as a navigation too, but leads nowhere.
 		if (from?.url.href !== to?.url.href) fromApp = from !== null;
 	});
@@ -27,7 +39,7 @@
 </script>
 
 <Header {title} back={{ label: 'Zurück', onclick: back }} />
-<main class="rolle">
+<main class="rolle" bind:this={rolle} onscroll={({ currentTarget }) => gerollt.set(pfad, currentTarget.scrollTop)}>
 	<article class="text">
 		{@render children()}
 	</article>

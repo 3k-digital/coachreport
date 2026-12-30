@@ -533,3 +533,37 @@ test.describe('the menu', () => {
 		});
 	}
 });
+
+test.describe('coming back (grammar NAV-9, ZUG-2)', () => {
+	test.use({ viewport: { width: 360, height: 680 } });
+	const idOf = (n: number) => `5c2d9e1f-3a4b-4c5d-8e6f-7a8b9c0d1e${n}`;
+
+	test('the list stands where it stood, and the focus is on the row that was opened', async ({ page }) => {
+		await openApp(page);
+		for (let n = 10; n < 24; n++) await seedReport(page, { id: idOf(n), over: { fahrerin: `Person ${n}`, geaendert: `2026-12-${n}T10:00:00.000Z` } });
+		await page.reload();
+		const list = page.getByRole('list', { name: 'Weitere Reports' }).locator('..');
+		const row = page.getByRole('link', { name: /^Person 14/ });
+		for (const way of ['Back', 'header'] as const) {
+			await row.scrollIntoViewIfNeeded();
+			const top = await list.evaluate((el) => el.scrollTop);
+			expect(top).toBeGreaterThan(0);
+			await row.click();
+			await expect(page).toHaveURL(`/report/bewerten#${idOf(14)}`);
+			await expect(page.getByRole('heading', { name: 'Bewerten', level: 1 })).toBeVisible();
+			if (way === 'Back') await page.goBack();
+			else await page.getByRole('button', { name: 'Zur Startseite' }).click();
+			await expect(row).toBeFocused();
+			expect(await list.evaluate((el) => el.scrollTop)).toBe(top);
+		}
+	});
+
+	test('from a page of the menu the focus is on the menu', async ({ page }) => {
+		await openApp(page);
+		await seedReport(page);
+		await (await openMenu(page)).getByRole('link', { name: 'Impressum' }).press('Enter');
+		await expect(page.getByRole('heading', { name: 'Impressum', level: 1 })).toBeVisible();
+		await page.goBack();
+		await expect(page.getByRole('button', { name: 'Menü' })).toBeFocused();
+	});
+});

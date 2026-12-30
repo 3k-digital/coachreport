@@ -15,6 +15,7 @@ import { ReportPlayer, targetOf } from '#lib/video/player.svelte.ts';
 import { current, openReport, shownReport } from './current.svelte.ts';
 import { lage, zwischen, type Anordnung, type Lage, type Rect, type Stellung } from './lage.ts';
 import { reportIdFromHash, stationHref, STATIONS, type StationKey } from './route.ts';
+import { leftBy } from '#lib/app/start-place.ts';
 import { Weiter } from './weiter.ts';
 
 export type FeatureEntry = { id: string; kurz: string; ampel: Ampel | null };
@@ -57,16 +58,24 @@ export type PdfPreview = {
 /** What an arrow leads to: another feature or the neighbour station. */
 export type Nachbar = { merkmal: string } | { station: StationKey };
 
-/** What the next station to open starts with; every other one starts with its first half. */
+/** What the next station to open starts with; every other one with the half it was left at, the first time with its first. */
 let nextHalf: 1 | 2 | null = null;
 /** The next station opened starts with this half (old addresses). */
 export function openHalf(h: 1 | 2): void {
 	nextHalf = h;
 }
-function takeHalf(): 1 | 2 {
-	const h = nextHalf ?? 1;
+function takeHalf(before: 1 | 2 = 1): 1 | 2 {
+	const h = nextHalf ?? before;
 	nextHalf = null;
 	return h;
+}
+
+/** Where the user was in the report that is open: the half of each station, how far each half is rolled, the feature. */
+type Ort = { id: string; haelften: Partial<Record<StationKey, 1 | 2>>; gerollt: Record<string, number>; merkmal: string | null };
+/** It outlives the frame, for the way back from a legal page. On the start page the report is left, and it opens where it goes on. */
+let ort: Ort | null = null;
+export function leaveReport(): void {
+	ort = null;
 }
 
 let arriving: string | null = null;
@@ -95,6 +104,7 @@ export class ReportFrame {
 	readonly player: ReportPlayer;
 
 	haelfte = $state<1 | 2>(1);
+	readonly #ort: Ort;
 	merkmal = $state<string | null>(null);
 	/** The current feature last, before it the ones that are sliding out. */
 	seiten = $state.raw<Seite[]>([{ id: null, platz: 0 }]);
@@ -206,9 +216,17 @@ export class ReportFrame {
 		this.id = id;
 		this.player = new ReportPlayer(id, arriving === id);
 		arriving = null;
-		this.haelfte = takeHalf();
+		if (ort?.id !== id) ort = { id, haelften: {}, gerollt: {}, merkmal: null };
+		this.#ort = ort;
+		leftBy(id);
+		this.haelfte = takeHalf(this.#ort.haelften[untrack(() => this.station)]);
+		this.merkmal = this.#ort.merkmal;
 
 		$effect(() => untrack(() => void openReport(id)));
+		$effect(() => {
+			this.#ort.haelften[this.station] = this.haelfte;
+			this.#ort.merkmal = this.merkmal;
+		});
 		// Another station, discipline or choice, or the layout of the PC: nothing follows by itself any more (spec 2, 6.5 and 7.2).
 		$effect.pre(() => {
 			void this.#zusammenhang;
@@ -246,7 +264,7 @@ export class ReportFrame {
 			if (station === before) return;
 			before = station;
 			untrack(() => {
-				this.haelfte = takeHalf();
+				this.haelfte = takeHalf(this.#ort.haelften[station]);
 				this.loeschfehler = null;
 				if (station === 'teilen') this.player.rest();
 				// The field goes with its station. Left before that, it still saves and gives the keys back.
@@ -563,6 +581,14 @@ export class ReportFrame {
 
 	goTo(station: StationKey): void {
 		goOnce(stationHref(station, this.id));
+	}
+
+	/** How far this half of the station was rolled when the user left it; `teil` for what rolls by itself in there. */
+	gerollt(teil = ''): number {
+		return this.#ort.gerollt[`${this.station} ${this.haelfte} ${teil}`] ?? 0;
+	}
+	merkeRolle(top: number, teil = ''): void {
+		this.#ort.gerollt[`${this.station} ${this.haelfte} ${teil}`] = top;
 	}
 
 	/** The half shows: on the PC both do. */

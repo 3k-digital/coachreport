@@ -63,12 +63,17 @@
 	});
 
 	let main: HTMLElement | undefined = $state();
-	// Another station, half or feature begins at its top; on the PC the second half, opened by an old address, in sight.
+	// Another station or half stands as the user left it, the first time at its top, and another feature always does; on
+	// the PC the second half, opened by an old address, in sight.
+	let zuletzt: string | null = null;
 	$effect(() => {
-		void [frame.station, frame.haelfte, frame.merkmal];
+		const { station, haelfte, merkmal } = frame;
 		if (!main) return;
-		if (frame.pc && frame.haelfte === 2) main.querySelector('[data-haelfte="2"]')?.scrollIntoView({ block: 'nearest' });
-		else main.scrollTop = 0;
+		const ort = `${station} ${haelfte}`;
+		if (frame.pc && haelfte === 2) main.querySelector('[data-haelfte="2"]')?.scrollIntoView({ block: 'nearest' });
+		else if (ort !== zuletzt) main.scrollTop = frame.gerollt();
+		else if (station === 'bewerten' && merkmal) main.scrollTop = 0;
+		zuletzt = ort;
 	});
 </script>
 
@@ -118,7 +123,7 @@
 			children={haelften ? halbe : undefined}
 		/>
 	{/if}
-	<main bind:this={main} tabindex="-1" aria-label={STATIONS.find((s) => s.key === frame.station)!.name} style:height={frame.pc ? undefined : `${box.h}px`}>
+	<main bind:this={main} onscroll={({ currentTarget }) => frame.merkeRolle(currentTarget.scrollTop)} tabindex="-1" aria-label={STATIONS.find((s) => s.key === frame.station)!.name} style:height={frame.pc ? undefined : `${box.h}px`}>
 		{#if frame.loeschfehler}
 			<!-- The report has opened anew, and its station may be rolled down. -->
 			<div class="hinweis" {@attach (el) => el.scrollIntoView({ block: 'nearest' })}><Message art="fehler"><p>{frame.loeschfehler}</p></Message></div>

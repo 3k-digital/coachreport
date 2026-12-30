@@ -1,14 +1,18 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import katalog from 'virtual:katalog';
 	import { onReportsChanged } from '#lib/app/changes.ts';
 	import { registerDropTarget } from '#lib/app/drop.ts';
 	import { layout } from '#lib/app/layout.svelte.ts';
 	import { openSheet, sheets } from '#lib/app/nav.svelte.ts';
+	import { comeBack, keepPlace } from '#lib/app/start-place.ts';
 	import { loadOverview, releaseSettledLocks, rowView, storageLine, type OverviewEntry } from '#lib/app/overview.ts';
 	import { app, openOrReload } from '#lib/app/startup.svelte.ts';
 	import { applyUpdate, versions } from '#lib/app/versions.svelte.ts';
 	import { closeReport, current } from '#lib/report/current.svelte.ts';
+	import { leaveReport } from '#lib/report/frame.svelte.ts';
 	import { resumeHref } from '#lib/report/route.ts';
 	import { saveState } from '#lib/report/save-state.svelte.ts';
 	import { config } from '#lib/config.ts';
@@ -64,7 +68,22 @@
 		}
 	}
 
+	/** The place of the list and the way back into it (start-place.ts). */
+	let rolle: HTMLElement | undefined = $state();
+	let arrived = $state(false);
+	afterNavigate(({ from }) => {
+		// A sheet that opens or closes counts as a navigation too.
+		if (from?.route.id !== page.route.id) arrived = true;
+	});
+	let placed = false;
+	$effect(() => {
+		if (placed || !arrived || !rolle || entries === null) return;
+		placed = true;
+		untrack(() => comeBack(rolle!));
+	});
+
 	onMount(() => {
+		leaveReport();
 		// Back on the start page the window closes its report and lets go of its report locks, except with
 		// unsaved input (spec 4.8). An error while saving must not keep the locks of the other reports.
 		void closeReport()
@@ -143,12 +162,12 @@
 	{#if entries === null}
 		<!-- Reading the reports; nothing to show for this moment. -->
 	{:else if wide}
-		<div class="rolle">
+		<div class="rolle" bind:this={rolle} onscroll={keepPlace}>
 			<div class="tafel">
 				{@render messages()}
 				{#if reports.length}
 					<div class="oben"><ResumeCard {...reports[0]} />{@render create()}</div>
-					<div class="titelreihe"><h1>Reports</h1>{@render storage()}</div>
+					<div class="titelreihe"><h1 tabindex="-1">Reports</h1>{@render storage()}</div>
 					<div class="spaltenkopf" aria-hidden="true">
 						<span>Fahrer*in, Fahraufgabe</span><span>Disziplin</span><span>Datum</span><span>Speicher</span><span>Stand</span>
 					</div>
@@ -164,11 +183,11 @@
 			</div>
 		</div>
 	{:else}
-		<div class="rolle">
+		<div class="rolle" bind:this={rolle} onscroll={keepPlace}>
 			{@render messages()}
 			{#if reports.length}
 				<!-- The phone shows no title over the list; screen readers get one. -->
-				<h1 class="sr">Reports</h1>
+				<h1 class="sr" tabindex="-1">Reports</h1>
 				<ul class="liste" aria-label="Weitere Reports">
 					{#each reports.slice(1) as report (report.row.id)}
 						<li><ReportRow {...report} /></li>
