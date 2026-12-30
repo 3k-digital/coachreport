@@ -48,7 +48,7 @@ beforeEach(() => {
 	});
 });
 
-const rate = (merkmal: string, liste: string, over: { vorher?: Ampel | null; wert?: Ampel | null; gross?: boolean } = {}) =>
+const rate = (merkmal: string, liste: string, over: { vorher?: Ampel | null; wert?: Ampel | null; gross?: boolean; vonSelbst?: boolean } = {}) =>
 	w.bewertet({ merkmal, vorher: null, wert: 'gelb', gross: false, liste: L(liste), ...over });
 
 /** The first choice at `a`, run to the end: the advance to `b` happens now. */
@@ -77,6 +77,14 @@ describe('the automatic advance', () => {
 		expect(ev).toEqual(['laeuft an']);
 		uhr.vor(1);
 		expect(ev).toEqual(RAN);
+	});
+
+	test('switched off, nothing follows by itself, but „Zum Fazit“ still comes after the last one', () => {
+		rate('a', 'a+ b', { vonSelbst: false });
+		uhr.vor(2000);
+		expect(ev).toEqual([]);
+		rate('b', 'a+ b+', { vonSelbst: false });
+		expect(ev).toEqual(['angebot an']);
 	});
 
 	test('after the last feature the first open one before it follows', () => {

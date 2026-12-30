@@ -107,14 +107,15 @@ test.describe('with a finger', () => {
 		const { x, y, height } = (await row.boundingBox())!;
 		const place = [x + 60, y + height / 2] as const;
 		await multiTap(page, ...place, 150, { finger: true });
-		const name = page.getByRole('dialog', { name: 'Feedback geben' }).getByLabel('Name (freiwillig)');
+		const fields = page.getByRole('dialog', { name: 'Feedback geben' }).getByRole('textbox');
 		await page.waitForTimeout(300);
-		expect(await name.evaluate((el, [x, y]) => el === document.elementFromPoint(x, y), place)).toBe(true);
-		await expect(name).not.toBeFocused();
+		const n = await fields.evaluateAll((all, [x, y]) => all.indexOf(document.elementFromPoint(x, y) as HTMLElement), place);
+		expect(n).toBeGreaterThanOrEqual(0);
+		await expect(fields.nth(n)).not.toBeFocused();
 		// A tap of its own does.
 		await page.waitForTimeout(200);
 		await page.touchscreen.tap(...place);
-		await expect(name).toBeFocused();
+		await expect(fields.nth(n)).toBeFocused();
 	});
 });
 

@@ -41,8 +41,8 @@ export class Weiter {
 		private readonly melde: Melde
 	) {}
 
-	/** `liste` as it stands after the rating. */
-	bewertet(e: { merkmal: string; vorher: Ampel | null; wert: Ampel | null; liste: Eintrag[]; gross: boolean }): void {
+	/** `liste` as it stands after the rating. `vonSelbst`: false if the user has switched the advance off; „Zum Fazit“ still comes. */
+	bewertet(e: { merkmal: string; vorher: Ampel | null; wert: Ampel | null; liste: Eintrag[]; gross: boolean; vonSelbst?: boolean }): void {
 		// A screen reader may rate without a touch or key before: the rating itself then stops the advance.
 		if (this.#lauf) this.beruehrt();
 		const korrektur = this.#angehalten === e.merkmal;
@@ -56,7 +56,7 @@ export class Weiter {
 			if (this.#angebot === 'steht') return;
 			if (e.gross) this.#angebot = 'wartet';
 			else this.#biete();
-		} else if (!e.gross) {
+		} else if (!e.gross && e.vonSelbst !== false) {
 			const { merkmal: von, wert } = e;
 			this.#lauf = { von, wert, timer: this.uhr.spaeter(() => this.#rueckeNach(nach, von, wert), LAUF) };
 			this.melde.laeuft(true);

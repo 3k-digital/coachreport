@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { accept, openApp, openContent, openStation, REPORT_ID as ID, seedReport, settled, stillEditor, stored, type Seed } from './helpers.ts';
+import { accept, openApp, openContent, openMenu, openStation, REPORT_ID as ID, seedReport, settled, stillEditor, stored, type Seed } from './helpers.ts';
 
 // Rating on the phone, held upright (spec 2, 3.3, 4.1, 6.3 and 7.1 to 7.3): the video as large as possible, one tap per
 // feature, and the next open one follows by itself.
@@ -836,4 +836,21 @@ test('reduced motion: no transition runs, the 500 ms stay', async ({ page }) => 
 	expect(ms).toBeGreaterThanOrEqual(490);
 	expect(ms).toBeLessThan(5000);
 	expect(animations).toBe(0);
+});
+
+test('„Mit Tipp“ in the menu: after a level the feature stays, also after a reload', async ({ page }) => {
+	await openRate(page, { video: 'quer', over: { bewertungen: [] } });
+	await page.getByRole('button', { name: 'Zur Startseite' }).tap();
+	const choice = (await openMenu(page)).getByRole('group', { name: 'Nach der Ampel weiter' });
+	await expect(choice.getByRole('radio', { name: 'Von selbst' })).toBeChecked();
+	await choice.getByRole('radio', { name: 'Mit Tipp' }).check();
+	await page.reload();
+	await page.getByRole('link', { name: /^Weiter bei/ }).tap();
+	await expect(counter(page)).toHaveText('1/17');
+	await level(page, 'Gelb').tap();
+	await expect(level(page, 'Gelb')).toHaveAttribute('aria-pressed', 'true');
+	await page.waitForTimeout(900);
+	await expect(counter(page)).toHaveText('1/17');
+	await next(page).tap();
+	await expect(counter(page)).toHaveText('2/17');
 });

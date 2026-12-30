@@ -25,7 +25,7 @@
 	<ul>
 		<li>Reports mit allen Eingaben, Videos und Standbildern speichert die App im Speicher deines Browsers auf diesem Gerät.</li>
 		<li>Das PDF entsteht auf deinem Gerät. Ob und an wen du es weitergibst, entscheidest du.</li>
-		<li>Deine Wahl für helles oder dunkles Schema und ob das Handy beim Tippen vibriert.</li>
+		<li>Deine Wahl für helles oder dunkles Schema, ob das Handy beim Tippen vibriert und ob nach der Ampel von selbst das nächste Merkmal folgt.</li>
 		{#if feedback}<li>Ein Feedback, das du angefangen und noch nicht gesendet hast.</li>{/if}
 	</ul>
 	<p>
