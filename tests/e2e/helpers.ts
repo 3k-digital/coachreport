@@ -101,6 +101,21 @@ export async function openInstall(page: Page): Promise<Locator> {
 	return sheet;
 }
 
+/** A tap on a row of the sheet „Speicher“, the first one without a name; gives back the question about its video. */
+export async function askInStorage(page: Page, name?: string): Promise<Locator> {
+	const row = page.getByRole('dialog', { name: 'Speicher' }).getByRole('listitem').filter({ hasText: name }).first();
+	await row.getByRole('button').press('Enter');
+	const question = page.getByRole('dialog', { name: 'Video entfernen?' });
+	await expect(question).toBeVisible();
+	return question;
+}
+
+/** Answers it with „Video entfernen“. */
+export async function removeInStorage(page: Page, name?: string): Promise<void> {
+	await (await askInStorage(page, name)).getByRole('button', { name: 'Video entfernen' }).press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Speicher' })).toBeVisible();
+}
+
 /**
  * What has just changed is painted. The frame of a report measures its area within the next frame, before that is painted
  * (`measure` in frame.svelte.ts): right after a turn or a band a script still reads the old places, which nobody sees.

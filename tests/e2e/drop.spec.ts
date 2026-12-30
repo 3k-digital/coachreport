@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+	askInStorage,
 	allReports, band, dragFiles, failReads, fileAt, openApp, openContent, openNew, openStation, refuseCopies, refuseReportLocks, rememberDiscipline, REPORT_ID, reportFileText,
 	seedReport, slowFileCheck, slowSession, slowVideoCheck, slowVideoChecks, storageFull, tab, videoReady, VIDEOS, type DroppedFile
 } from './helpers.ts';
@@ -419,9 +420,9 @@ test.describe('a video dropped on a report (spec 2, 10)', () => {
 			await storageFull(page);
 			await band(page).getByRole('button', { name: 'Freigeben' }).click();
 			const sheet = page.getByRole('dialog', { name: 'Speicher' });
-			await sheet.getByRole('button', { name: 'Video entfernen' }).click();
+			const question = await askInStorage(page);
 			return async () => {
-				await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
+				await question.getByRole('button', { name: 'Video entfernen' }).press('Enter');
 				await expect.poll(() => videoName(page)).toBe('hoch-2s.mp4');
 				await sheet.getByRole('button', { name: 'Schließen' }).click();
 			};

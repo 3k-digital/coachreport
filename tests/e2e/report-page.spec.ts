@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import type { ReportRecord } from '../../src/lib/format/types.ts';
-import { accept, allReports, openApp, openContent, openNew, opfsExists, rememberDiscipline, REPORT_ID, seedReport, slowSession, slowVideoCheck, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
+import { removeInStorage, accept, allReports, openApp, openContent, openNew, opfsExists, rememberDiscipline, REPORT_ID, seedReport, slowSession, slowVideoCheck, stored, videoReady, VIDEOS, tab, type Seed } from './helpers.ts';
 
 // Spec 4.4, 4.8, 5.1 to 5.3, 6.9 and spec 2, 6.1: the open report and its station „Fahrt“ with the details and the video.
 // Spec 18: „Mit offenem Report trägt keine ausgehende Anfrage die Kennung.“
@@ -568,8 +568,7 @@ test('the sheet „Speicher“ removes the video of the open report, and the sta
 	await page.evaluate(() => (window.__coachreport.saveState.full = true));
 	await page.getByRole('alert').getByRole('button', { name: 'Freigeben' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Speicher' });
-	await sheet.getByRole('button', { name: 'Video entfernen' }).click();
-	await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
+	await removeInStorage(page);
 	await expect(sheet).toContainText('Kein Report hat ein Video.');
 	await sheet.getByRole('button', { name: 'Schließen' }).click();
 	const video = page.getByRole('main').getByRole('region', { name: 'Video der Fahrt' });

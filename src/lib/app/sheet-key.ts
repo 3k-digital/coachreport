@@ -5,6 +5,7 @@
 export type SheetKey =
 	| 'menue'
 	| 'speicher'
+	| 'speicher-video'
 	| 'installieren'
 	| 'feedback'
 	| 'neu'

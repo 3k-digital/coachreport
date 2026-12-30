@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { accept, openApp, openMenu, openNew, openStation, seedReport, settled, withFeedback, FEEDBACK_SERVICE } from './helpers.ts';
+import { removeInStorage, accept, openApp, openMenu, openNew, openStation, seedReport, settled, withFeedback, FEEDBACK_SERVICE } from './helpers.ts';
 
 // Spec 2, 7.6: the phone vibrates for a choice (8 ms) and for something finished (14 ms), for nothing else.
 
@@ -91,8 +91,7 @@ test('discipline, features, feedback and deleting', async ({ page }) => {
 	await page.keyboard.press('Escape');
 
 	await (await openMenu(page)).getByRole('button', { name: /^Speicher/ }).press('Enter');
-	await button(page, 'Video entfernen').press('Enter');
-	await button(page, 'Entfernen').press('Enter');
+	await removeInStorage(page);
 	await expect(page.getByText('Kein Report hat ein Video.')).toBeVisible();
 	expect(await felt(page)).toEqual([14]);
 });

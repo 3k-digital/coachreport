@@ -72,6 +72,20 @@ export function rowView(entry: OverviewEntry, instance: { name: string; version:
 	};
 }
 
+/**
+ * The heading a report stands below in a long list, by the day of its last change: this week and the one before, both
+ * from Monday, then month by month.
+ */
+export function zeitgruppe(geaendert: string, heute: Date): string {
+	const tag = new Date(geaendert);
+	const montag = (wochen: number) => new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - ((heute.getDay() + 6) % 7) - 7 * wochen);
+	if (tag >= montag(0)) return 'Diese Woche';
+	if (tag >= montag(1)) return 'Letzte Woche';
+	const monat = tag.toLocaleDateString('de-DE', { month: 'long' });
+	if (tag.getFullYear() !== heute.getFullYear()) return `${monat} ${tag.getFullYear()}`;
+	return tag.getMonth() === heute.getMonth() ? `Früher im ${monat}` : monat;
+}
+
 /** The storage display, e.g. „1,4 GB belegt“ (spec 2, 5.1). */
 export function storageLine(entries: OverviewEntry[]): string {
 	return `${formatBytes(entries.reduce((sum, e) => sum + e.bytes, 0))} belegt`;
@@ -86,7 +100,7 @@ export function videoRows(entries: OverviewEntry[]): VideoRow[] {
 		.map((e) => {
 			const r = e.report;
 			const groesse = r.video!.groesse;
-			return { id: r.kennung, fahrerin: r.fahrerin.trim() || 'Ohne Namen', datum: datumDe(r.datum), video: `Video ${formatBytes(groesse)}`, groesse };
+			return { id: r.kennung, fahrerin: r.fahrerin.trim() || 'Ohne Namen', datum: datumDe(r.datum), video: formatBytes(groesse), groesse };
 		})
 		.sort((a, b) => b.groesse - a.groesse);
 }

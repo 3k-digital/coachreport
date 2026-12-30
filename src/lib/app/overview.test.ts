@@ -3,7 +3,7 @@ import type { ReportRecord, StillRecord } from '#lib/format/types.ts';
 import { baseReport, rate, testCatalog } from '#lib/rules.fixtures.ts';
 import { acquireReportLock, holdsReportLock, releaseReportLock } from '#lib/storage/locks.ts';
 import { markSaved, markUnsaved } from '#lib/report/save-state.svelte.ts';
-import { datumDe, formatBytes, releaseSettledLocks, rowView, storageLine, videoRows, type OverviewEntry } from './overview.ts';
+import { datumDe, formatBytes, releaseSettledLocks, rowView, storageLine, videoRows, type OverviewEntry, zeitgruppe } from './overview.ts';
 
 const record = (over: Partial<ReportRecord> = {}): ReportRecord => ({
 	...baseReport({ kennung: over.kennung ?? 'r1' }),
@@ -77,7 +77,7 @@ test('videoRows lists only reports that point to a video, the largest first', ()
 		entry({ kennung: 'd', fahrerin: 'Jonas T.', videoVerweis: 'd.mp4', video: { ...VIDEO, groesse: 968_000_000 } })
 	]);
 	expect(rows.map((r) => r.id)).toEqual(['d', 'a']);
-	expect(rows[0]).toMatchObject({ fahrerin: 'Jonas T.', datum: '14.12.2026', video: 'Video 968 MB' });
+	expect(rows[0]).toMatchObject({ fahrerin: 'Jonas T.', datum: '14.12.2026', video: '968 MB' });
 });
 
 describe('releaseSettledLocks (ticket 86)', () => {
@@ -116,4 +116,19 @@ describe('releaseSettledLocks (ticket 86)', () => {
 		expect(holdsReportLock('r1')).toBe(false);
 		expect(holdsReportLock('r2')).toBe(true);
 	});
+});
+
+test('a report stands below the week or the month of its last change', () => {
+	// A Wednesday.
+	const heute = new Date(2026, 11, 30, 12);
+	const at = (...[y, m, d]: [number, number, number]) => zeitgruppe(new Date(y, m, d, 10).toISOString(), heute);
+	expect(at(2026, 11, 30)).toBe('Diese Woche');
+	expect(at(2026, 11, 28)).toBe('Diese Woche');
+	expect(at(2026, 11, 27)).toBe('Letzte Woche');
+	expect(at(2026, 11, 21)).toBe('Letzte Woche');
+	expect(at(2026, 11, 20)).toBe('Früher im Dezember');
+	expect(at(2026, 10, 30)).toBe('November');
+	expect(at(2025, 11, 30)).toBe('Dezember 2025');
+	// On a Sunday the week began six days ago.
+	expect(zeitgruppe(new Date(2026, 11, 21, 10).toISOString(), new Date(2026, 11, 27, 12))).toBe('Diese Woche');
 });

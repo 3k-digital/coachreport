@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { multiTap, openApp, openInstall, opfsExists, persistNo, settled } from './helpers.ts';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { reportFileText, askInStorage, removeInStorage, openNew, multiTap, openApp, openInstall, opfsExists, persistNo, settled } from './helpers.ts';
 
 // Spec 4.4, 4.6 to 4.10: the sheet „Speicher“, other windows, copies and the notice page. What the start page shows is
 // in start.spec.ts.
@@ -52,7 +52,7 @@ const reportOf = (page: Page, id: string) =>
 
 const rows = (page: Page) => page.getByRole('list', { name: 'Reports' }).getByRole('link');
 
-test('storage sheet lists videos by size and removes after confirmation in the row', async ({ page }) => {
+test('storage sheet lists videos by size and removes after a question', async ({ page }) => {
 	await openApp(page);
 	const names = await seed(page, [
 		{ id: 'klein', fahrerin: 'Mara K.', geaendert: '2026-12-14T10:00:00.000Z', video: { groesse: 413_000_000 } },
@@ -69,20 +69,22 @@ test('storage sheet lists videos by size and removes after confirmation in the r
 	const videos = sheet.getByRole('listitem');
 	await expect(videos).toHaveCount(2);
 	await expect(videos.nth(0)).toContainText('Jonas T.');
-	await expect(videos.nth(0)).toContainText('Video 968 MB');
+	await expect(videos.nth(0)).toContainText('968 MB');
 	await expect(videos.nth(1)).toContainText('Mara K.');
 
-	// The question stands in the row; „Behalten“ takes it back. The answers go by key: a click there at once would be the
-	// second half of a double click (double-tap.ts).
-	await videos.nth(0).getByRole('button', { name: 'Video entfernen' }).click();
-	await expect(videos.nth(0).getByRole('button', { name: 'Behalten' })).toBeVisible();
-	await videos.nth(0).getByRole('button', { name: 'Behalten' }).press('Enter');
-	await expect(videos.nth(0).getByRole('button', { name: 'Video entfernen' })).toBeVisible();
+	// The question is a sheet above; „Behalten“ and Back leave everything as it is, and the row has the focus again.
+	for (const keep of [(q: Locator) => q.getByRole('button', { name: 'Behalten' }).press('Enter'), () => page.goBack()]) {
+		const question = await askInStorage(page, 'Jonas T.');
+		await expect(question).toContainText('Das Video aus dem Report von Jonas T. vom 12.12.2026 wird von diesem Gerät gelöscht. Bewertung und Standbilder bleiben.');
+		await keep(question);
+		await expect(sheet).toBeVisible();
+		await expect(videos.nth(0).getByRole('button')).toBeFocused();
+	}
 	expect((await reportOf(page, 'gross'))?.videoVerweis).toBe(names.gross);
 
-	await videos.nth(0).getByRole('button', { name: 'Video entfernen' }).click();
-	await videos.nth(0).getByRole('button', { name: 'Entfernen' }).press('Enter');
+	await removeInStorage(page, 'Jonas T.');
 	await expect(videos).toHaveCount(1);
+	await expect(videos.nth(0).getByRole('button')).toBeFocused();
 	await expect(sheet).toContainText('413 MB');
 	expect((await reportOf(page, 'gross'))?.videoVerweis).toBeNull();
 	await expect.poll(() => opfsExists(page, `reports/gross/${names.gross}`)).toBe(false);
@@ -92,35 +94,55 @@ test('storage sheet lists videos by size and removes after confirmation in the r
 	await expect(rows(page).filter({ hasText: 'Jonas T.' })).toContainText('Video fehlt');
 });
 
-test('the question in the row: what leaves everything as it is stands left, and a double tap answers nothing', async ({ page }) => {
+test('a double tap on a row opens the question and answers nothing', async ({ page }) => {
 	await page.setViewportSize({ width: 360, height: 680 });
 	await openApp(page);
 	const names = await seed(page, [{ id: 'r1', fahrerin: 'Mara K.', geaendert: '2026-12-14T10:00:00.000Z', video: { groesse: 413_000_000 } }]);
 	await openApp(page);
 	await page.evaluate(() => window.__coachreport.nav.openSheet('speicher'));
 	const sheet = page.getByRole('dialog', { name: 'Speicher' });
-	const button = (name: string) => sheet.getByRole('button', { name, exact: true });
+	const question = page.getByRole('dialog', { name: 'Video entfernen?' });
 	await settled(page);
-	const ask = (await button('Video entfernen').boundingBox())!;
-	const [x, y] = [ask.x + ask.width - 30, ask.y + ask.height / 2];
+	const row = (await sheet.getByRole('listitem').boundingBox())!;
+	const [x, y] = [row.x + row.width - 60, row.y + row.height / 2];
 	for (const finger of [true, false]) {
 		await multiTap(page, x, y, 200, { finger });
-		await expect(button('Entfernen')).toBeVisible();
-		const [keep, remove] = [(await button('Behalten').boundingBox())!, (await button('Entfernen').boundingBox())!];
-		expect(keep.x + keep.width).toBeLessThanOrEqual(remove.x);
-		// The second tap was on it.
-		expect(x).toBeGreaterThan(remove.x);
 		await page.waitForTimeout(600);
-		await expect(button('Entfernen')).toBeVisible();
+		await expect(question).toBeVisible();
 		expect((await reportOf(page, 'r1'))?.videoVerweis).toBe(names.r1);
-		await button('Behalten').click();
-		await expect(button('Video entfernen')).toBeVisible();
+		const [keep, remove] = [(await question.getByRole('button', { name: 'Behalten' }).boundingBox())!, (await question.getByRole('button', { name: 'Video entfernen' }).boundingBox())!];
+		expect(keep.x + keep.width).toBeLessThanOrEqual(remove.x);
+		await question.getByRole('button', { name: 'Behalten' }).click();
+		await expect(sheet).toBeVisible();
 		await page.waitForTimeout(600);
 	}
-	await page.mouse.click(x, y);
-	await page.waitForTimeout(600);
-	await page.mouse.click(x, y);
-	await expect(sheet).toContainText('Kein Report hat ein Video.');
+});
+
+test('over „Neuer Report“ there are never three sheets: the question takes the place of „Speicher“ and gives it back', async ({ page }) => {
+	await openApp(page);
+	await seed(page, [{ id: 'r1', fahrerin: 'Mara K.', geaendert: '2026-12-14T10:00:00.000Z', video: { groesse: 413_000_000 } }]);
+	await openApp(page);
+	const sheet = await openNew(page);
+	await page.evaluate(() => {
+		IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = ((real) =>
+			function (this: IDBObjectStore) {
+				IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = real;
+				throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+			})(IDBObjectStore.prototype.put) as typeof IDBObjectStore.prototype.put;
+	});
+	const chooser = page.waitForEvent('filechooser');
+	await sheet.getByRole('button', { name: 'Report-Datei laden' }).press('Enter');
+	await (await chooser).setFiles({ name: 'r.coachreport.txt', mimeType: 'text/plain', buffer: Buffer.from(await reportFileText(page)) });
+	await sheet.getByRole('button', { name: 'Speicher freigeben' }).press('Enter');
+	const depth = () => page.evaluate(() => JSON.stringify(history.state).match(/speicher|neu/g)?.length);
+	const question = await askInStorage(page);
+	expect(await depth()).toBe(2);
+	await question.getByRole('button', { name: 'Behalten' }).press('Enter');
+	await expect(page.getByRole('dialog', { name: 'Speicher' })).toBeVisible();
+	await removeInStorage(page);
+	await expect(page.getByRole('dialog', { name: 'Speicher' })).toContainText('Kein Report hat ein Video.');
+	await page.keyboard.press('Escape');
+	await expect(page.getByRole('dialog', { name: 'Neuer Report' })).toBeVisible();
 });
 
 test('remove video is refused while another window holds a lock of the report', async ({ context }) => {
@@ -132,10 +154,7 @@ test('remove video is refused while another window holds a lock of the report', 
 	await a.reload();
 	await openApp(a);
 	const sheet = a.getByRole('dialog', { name: 'Speicher' });
-	const remove = async () => {
-		await sheet.getByRole('button', { name: 'Video entfernen' }).click();
-		await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
-	};
+	const remove = () => removeInStorage(a);
 
 	await b.evaluate(() => window.__coachreport.acquireReportLock('r1'));
 	await a.getByRole('button', { name: /^Speicher:/ }).click();
@@ -166,8 +185,7 @@ test('remove video in the sheet aborts a copy of the same window first (spec 4.4
 
 	await page.getByRole('button', { name: /^Speicher:/ }).click();
 	const sheet = page.getByRole('dialog', { name: 'Speicher' });
-	await sheet.getByRole('button', { name: 'Video entfernen' }).click();
-	await sheet.getByRole('button', { name: 'Entfernen' }).press('Enter');
+	await removeInStorage(page);
 	await expect(sheet).toContainText('Kein Report hat ein Video.');
 	expect(await page.evaluate(() => (window.__coachreport.scratch.job as { result: Promise<string> }).result)).toBe('abgebrochen');
 	expect((await reportOf(page, 'r1'))?.videoVerweis).toBeNull();
