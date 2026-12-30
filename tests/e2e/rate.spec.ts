@@ -144,6 +144,33 @@ test('two removed stills can both be brought back, in any order', async ({ page 
 	expect(await storedStills(page)).toBe(2);
 });
 
+test('a second tap on the bin while the storage is slow takes one still away and nothing else', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('pageerror', (e) => errors.push(e.message));
+	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
+	const bin = page.getByRole('button', { name: 'Standbild bei 0,50 entfernen' });
+	await expect(bin).toBeVisible();
+	errors.length = 0;
+	await page.evaluate(async () => {
+		const store = (await window.__coachreport.db()).transaction('standbilder', 'readwrite').objectStore('standbilder');
+		const end = performance.now() + 500;
+		const hold = () => {
+			if (performance.now() < end) store.get(['', '']).onsuccess = hold;
+		};
+		hold();
+	});
+	await bin.evaluate(async (b: HTMLElement) => {
+		b.click();
+		await new Promise((done) => setTimeout(done, 100));
+		b.click();
+	});
+	await expect(page.getByRole('button', { name: 'Rückgängig' })).toHaveCount(1);
+	await expect(page.getByTestId('still-thumb')).toHaveCount(1);
+	expect(errors).toEqual([]);
+	await page.getByRole('button', { name: 'Rückgängig' }).click();
+	await expect(page.getByTestId('still-thumb')).toHaveCount(2);
+});
+
 test('a jump, playing and an editor closed without "Übernehmen" leave the offer to bring a still back', async ({ page }) => {
 	await openRate(page, { video: 'quer', stills: [{ merkmal: 'gb1', zeit: 0.5 }, { merkmal: 'gb1', zeit: 1 }] });
 	const undo = page.getByRole('button', { name: 'Rückgängig' });

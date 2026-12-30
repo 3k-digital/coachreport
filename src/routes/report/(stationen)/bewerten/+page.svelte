@@ -298,9 +298,12 @@
 		if (entfernt.length && gilt !== bestand) entfernt = [];
 	});
 
+	/** On their way out: until the storage has answered, a second tap finds the same button. */
+	const gehen = new Set<string>();
 	async function removeStill(still: StillRecord): Promise<void> {
 		const db = app.db;
-		if (!db || frame.nurLesen) return;
+		if (!db || frame.nurLesen || gehen.has(still.kennung)) return;
+		gehen.add(still.kennung);
 		vergiss();
 		try {
 			await deleteStill(db, still.reportKennung, still.kennung);
@@ -311,6 +314,8 @@
 			stillsChanged();
 		} catch {
 			void melde('fehler');
+		} finally {
+			gehen.delete(still.kennung);
 		}
 	}
 
@@ -476,7 +481,7 @@
 	}
 	.ruhen {
 		margin: 8px 0 0;
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
