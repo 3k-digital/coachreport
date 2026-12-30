@@ -4,7 +4,6 @@
 	import type { ReportData } from '#lib/format/types.ts';
 	import { current } from '#lib/report/current.svelte.ts';
 	import { useFrame } from '#lib/report/frame.svelte.ts';
-	import Button from './Button.svelte';
 	import { releaseAfterPointer } from './focus.ts';
 	import { broughtBack, removed, takenOut, type Entfernt } from './removed.ts';
 	import Icon from './Icon.svelte';
@@ -59,7 +58,7 @@
 			if (text.trim()) said = removed(text);
 		});
 		if (event.detail) return releaseAfterPointer(event);
-		const target = root!.querySelector(`[data-entfernt="${key}"] button`) ?? root!.querySelectorAll('.weg')[Math.min(i, measures.length - 1)] ?? root!.querySelector(':scope > button');
+		const target = root!.querySelector(`[data-entfernt="${key}"] button`) ?? root!.querySelectorAll('.weg')[Math.min(i, measures.length - 1)] ?? root!.querySelector('.dazu');
 		(target as HTMLElement | null)?.focus();
 	}
 
@@ -82,6 +81,13 @@
 {/snippet}
 
 <div class="massnahmen" bind:this={root}>
+	<div class="oben">
+		<h3>{measures.length ? `${measures.length} von ${LIMITS.korrekturmassnahmen}` : 'Noch keine'}</h3>
+		{#if measures.length < LIMITS.korrekturmassnahmen && !frame.nurLesen}
+			<button type="button" class="dazu textknopf" aria-label="Korrekturmaßnahme hinzufügen" onclick={add}>Hinzufügen</button>
+		{/if}
+	</div>
+	{#if !measures.length && !entfernt.length && !frame.nurLesen}<p>Hier steht, was die Fahrer*in tun soll, um die Fehler zu beheben.</p>{/if}
 	{#if measures.length || entfernt.length}
 		<ol>
 			{#each measures as text, i (i)}
@@ -96,7 +102,7 @@
 						onblur={() => void current.session?.flush().catch(reportError)}
 					/>
 					{#if !frame.nurLesen}
-						<button type="button" class="weg" aria-label="Korrekturmaßnahme {i + 1} entfernen" title="Entfernen" onclick={(event) => remove(i, event)}>
+						<button type="button" class="weg" aria-label="Korrekturmaßnahme {i + 1} entfernen" onclick={(event) => remove(i, event)}>
 							<Icon name="weg" size={18} />
 						</button>
 					{/if}
@@ -105,9 +111,6 @@
 			{@render zurueck(measures.length)}
 		</ol>
 	{/if}
-	{#if measures.length < LIMITS.korrekturmassnahmen && !frame.nurLesen}
-		<Button variant="leise" full onclick={add}><Icon name="plus" size={18} />Korrekturmaßnahme hinzufügen</Button>
-	{/if}
 	<span class="sr" role="status">{said}</span>
 </div>
 
@@ -115,7 +118,32 @@
 	.massnahmen {
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 8px;
+	}
+	.oben {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		column-gap: 12px;
+		min-height: var(--ziel);
+		margin-top: -8px;
+	}
+	h3,
+	p {
+		margin: 0;
+		color: var(--color-text-muted);
+	}
+	h3 {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.125rem;
+	}
+	.dazu {
+		min-height: var(--ziel);
+		padding: 0;
+		font-weight: 600;
+		color: var(--color-pulse-text);
 	}
 	ol {
 		display: grid;
@@ -140,19 +168,14 @@
 		padding: 0;
 		color: var(--color-text-muted);
 	}
-	.massnahmen > :global(.knopf) {
-		min-height: max(36px, var(--ziel-klein));
-		font-size: 14px;
-		font-weight: 700;
-		letter-spacing: normal;
-	}
 	/* As high as the field that was here. */
 	.entfernt {
 		align-items: center;
 		min-height: max(36px, var(--ziel));
 	}
 	@media (hover: hover) {
-		.weg:hover {
+		.weg:hover,
+		.dazu:hover {
 			color: var(--color-text-strong);
 		}
 	}

@@ -69,11 +69,13 @@ test('the cross closes and does nothing else', async ({ page }) => {
 	await openStation(page, 'fazit', { over: { bewertungen, rangfolge: ['gb1'], korrekturmassnahmen: ['eins'] } });
 	const crosses = () =>
 		page.evaluate(() => [...document.querySelectorAll('svg[data-icon="zu"]')].filter((x) => x.checkVisibility()).map((x) => x.closest('button')!.ariaLabel));
-	expect(await crosses()).toEqual(['Zur Startseite']);
+	// The way up is an arrow.
+	expect(await sign(named(page, 'button', 'Zur Startseite'))).toBe('links');
+	expect(await crosses()).toEqual([]);
 	expect(await sign(named(page, 'button', 'Aus der Rangfolge nehmen'))).toBe('minus');
 	await page.getByRole('tab', { name: 'Korrekturmaßnahmen' }).tap();
-	expect(await crosses()).toEqual(['Zur Startseite']);
+	expect(await crosses()).toEqual([]);
 	expect(await sign(named(page, 'button', 'Korrekturmaßnahme 1 entfernen'))).toBe('weg');
 	await openContent(page);
-	expect(await crosses()).toContain('Schließen');
+	expect(await crosses()).toEqual(['Schließen']);
 });

@@ -9,8 +9,8 @@
 	import LightStrip from './LightStrip.svelte';
 
 	/**
-	 * The header of a report (spec 2, 3.3 and 6.2). Phone: cross, station, name and the number of the feature, the
-	 * light strip right below them without a row of its own. PC: cross, name with task, and the links to the four stations.
+	 * The header of a report (spec 2, 3.3 and 6.2). Phone: arrow, station, name and the number of the feature, the
+	 * light strip right below them without a row of its own. PC: arrow, name with task, and the links to the four stations.
 	 * The content sheet opens by a tap on the header, on the PC on the name (spec 2, 8.1). A phone held sideways
 	 * has none, except while the report opens: then nothing else leads back.
 	 */
@@ -37,7 +37,7 @@
 </script>
 
 <header bind:this={element} class={{ pc: frame.pc }} hidden={frame.quer && report !== null}>
-	<button type="button" class="zu" aria-label="Zur Startseite" onclick={goStart}><Icon name="zu" size={20} /></button>
+	<button type="button" class="zu" aria-label="Zur Startseite" onclick={goStart}><Icon name="links" size={20} /></button>
 	<h1 class={{ sr: frame.pc }}>{titel}</h1>
 	{#if frame.pc}
 		<p class="wer">
@@ -88,14 +88,14 @@
 	/* Above the sheet, which slides below it. The line lies outside, so the header counts 44 px (spec 2, 3.3). */
 	header {
 		position: absolute;
-		/* Held sideways the cross stands beside the notch. */
+		/* Held sideways the arrow stands beside the notch. */
 		inset: 0 env(safe-area-inset-right) auto env(safe-area-inset-left);
 		z-index: 2;
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		height: 44px;
-		padding: 0 12px 10px 44px;
+		min-height: 44px;
+		padding: 0 16px 10px 48px;
 		background: var(--color-ground);
 	}
 	header[hidden] {
@@ -116,7 +116,7 @@
 	h1 {
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1;
 		color: var(--color-text-strong);
 	}
@@ -126,9 +126,9 @@
 		top: 0;
 		display: grid;
 		place-items: center;
-		width: 44px;
-		height: 44px;
-		padding: 0 0 10px;
+		width: 48px;
+		height: 100%;
+		padding: 0 0 10px 4px;
 		border: 0;
 		background: transparent;
 		color: var(--color-text-muted);
@@ -139,14 +139,14 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1.2;
 		color: var(--color-text-muted);
 	}
 	.zaehler {
 		font-family: var(--font-mono);
 		font-weight: 500;
-		font-size: 13px;
+		font-size: 0.875rem;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text-muted);
@@ -158,7 +158,7 @@
 	/* The whole header beside the cross opens the sheet. */
 	.alles {
 		position: absolute;
-		inset: 0 0 0 44px;
+		inset: 0 0 0 48px;
 		padding: 0;
 		border: 0;
 		background: transparent;
@@ -175,8 +175,27 @@
 		--streifen: 4px;
 		--streifen-luecke: 2px;
 		position: absolute;
-		inset: auto 12px 4px;
+		inset: auto 16px 4px;
 		pointer-events: none;
+	}
+
+	/* Large type on a narrow phone: the name has a line of its own. */
+	@container (max-width: 17rem) {
+		header:not(.pc) {
+			flex-wrap: wrap;
+			align-content: center;
+			gap: 2px 8px;
+			padding-top: 4px;
+		}
+		header:not(.pc) h1 {
+			flex: 1;
+		}
+		header:not(.pc) .wer {
+			order: 1;
+			flex-basis: 100%;
+			overflow-wrap: anywhere;
+			white-space: normal;
+		}
 	}
 
 	.pc {
@@ -194,7 +213,7 @@
 		padding: 0;
 	}
 	.pc .wer {
-		font-size: 15px;
+		font-size: 1rem;
 	}
 	/* Beside the links in the middle there is little room, so they give way as far as rider and task need it. */
 	@media (max-width: 1199px) {
@@ -229,7 +248,7 @@
 		margin-right: 10px;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 16px;
+		font-size: 1rem;
 		color: var(--color-text-strong);
 	}
 	nav {
@@ -243,7 +262,7 @@
 		padding: 0 16px;
 		font-family: var(--font-display);
 		font-weight: 600;
-		font-size: 15px;
+		font-size: 1rem;
 		line-height: 1;
 		text-decoration: none;
 		color: var(--color-text-muted);
@@ -251,7 +270,7 @@
 	nav span {
 		font-family: var(--font-mono);
 		font-weight: 500;
-		font-size: 12px;
+		font-size: 0.875rem;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text-muted);
 	}
