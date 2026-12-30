@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { openApp, openInstall, openMenu, persistNo, seedReport, settled, withFeedback, withoutWebInstall, type Seed } from './helpers.ts';
+import { openContent, openApp, openInstall, openMenu, persistNo, seedReport, settled, withFeedback, withoutWebInstall, type Seed } from './helpers.ts';
 
 // Spec 2, 5.1, 5.2 and 11.2: the start page, thumb first on the phone, one panel on the PC, and its menu. The sheet
 // „Speicher“, other windows and running copies are in overview.spec.ts, what a browser offers for installing in
@@ -130,7 +130,7 @@ test.describe('on the phone', () => {
 		}
 	});
 
-	test('a row shows rider, task, discipline, date, storage, the strip and "11 von 17"', async ({ page }) => {
+	test('a row shows rider, date with task or discipline, the strip and "11 von 17"', async ({ page }) => {
 		await openApp(page);
 		const features = await skiFeatures(page);
 		const other = await page.evaluate(() => ({ ...structuredClone(window.__coachreport.catalog), name: 'Test', version: 1 }));
@@ -138,23 +138,26 @@ test.describe('on the phone', () => {
 			{ id: 'neu' },
 			{ id: 'video', over: { fahrerin: 'Jonas T.', bewertungen: rated(features.slice(0, 11)) } },
 			{ id: 'fehlt', fehlt: true, over: { fahrerin: 'Elif S.', katalog: other } },
-			{ id: 'ohne', over: { fahrerin: 'Tarek W.', disziplin: 'Snowboard' } }
+			{ id: 'ohne', over: { fahrerin: 'Tarek W.', fahraufgabe: '', disziplin: 'Snowboard' } }
 		]);
 		await claimVideo(page, 'video', 413_000_000);
 		await page.reload();
 
 		const row = rows(page).filter({ hasText: 'Jonas T.' });
-		await expect(row).toContainText('Kurzschwung im Steilhang');
-		await expect(row).toContainText('Ski alpin · 413 MB');
-		await expect(row).toContainText('14.12.');
+		await expect(row).toContainText('14.12. · Kurzschwung im Steilhang');
 		await expect(row).toContainText('11 von 17 Merkmalen bewertet');
 		await expect(row.locator('[data-s="gelb"]')).toHaveCount(11);
-		// Only the report with another catalog names it (spec 1, 3.2).
-		await expect(row).not.toContainText('Katalog');
-		const missing = rows(page).filter({ hasText: 'Elif S.' });
-		await expect(missing).toContainText('Video fehlt');
-		await expect(missing).toContainText('Katalog „Test“, Version 1');
-		await expect(rows(page).filter({ hasText: 'Tarek W.' })).toContainText('Snowboard · kein Video');
+		// One line below the name: storage, catalog and discipline stand in the report.
+		await expect(row).not.toContainText('Ski alpin');
+		await expect(rows(page).filter({ hasText: 'Tarek W.' })).toContainText('14.12. · Snowboard');
+		const { height } = await boxOf(rows(page).filter({ hasText: 'Tarek W.' }));
+		expect(height).toBeGreaterThanOrEqual(60);
+		expect(height).toBeLessThanOrEqual(62);
+		// Only the report with another catalog names it (spec 1, 3.2), in its content sheet.
+		await expect(rows(page).filter({ hasText: 'Elif S.' })).not.toContainText('Katalog');
+		await rows(page).filter({ hasText: 'Elif S.' }).press('Enter');
+		await openContent(page);
+		await expect(page.getByRole('dialog').getByText('Katalog „Test“, Version 1')).toHaveCount(1);
 	});
 
 	test('a tap leads to the first open feature, to the faults, or to sharing (spec 5.1)', async ({ page }) => {
@@ -215,7 +218,7 @@ test.describe('on the phone', () => {
 		await expect(page.getByText('Fahrer*in, Fahraufgabe')).toHaveCount(0);
 	});
 
-	test('a name of 80 characters without a space stays on one line, without one it says "Ohne Namen"', async ({ page }) => {
+	test('a name of 80 characters without a space breaks and is never cut, without one it says "Ohne Namen"', async ({ page }) => {
 		const name = (c: string) => c.repeat(80);
 		await start(page, [
 			{ id: 'karte', over: { fahrerin: name('W') } },
@@ -227,6 +230,9 @@ test.describe('on the phone', () => {
 			const nameless = rows(page).nth(1).getByText('Ohne Namen', { exact: true });
 			await expect(nameless).toBeVisible();
 			for (const text of [card(page).getByText(`Weiter bei ${name('W')}`), rows(page).nth(0).getByText(name('M'), { exact: true }), nameless]) {
+				expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth && getComputedStyle(el).textOverflow !== 'ellipsis')).toBe(true);
+			}
+			for (const text of [nameless]) {
 				expect(await lines(text)).toBe(1);
 			}
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -534,6 +540,19 @@ test.describe('the menu', () => {
 	}
 });
 
+test('a long list on the phone has headings by time, a short one has none', async ({ page }) => {
+	await page.setViewportSize(PHONE);
+	await page.clock.setFixedTime(new Date('2026-12-30T12:00:00'));
+	const days = ['12-30', '12-29', '12-28', '12-27', '12-21', '12-20', '12-02', '11-30', '11-05', '10-01'];
+	const seeds = (n: number) => days.slice(0, n).map((d, i) => ({ id: `r${i}`, over: { fahrerin: `Person ${i}`, geaendert: `2026-${d}T10:00:00.000Z` } }));
+	await start(page, seeds(9));
+	await expect(rows(page)).toHaveCount(8);
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0);
+	await start(page, seeds(10));
+	await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['Diese Woche', 'Letzte Woche', 'Früher im Dezember', 'November', 'Oktober']);
+	await expect(rows(page)).toHaveCount(9);
+});
+
 test.describe('coming back (grammar NAV-9, ZUG-2)', () => {
 	test.use({ viewport: { width: 360, height: 680 } });
 	const idOf = (n: number) => `5c2d9e1f-3a4b-4c5d-8e6f-7a8b9c0d1e${n}`;
@@ -542,7 +561,7 @@ test.describe('coming back (grammar NAV-9, ZUG-2)', () => {
 		await openApp(page);
 		for (let n = 10; n < 24; n++) await seedReport(page, { id: idOf(n), over: { fahrerin: `Person ${n}`, geaendert: `2026-12-${n}T10:00:00.000Z` } });
 		await page.reload();
-		const list = page.getByRole('list', { name: 'Weitere Reports' }).locator('..');
+		const list = page.getByRole('main').locator('.rolle');
 		const row = page.getByRole('link', { name: /^Person 14/ });
 		for (const way of ['Back', 'header'] as const) {
 			await row.scrollIntoViewIfNeeded();

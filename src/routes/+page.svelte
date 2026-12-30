@@ -8,7 +8,7 @@
 	import { layout } from '#lib/app/layout.svelte.ts';
 	import { openSheet, sheets } from '#lib/app/nav.svelte.ts';
 	import { comeBack, keepPlace } from '#lib/app/start-place.ts';
-	import { loadOverview, releaseSettledLocks, rowView, storageLine, type OverviewEntry } from '#lib/app/overview.ts';
+	import { loadOverview, releaseSettledLocks, rowView, storageLine, zeitgruppe, type OverviewEntry } from '#lib/app/overview.ts';
 	import { app, openOrReload } from '#lib/app/startup.svelte.ts';
 	import { applyUpdate, versions } from '#lib/app/versions.svelte.ts';
 	import { closeReport, current } from '#lib/report/current.svelte.ts';
@@ -49,6 +49,19 @@
 	const wide = $derived(layout.current === 'breit');
 	/** Newest first; the first one is „Weiter bei …“. */
 	const reports = $derived((entries ?? []).map((e) => ({ row: rowView(e, katalog), href: resumeHref(e.report) })));
+
+	/** More rows than this do not fit on a phone: then the list has headings by time. */
+	const OHNE_GRUPPEN = 8;
+	const gruppen = $derived.by(() => {
+		const weitere = (entries ?? []).slice(1).map((e, i) => ({ ...reports[i + 1], gruppe: zeitgruppe(e.report.geaendert, new Date()) }));
+		if (weitere.length <= OHNE_GRUPPEN) return weitere.length ? [{ name: null, reports: weitere }] : [];
+		const liste: { name: string; reports: typeof weitere }[] = [];
+		for (const r of weitere) {
+			if (liste.at(-1)?.name === r.gruppe) liste.at(-1)!.reports.push(r);
+			else liste.push({ name: r.gruppe, reports: [r] });
+		}
+		return liste;
+	});
 
 	/** The last reading failed; what the page shows may be old, or nothing. */
 	let unreadable = $state(false);
@@ -188,11 +201,16 @@
 			{#if reports.length}
 				<!-- The phone shows no title over the list; screen readers get one. -->
 				<h1 class="sr" tabindex="-1">Reports</h1>
-				<ul class="liste" aria-label="Weitere Reports">
-					{#each reports.slice(1) as report (report.row.id)}
-						<li><ReportRow {...report} /></li>
+				<div class="gruppen">
+					{#each gruppen as { name, reports } (name)}
+						{#if name}<h2>{name}</h2>{/if}
+						<ul class="liste" aria-label={name ? `Weitere Reports, ${name}` : 'Weitere Reports'}>
+							{#each reports as { row, href } (row.id)}
+								<li><ReportRow {row} {href} /></li>
+							{/each}
+						</ul>
 					{/each}
-				</ul>
+				</div>
 			{:else}
 				{@render first()}
 			{/if}
@@ -212,6 +230,7 @@
 
 <style>
 	main {
+		container-type: inline-size;
 		flex: 1;
 		min-height: 0;
 		display: flex;
@@ -231,11 +250,11 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 4px 12px;
+		padding: 4px 16px;
 		border-bottom: 1px solid var(--color-border-soft);
 		background: var(--color-surface-2);
-		font-size: 13px;
-		line-height: 17px;
+		font-size: 1rem;
+		line-height: 1.3125rem;
 		color: var(--color-text);
 	}
 	.wide .hinweis {
@@ -274,13 +293,24 @@
 		padding: 0;
 	}
 	/* Few reports lie next to „Weiter bei …“. */
-	.rolle > .liste,
+	.rolle > .gruppen,
 	.rolle > .erster {
 		margin-top: auto;
 	}
 	.liste {
 		padding: 0;
 		list-style: none;
+	}
+	h2 {
+		margin: 0;
+		padding: 24px 16px 4px;
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.25rem;
+		color: var(--color-text-muted);
+	}
+	h2:first-child {
+		padding-top: 16px;
 	}
 	.liste > li + li {
 		border-top: 1px solid var(--color-border-soft);
@@ -289,7 +319,7 @@
 		flex: none;
 	}
 	.unten > .neu {
-		padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+		padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
 	}
 	.neu {
 		display: grid;
@@ -297,13 +327,13 @@
 
 	/* The first start: what happens here, in three lines. */
 	.erster {
-		padding: 24px 12px 16px;
+		padding: 24px 16px 16px;
 	}
 	.erster h1 {
 		max-width: 12em;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 28px;
+		font-size: 1.75rem;
 		line-height: 1.08;
 		letter-spacing: -0.02em;
 		color: var(--color-text-strong);
@@ -328,7 +358,7 @@
 		color: var(--color-text-muted);
 	}
 	.erster p {
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
@@ -374,7 +404,7 @@
 	.titelreihe h1 {
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 24px;
+		font-size: 1.5rem;
 		line-height: 1.1;
 		letter-spacing: -0.02em;
 		color: var(--color-text-strong);
@@ -387,7 +417,7 @@
 		padding: 0;
 		border: 0;
 		background: transparent;
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -399,7 +429,7 @@
 		align-items: center;
 		height: 32px;
 		padding: 0 17px;
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
 	}
@@ -420,13 +450,13 @@
 	/* Above the list, which does not roll it away. */
 	.unlesbar {
 		flex: none;
-		padding: 12px 12px 0;
+		padding: 12px 16px 0;
 	}
 	.wide .unlesbar {
 		padding: 16px max(24px, calc((100% - 992px) / 2)) 0;
 	}
 	.meldungen {
-		padding-inline: 12px;
+		padding-inline: 16px;
 	}
 	.meldungen > :global(*) {
 		margin-top: 12px;

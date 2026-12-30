@@ -29,7 +29,7 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto 22px;
 		column-gap: 10px;
-		padding: 12px;
+		padding: 12px 16px;
 		border-top: 1px solid var(--color-border);
 		background: var(--color-surface-2);
 		color: var(--color-text-strong);
@@ -41,25 +41,21 @@
 	/* The name has the whole width up to the arrow, so an ordinary one is never cut. */
 	.wer {
 		grid-column: 1 / 3;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		overflow-wrap: anywhere;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 17px;
-		line-height: 22px;
+		font-size: 1.0625rem;
+		line-height: 1.375rem;
 	}
 	.aufgabe {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 14px;
-		line-height: 18px;
+		overflow-wrap: anywhere;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	.stand {
-		font-size: 13px;
-		line-height: 18px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	/* As in the rows of the list: the version at its end counts, so it may break. */
@@ -67,8 +63,8 @@
 		grid-column: 1 / 3;
 		margin-top: 2px;
 		overflow-wrap: anywhere;
-		font-size: 13px;
-		line-height: 18px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	.pfeil {
@@ -78,6 +74,16 @@
 	.streifen {
 		grid-column: 1 / -1;
 		margin-top: 8px;
+	}
+	/* Large type on a narrow phone. */
+	@container (max-width: 17rem) {
+		.aufgabe,
+		.stand {
+			grid-column: 1 / 3;
+		}
+		.pfeil {
+			grid-row-end: 4;
+		}
 	}
 
 	@media (min-width: 900px) and (min-height: 500px) {

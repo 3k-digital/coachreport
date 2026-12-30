@@ -41,32 +41,35 @@
 		border-bottom: 1px solid var(--color-border-soft);
 		background: var(--color-ground);
 	}
+	/* The line below counts into the height. */
+	.kopf.marke > :global(.symbol) {
+		margin-bottom: -1px;
+	}
+	/* The sign stands at the edge of the text, its field reaches into the corner. */
+	.kopf.marke > :global(.symbol > .icon) {
+		margin-right: 10px;
+	}
 	/* As high as the sign for the menu, which reaches into the corner for the thumb. */
 	.kopf.marke {
-		height: 44px;
-		min-height: 0;
-		padding: 0 0 0 12px;
+		min-height: 44px;
+		padding: 0 0 0 16px;
 	}
 	.titel {
 		flex: 1;
 		min-width: 0;
 		margin: 0;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
 	}
 	.wortmarke {
 		flex: 1;
 		min-width: 0;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 18px;
-		line-height: 24px;
+		font-size: 1.125rem;
+		line-height: 1.5rem;
 		letter-spacing: -0.01em;
 		color: var(--color-text-strong);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
 	}
 
 	@media (min-width: 900px) and (min-height: 500px) {
@@ -75,13 +78,15 @@
 			padding: 0 24px 0 12px;
 		}
 		.kopf.marke {
-			height: 48px;
-			min-height: 0;
+			min-height: 48px;
 			padding: 0 0 0 24px;
 		}
 		.kopf.marke > :global(.symbol) {
 			width: 48px;
 			min-height: 48px;
+		}
+		.kopf.marke > :global(.symbol > .icon) {
+			margin-right: 0;
 		}
 	}
 </style>
