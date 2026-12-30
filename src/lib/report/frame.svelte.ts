@@ -15,6 +15,7 @@ import { ReportPlayer, targetOf } from '#lib/video/player.svelte.ts';
 import { current, openReport, shownReport } from './current.svelte.ts';
 import { lage, zwischen, type Anordnung, type Lage, type Rect, type Stellung } from './lage.ts';
 import { reportIdFromHash, stationHref, STATIONS, type StationKey } from './route.ts';
+import { advance } from '#lib/app/advance.svelte.ts';
 import { leftBy } from '#lib/app/start-place.ts';
 import { Weiter } from './weiter.ts';
 
@@ -91,10 +92,10 @@ const REPEATS = new Set<KeyAction | null>(['frame-back', 'frame-fwd', 'sec-back'
 const RATIO = 16 / 9;
 /** Below this part of the full height a keyboard is open (spec 2, 6.3). */
 const TASTATUR = 0.8;
-/** A little longer than `--dur-blatt`, the slide of the sheet. */
-const BEWEGUNG_MS = 300;
-/** A little longer than `--dur-merkmal`. */
-const MERKMAL_MS = 260;
+/** A little longer than `--dur-auftritt`, the slide of the sheet. */
+const BEWEGUNG_MS = 320;
+/** The same for the row of features. */
+const MERKMAL_MS = 320;
 /** At most so long a report that opens waits for the size of its video. */
 const GROESSE_MS = 400;
 
@@ -410,7 +411,7 @@ export class ReportFrame {
 		});
 		if (wert && !vorher && this.liste.every((m) => m.ampel)) feelDone();
 		else feelChoice();
-		if (!this.pc) this.#weiter.bewertet({ merkmal, vorher, wert, liste: this.liste, gross: this.gross });
+		if (!this.pc) this.#weiter.bewertet({ merkmal, vorher, wert, liste: this.liste, gross: this.gross, vonSelbst: advance.on });
 	}
 
 	/** The place of the key that acted last, as long as it may still be held. */

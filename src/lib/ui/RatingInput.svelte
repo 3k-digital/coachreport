@@ -142,7 +142,7 @@
 		color: var(--color-pulse-text);
 	}
 	button > :global(.icon) {
-		transition: transform var(--dur-ampel) var(--ease-cine);
+		transition: transform var(--dur-zustand) var(--ease-cine);
 	}
 	[aria-expanded='false'] > :global(.icon) {
 		transform: rotate(180deg);

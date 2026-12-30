@@ -22,7 +22,7 @@
 	let { report }: { report: ReportData } = $props();
 
 	const ORDER: Record<Ampel, number> = { rot: 0, orange: 1, gelb: 2, gruen: 3 };
-	/** As `--dur-ampel` and `--ease-cine`. */
+	/** As `--dur-zustand` and `--ease-cine`. */
 	const SLIDE = { duration: 160, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
 
 	const id = $props.id();
@@ -323,7 +323,7 @@
 	}
 	.zieht li:not(.gezogen),
 	.daneben {
-		transition: transform var(--dur-ampel) var(--ease-cine);
+		transition: transform var(--dur-zustand) var(--ease-cine);
 	}
 	.gezogen {
 		z-index: 1;

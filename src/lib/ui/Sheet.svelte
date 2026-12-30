@@ -189,7 +189,8 @@
 <style>
 	.bogen {
 		container-type: inline-size;
-		--dauer: var(--dur-blatt);
+		/* As it goes; as it comes see below. */
+		--dauer: var(--dur-abgang);
 		/* It stands on an open keyboard, as `.app` does (+layout.svelte), and takes all the room above it if need be. */
 		--unten: calc(env(keyboard-inset-height, 0px) + var(--tastatur-unten, 0px));
 		--oben: var(--tastatur-oben, 0px);
@@ -215,6 +216,7 @@
 			overlay var(--dauer) allow-discrete;
 	}
 	.bogen[open] {
+		--dauer: var(--dur-auftritt);
 		display: flex;
 		flex-direction: column;
 		transform: none;
@@ -334,7 +336,6 @@
 
 	@media (min-width: 900px) and (min-height: 500px) {
 		.bogen {
-			--dauer: var(--dur-ampel);
 			inset: var(--oben) 0 var(--unten);
 			width: min(520px, 100% - 48px);
 			height: fit-content;
@@ -402,7 +403,8 @@
 	}
 	/* The curtain is no element, so the rule in app.css does not reach it. */
 	@media (prefers-reduced-motion: reduce) {
-		.bogen {
+		.bogen,
+		.bogen[open] {
 			--dauer: 0s;
 		}
 	}

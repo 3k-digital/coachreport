@@ -217,7 +217,7 @@
 	.wort > :global(.icon) {
 		stroke-width: 2.5;
 		color: var(--color-text-muted);
-		transition: transform var(--dur-blatt) var(--ease-cine);
+		transition: transform var(--dur-auftritt) var(--ease-cine);
 	}
 	.wort.gross > :global(.icon) {
 		transform: rotate(180deg);
@@ -290,7 +290,7 @@
 	}
 	.angebot,
 	.fertig {
-		animation: auf var(--dur-merkmal) var(--ease-cine);
+		animation: auf var(--dur-auftritt) var(--ease-cine);
 	}
 	.neben {
 		position: static;

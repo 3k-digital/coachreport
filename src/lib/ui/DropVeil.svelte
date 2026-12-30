@@ -94,7 +94,7 @@
 		padding: 24px;
 		background: var(--color-drop-veil);
 		pointer-events: none;
-		animation: ein var(--dur-ampel) ease-out;
+		animation: ein var(--dur-zustand) ease-out;
 	}
 	.ablage[data-art='grau'] {
 		--a: var(--color-text-faint);

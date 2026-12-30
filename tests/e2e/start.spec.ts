@@ -586,3 +586,36 @@ test.describe('coming back (grammar NAV-9, ZUG-2)', () => {
 		await expect(page.getByRole('button', { name: 'Menü' })).toBeFocused();
 	});
 });
+
+test.describe('another page glides in from its side (grammar RAUM-8)', () => {
+	/** The way of what glides, as the first frame of the new page has it; null if nothing does. */
+	const way = (page: Page) =>
+		page.evaluate(() => {
+			const all = document.getAnimations().filter((a) => a instanceof CSSAnimation && a.animationName === 'seite');
+			const parts = all.map((a) => ((a.effect as KeyframeEffect).target as Element).closest('header') !== null);
+			return all.length ? { weg: document.documentElement.dataset.weg, header: parts.includes(true) } : null;
+		});
+
+	test('a report from the right, back from the left, and the header stands still', async ({ page }) => {
+		await page.setViewportSize(PHONE);
+		await start(page, many(2));
+		await card(page).press('Enter');
+		await expect.poll(() => way(page)).toEqual({ weg: 'tiefer', header: false });
+		await expect(page.getByRole('heading', { name: 'Bewerten', level: 1 })).toBeVisible();
+		// Another station of the same report changes in place.
+		await page.evaluate(() => window.__coachreport.nav.go(`/report/fahrt${location.hash}`));
+		await expect(page.getByRole('heading', { name: 'Fahrt', level: 1 })).toBeVisible();
+		expect(await way(page)).toBeNull();
+		await page.goBack();
+		await page.goBack();
+		await expect.poll(() => way(page)).toEqual({ weg: 'zurueck', header: false });
+	});
+
+	test('with reduced motion it just stands there', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await start(page, many(2));
+		await card(page).press('Enter');
+		await expect(page.getByRole('heading', { name: 'Bewerten', level: 1 })).toBeVisible();
+		expect(await way(page)).toBeNull();
+	});
+});

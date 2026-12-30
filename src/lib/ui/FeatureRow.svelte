@@ -25,7 +25,7 @@
 		height: 100%;
 	}
 	.gleitet {
-		transition: transform var(--dur-merkmal) var(--ease-cine);
+		transition: transform var(--dur-auftritt) var(--ease-cine);
 	}
 	.seite {
 		position: absolute;

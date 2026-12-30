@@ -123,7 +123,7 @@
 		z-index: 1;
 	}
 	:global([data-bewegt]) .zeitleiste {
-		transition: transform var(--dur-blatt) var(--ease-cine);
+		transition: transform var(--dur-auftritt) var(--ease-cine);
 	}
 	button {
 		--druck: transparent;

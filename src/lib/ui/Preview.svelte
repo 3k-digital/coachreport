@@ -31,7 +31,7 @@
 	/** Enlarged on a phone: the type of the PDF at 115 %. */
 	const GROSS = 684;
 	/** The slide of the sheet. */
-	const BLATT_MS = 260;
+	const BLATT_MS = 280;
 
 	const frame = useFrame();
 

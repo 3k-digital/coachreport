@@ -153,7 +153,7 @@
 		transform-origin: 0 0;
 	}
 	:global([data-bewegt]) video {
-		transition: transform var(--dur-blatt) var(--ease-cine);
+		transition: transform var(--dur-auftritt) var(--ease-cine);
 	}
 
 	.leer {

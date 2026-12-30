@@ -165,7 +165,7 @@
 		display: flex;
 	}
 	:global([data-bewegt]) :is(.blatt, .schiene) {
-		transition: transform var(--dur-blatt) var(--ease-cine);
+		transition: transform var(--dur-auftritt) var(--ease-cine);
 	}
 	.haelften {
 		flex: 1;

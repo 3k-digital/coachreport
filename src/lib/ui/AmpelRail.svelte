@@ -131,7 +131,7 @@
 		line-height: 1;
 		transition:
 			transform var(--dur-druck) ease-out,
-			box-shadow var(--dur-ampel) var(--ease-cine);
+			box-shadow var(--dur-zustand) var(--ease-cine);
 	}
 	.reihe span {
 		inset: 0 2px;
@@ -175,8 +175,8 @@
 		opacity: 0;
 		transform: scale(0.6);
 		transition:
-			opacity var(--dur-ampel) linear,
-			transform var(--dur-ampel) var(--ease-cine);
+			opacity var(--dur-zustand) linear,
+			transform var(--dur-zustand) var(--ease-cine);
 	}
 	.an span > :global(.icon) {
 		opacity: 1;
