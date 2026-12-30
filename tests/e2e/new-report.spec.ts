@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import {
 	holdReports,
-	allReports, chooseVideo, dropFile, inRating, multiTap, openApp, openNew, refuseReportLocks, rememberDiscipline, REPORT_ID, reportFileText, seedReport, slowFileCheck, slowVideoCheck, VIDEOS
+	allReports, chooseVideo, dropFile, inRating, multiTap, openApp, openMenu, openNew, refuseReportLocks, rememberDiscipline, REPORT_ID, reportFileText, seedReport, slowFileCheck, slowVideoCheck, VIDEOS
 } from './helpers.ts';
 
 // Spec 2, 5.3 and 8.2: a new report comes from one sheet, with a checked video or without one; until then nothing is
@@ -121,6 +121,23 @@ test('a new report takes the entry of the sheet, and Back leads to the start pag
 	await expect(newSheet(page)).toBeHidden();
 });
 
+test('closing the sheet keeps what was chosen, until a report comes of it', async ({ page }) => {
+	await openApp(page);
+	await rememberDiscipline(page);
+	let sheet = await openNew(page);
+	await sheet.getByRole('button', { name: 'Snowboard' }).click();
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	// Also over another page.
+	await (await openMenu(page)).getByRole('link', { name: 'Impressum' }).press('Enter');
+	await page.getByRole('button', { name: 'Zurück' }).click();
+	sheet = await openNew(page);
+	await expect(sheet.getByRole('button', { name: 'Snowboard' })).toHaveAttribute('aria-pressed', 'true');
+	await sheet.getByRole('button', { name: 'Ohne Video beginnen' }).click();
+	await inRating(page);
+	expect((await allReports(page))[0].disziplin).toBe('Snowboard');
+});
+
 test('closing the sheet leaves no record, also while the video is checked', async ({ page }) => {
 	const sheet = await openKnown(page);
 	await sheet.getByRole('button', { name: 'Snowboard' }).click();
@@ -128,8 +145,6 @@ test('closing the sheet leaves no record, also while the video is checked', asyn
 	await expect(sheet).toBeHidden();
 
 	await openNew(page);
-	// Nothing of the choice before is left.
-	await expect(sheet.getByRole('button', { name: 'Ski alpin' })).toHaveAttribute('aria-pressed', 'true');
 	await slowVideoCheck(page, 600);
 	await chooseVideo(page);
 	await expect(sheet.getByText('Video wird geprüft')).toBeVisible();

@@ -14,7 +14,7 @@ const ENV: InstanceEnv = {
 // config.ts reads SvelteKit's env module, which only exists in a Vite build.
 mock.module('#lib/config.ts', () => ({ config: configFromEnv(ENV, '1.0.0', 'abc1234') }));
 
-const { feedbackEnabled, feedbackSection, sendFeedback } = await import('#lib/feedback.ts');
+const { feedbackEnabled, feedbackSection, readDraft, sendFeedback } = await import('#lib/feedback.ts');
 
 describe('feedbackEnabled', () => {
 	test('with all three values feedback is on', () => {
@@ -94,10 +94,26 @@ describe('sendFeedback', () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	test('a refused request or no network is an error', async () => {
+	test('a refused request surely did not arrive, without an answer nobody knows', async () => {
 		captureFetch(new Response(null, { status: 400 }));
 		expect(await sendFeedback('Text', '')).toBe('fehler');
 		captureFetch(new TypeError('Failed to fetch'));
-		expect(await sendFeedback('Text', '')).toBe('fehler');
+		expect(await sendFeedback('Text', '')).toBe('unbekannt');
+		captureFetch(new DOMException('The operation timed out.', 'TimeoutError'));
+		expect(await sendFeedback('Text', '')).toBe('unbekannt');
+	});
+
+	test('a draft that is missing, broken or of another kind is empty', () => {
+		const leer = { text: '', name: '' };
+		expect(readDraft(() => null)).toEqual(leer);
+		expect(readDraft(() => 'x{')).toEqual(leer);
+		expect(readDraft(() => 'null')).toEqual(leer);
+		expect(readDraft(() => '{"text":3}')).toEqual(leer);
+		expect(
+			readDraft(() => {
+				throw new DOMException('', 'SecurityError');
+			})
+		).toEqual(leer);
+		expect(readDraft(() => '{"text":"Gute","name":"Kim"}')).toEqual({ text: 'Gute', name: 'Kim' });
 	});
 });

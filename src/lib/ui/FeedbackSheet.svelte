@@ -1,12 +1,22 @@
 <script lang="ts" module>
-	// The draft lives with the app, not with the footer: it stays while the app is open (spec 11.2).
-	const draft = $state({ text: '', name: '' });
+	import { DRAFT_KEY, readDraft } from '#lib/feedback.ts';
+
+	/** The draft lives with the app, not with the footer, and on the device until it is sent (spec 11.2). */
+	const draft = $state(readDraft(() => localStorage.getItem(DRAFT_KEY)));
+	function keepDraft(): void {
+		try {
+			if (draft.text || draft.name) localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+			else localStorage.removeItem(DRAFT_KEY);
+		} catch {
+			// Not stored: it stays while the app is open.
+		}
+	}
 </script>
 
 <script lang="ts">
 	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { go, openSheet, sheets } from '#lib/app/nav.svelte.ts';
-	import { activeFeedback, MAX_NAME, MAX_TEXT, sendFeedback } from '#lib/feedback.ts';
+	import { activeFeedback, MAX_NAME, MAX_TEXT, sendFeedback, type FeedbackResult } from '#lib/feedback.ts';
 	import Button from './Button.svelte';
 	import Message from './Message.svelte';
 	import Sheet from './Sheet.svelte';
@@ -23,7 +33,7 @@
 	const enabled = activeFeedback() !== null;
 
 	let sending = $state(false);
-	let result = $state<'gesendet' | 'fehler' | null>(null);
+	let result = $state<FeedbackResult | null>(null);
 
 	async function send(): Promise<void> {
 		sending = true;
@@ -39,6 +49,7 @@
 			// What was written meanwhile is not sent yet, so it stays.
 			if (draft.text === text) draft.text = '';
 			if (draft.name === name) draft.name = '';
+			keepDraft();
 		}
 	}
 
@@ -51,6 +62,7 @@
 	/** The thanks belong to the last text; the next one begins anew. */
 	function begin(): void {
 		if (result === 'gesendet') result = null;
+		keepDraft();
 	}
 
 	/** The page takes the entry of the sheet, so „Zurück“ there leads to the page below it. */
@@ -67,16 +79,21 @@
 		{#if result === 'gesendet'}
 			<Message art="erfolg"><p>Danke, dein Feedback ist angekommen.</p></Message>
 		{:else if result === 'fehler'}
-			<Message art="fehler"><p>Senden ging nicht. Bist du offline?</p></Message>
+			<Message art="fehler"><p>Senden ging nicht, dein Text bleibt hier stehen. Bist du offline?</p></Message>
+		{:else if result === 'unbekannt'}
+			<!-- The service does not know a text again, so nobody can look whether it has it. -->
+			<Message art="warnung">
+				<p>Unklar, ob dein Feedback angekommen ist: Es kam keine Antwort. Dein Text bleibt hier stehen. Schickst du ihn noch einmal, kommt er vielleicht doppelt an.</p>
+			</Message>
 		{/if}
-		<TextArea label="Dein Feedback" limit={MAX_TEXT} rows={5} bind:value={draft.text} oninput={begin} />
-		<TextField label="Name (freiwillig)" limit={MAX_NAME} autocomplete="name" bind:value={draft.name} />
+		<TextArea label="Dein Feedback" limit={MAX_TEXT} rows={5} bind:value={draft.text} onvalue={begin} />
+		<TextField label="Name (freiwillig)" limit={MAX_NAME} autocomplete="name" bind:value={draft.name} onvalue={keepDraft} />
 		<p class="klein muted">
 			Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen
 			Reports, kein Video. Mehr in der <a href="/datenschutz" onclick={toPrivacy}>Datenschutzerklärung</a>.
 		</p>
 		<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={missing} onclick={send}
-			>{!missing ? 'Senden' : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
+			>{!missing ? (result === 'unbekannt' ? 'Noch einmal senden' : 'Senden') : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
 		>
 	</Sheet>
 {/if}

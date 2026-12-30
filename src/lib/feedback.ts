@@ -23,6 +23,25 @@ export function activeFeedback(): Feedback | null {
 }
 
 /**
+ * What became of a text. `fehler`: it surely did not arrive. `unbekannt`: it was sent, but no answer came within the time
+ * or the connection broke, so nobody knows.
+ */
+export type FeedbackResult = 'gesendet' | 'fehler' | 'unbekannt';
+
+/** Key in localStorage: a text that is not sent yet. */
+export const DRAFT_KEY = 'coachreport-feedback-entwurf';
+
+/** The stored draft; empty where there is none, where storage is blocked and while prerendering. */
+export function readDraft(stored: () => string | null): { text: string; name: string } {
+	try {
+		const { text, name } = JSON.parse(stored() ?? '{}');
+		return { text: typeof text === 'string' ? text : '', name: typeof name === 'string' ? name : '' };
+	} catch {
+		return { text: '', name: '' };
+	}
+}
+
+/**
  * Version and page as „coachreport 1.0.0:/report“. Takes only the path: the report ID stands in the
  * fragment (spec 6.9) and never goes out.
  */
@@ -30,10 +49,12 @@ export function feedbackSection(appVersion: string, pathname: string): string {
 	return `${SOURCE} ${appVersion}:${pathname}`.slice(0, MAX_SECTION);
 }
 
-export async function sendFeedback(text: string, name: string): Promise<'gesendet' | 'fehler'> {
+export async function sendFeedback(text: string, name: string): Promise<FeedbackResult> {
 	const target = activeFeedback();
 	const message = text.trim();
 	if (!target || message.length === 0 || message.length > MAX_TEXT) return 'fehler';
+	// Without a network nothing leaves the device, and that is certain.
+	if (!navigator.onLine) return 'fehler';
 	const trimmedName = name.trim();
 	try {
 		const response = await fetch(target.url, {
@@ -56,6 +77,6 @@ export async function sendFeedback(text: string, name: string): Promise<'gesende
 		});
 		return response.ok ? 'gesendet' : 'fehler';
 	} catch {
-		return 'fehler';
+		return 'unbekannt';
 	}
 }

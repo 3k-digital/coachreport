@@ -57,7 +57,7 @@ test('offline send keeps the text and says so', async ({ page, context }) => {
 	const sheet = await openFeedback(page);
 	await sheet.getByLabel('Dein Feedback').fill('Ohne Netz geschrieben');
 	await sheet.getByRole('button', { name: 'Senden' }).click();
-	await expect(sheet.getByText('Senden ging nicht. Bist du offline?')).toBeVisible();
+	await expect(sheet.getByText('Senden ging nicht, dein Text bleibt hier stehen. Bist du offline?')).toBeVisible();
 	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Ohne Netz geschrieben');
 	// The text stays while the app is open: after closing the sheet, and (back online, as the pages load
 	// their code from the network until the service worker of Task 26) after another page.
@@ -70,6 +70,28 @@ test('offline send keeps the text and says so', async ({ page, context }) => {
 	await page.getByRole('button', { name: 'Zurück' }).click();
 	await openFeedback(page);
 	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Ohne Netz geschrieben');
+	// And after a reload, until it is sent.
+	await page.reload();
+	await openFeedback(page);
+	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Ohne Netz geschrieben');
+	await page.route(SERVICE, (route) => route.fulfill({ status: 201, body: '' }));
+	await sheet.getByRole('button', { name: 'Senden' }).click();
+	await expect(sheet.getByText('Danke, dein Feedback ist angekommen.')).toBeVisible();
+	await page.reload();
+	await openFeedback(page);
+	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('');
+});
+
+test('a connection that breaks while sending: nobody knows whether the text arrived, and the sheet says so', async ({ page }) => {
+	await withFeedback(page);
+	await page.route(SERVICE, (route) => route.abort('connectionreset'));
+	await openApp(page);
+	const sheet = await openFeedback(page);
+	await sheet.getByLabel('Dein Feedback').fill('Gute App');
+	await sheet.getByRole('button', { name: 'Senden' }).click();
+	await expect(sheet.getByText('Unklar, ob dein Feedback angekommen ist')).toBeVisible();
+	await expect(sheet.getByLabel('Dein Feedback')).toHaveValue('Gute App');
+	await expect(sheet.getByRole('button', { name: 'Noch einmal senden' })).toBeEnabled();
 });
 
 test.describe('with a finger', () => {
@@ -139,7 +161,7 @@ test('what is written while the text is on its way stays', async ({ page }) => {
 const PHONE = { width: 360, height: 680 };
 const PC = { width: 1440, height: 810 };
 for (const [way, from, to] of [['from the phone to the PC', PHONE, PC], ['from the PC to the phone', PC, PHONE]] as const) {
-	for (const [answer, status, text] of [['the thanks', 201, 'Danke, dein Feedback ist angekommen.'], ['the error', 500, 'Senden ging nicht. Bist du offline?']] as const) {
+	for (const [answer, status, text] of [['the thanks', 201, 'Danke, dein Feedback ist angekommen.'], ['the error', 500, 'Senden ging nicht, dein Text bleibt hier stehen. Bist du offline?']] as const) {
 		test(`a change of the layout while sending keeps the text, the state and ${answer} (${way})`, async ({ page }) => {
 			await withFeedback(page);
 			let release = () => {};

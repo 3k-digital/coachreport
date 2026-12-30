@@ -1,7 +1,17 @@
+<script lang="ts" module>
+	import katalog from 'virtual:katalog';
+
+	const ALLE = katalog.merkmale.map((m) => m.id);
+	/**
+	 * What was chosen for a report that does not exist yet. It stays while the app is open, also when the sheet closes,
+	 * until a report comes of it.
+	 */
+	let entwurf = $state.raw({ disziplin: '', auswahl: ALLE });
+</script>
+
 <script lang="ts">
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { navigating } from '$app/state';
-	import katalog from 'virtual:katalog';
 	import { layout } from '#lib/app/layout.svelte.ts';
 	import { feelChoice } from '#lib/app/haptics.svelte.ts';
 	import { go, openSheet, sheets, stackSheet } from '#lib/app/nav.svelte.ts';
@@ -34,15 +44,11 @@
 
 	let { android }: Props = $props();
 
-	const ALLE = katalog.merkmale.map((m) => m.id);
-
 	/** The discipline used last; empty if there is none or the catalog no longer has it. */
 	let known = $state('');
-	/** The one chosen here; empty before that. */
-	let picked = $state('');
-	const disziplin = $derived(picked || known);
+	const disziplin = $derived(entwurf.disziplin || known);
 	/** Across all disciplines, so a switch keeps the choice; every new report starts with all features. */
-	let auswahl = $state.raw(ALLE);
+	const auswahl = $derived(entwurf.auswahl);
 	/** A way out needed the discipline; the sheet asks for it, right below the choice. */
 	let missing = $state(false);
 	/** A checked video that waits for the discipline (spec 2, 10). */
@@ -104,8 +110,6 @@
 	$effect(() => {
 		// Read again: the report left a moment ago, or another window, may have stored a new one.
 		if (open) return void readKnown();
-		picked = '';
-		auswahl = ALLE;
 		missing = false;
 		waiting = null;
 		held = null;
@@ -143,7 +147,7 @@
 
 	function choose(key: string): void {
 		if (key !== disziplin) feelChoice();
-		picked = key;
+		entwurf = { ...entwurf, disziplin: key };
 		if (waiting) void begin(waiting);
 	}
 
@@ -156,6 +160,7 @@
 		try {
 			const id = await createReport(katalog, { disziplin, auswahl, video: checked });
 			if (!id) return;
+			entwurf = { disziplin: '', auswahl: ALLE };
 			if (checked) playOnArrival(id);
 			// The user may have gone on meanwhile, to another report or page, and stays there.
 			await go(stationHref('bewerten', id), { still: () => !gone && current.id === id });
@@ -244,7 +249,7 @@
 		<input bind:this={picker} type="file" accept={videoAccept(android)} hidden onchange={chosenFile} />
 	</div>
 </Sheet>
-<FeatureChoice {merkmale} {disziplin} auswahl={chosen} onchange={(neu) => (auswahl = mergeSelection(auswahl, merkmale.map((m) => m.id), neu))} />
+<FeatureChoice {merkmale} {disziplin} auswahl={chosen} onchange={(neu) => (entwurf = { ...entwurf, auswahl: mergeSelection(auswahl, merkmale.map((m) => m.id), neu) })} />
 
 <style>
 	.neu {
