@@ -92,9 +92,11 @@
 			Gesendet werden dein Text, dein Name (falls du ihn einträgst), die Seite und die Version der App. Nichts aus deinen
 			Reports, kein Video. Mehr in der <a href="/datenschutz" onclick={toPrivacy}>Datenschutzerklärung</a>.
 		</p>
-		<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={missing} onclick={send}
-			>{!missing ? (result === 'unbekannt' ? 'Noch einmal senden' : 'Senden') : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
-		>
+		{#snippet footer()}
+			<Button variant="tinte" full busy={sending} busyLabel="Wird gesendet" disabled={missing} onclick={send}
+				>{!missing ? (result === 'unbekannt' ? 'Noch einmal senden' : 'Senden') : result === 'gesendet' ? 'Gesendet' : 'Dein Feedback fehlt noch'}</Button
+			>
+		{/snippet}
 	</Sheet>
 {/if}
 
@@ -112,7 +114,7 @@
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 15px;
+		font-size: 1rem;
 		color: var(--color-pulse-text);
 		text-decoration: underline;
 		text-underline-offset: 3px;

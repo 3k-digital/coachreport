@@ -234,6 +234,10 @@
 			>
 			{@render loadButton(video.checking || creating !== null)}
 		</div>
+		<!-- In the sheet, because everything outside is inert while it is open. -->
+		<input bind:this={picker} type="file" accept={videoAccept(android)} hidden onchange={chosenFile} />
+	</div>
+	{#snippet footer()}
 		<Button
 			variant="marke"
 			gross
@@ -241,13 +245,14 @@
 			busy={video.checking || creating === 'mit-video'}
 			busyLabel={creating ? 'Report wird angelegt' : 'Video wird geprüft'}
 			disabled={creating === 'ohne-video'}
-			onclick={() => withDiscipline(() => picker?.click())}
+			onclick={() => {
+				failed = false;
+				withDiscipline(() => picker?.click());
+			}}
 		>
 			<Icon name="video" />Video wählen
 		</Button>
-		<!-- In the sheet, because everything outside is inert while it is open. -->
-		<input bind:this={picker} type="file" accept={videoAccept(android)} hidden onchange={chosenFile} />
-	</div>
+	{/snippet}
 </Sheet>
 <FeatureChoice {merkmale} {disziplin} auswahl={chosen} onchange={(neu) => (entwurf = { ...entwurf, auswahl: mergeSelection(auswahl, merkmale.map((m) => m.id), neu) })} />
 
@@ -262,15 +267,15 @@
 		gap: 6px;
 	}
 	.titel {
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
-		line-height: 16px;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	p {
 		margin: 0;
 		overflow-wrap: anywhere;
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
@@ -282,13 +287,14 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: 0 12px;
+		flex-wrap: wrap;
 		min-height: max(36px, var(--ziel));
-		padding: 0 12px;
+		padding: 4px 12px;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-micro);
 		background: transparent;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--color-text-strong);
 		text-align: left;
@@ -297,7 +303,7 @@
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -311,10 +317,16 @@
 		flex: 1 0 auto;
 		min-height: max(36px, var(--ziel));
 		padding: 0 8px;
-		font-size: 14px;
+		font-size: 1rem;
 		font-weight: 700;
 		letter-spacing: normal;
 		white-space: nowrap;
+	}
+	@container (max-width: 17rem) {
+		.paar > :global(.knopf) {
+			flex-shrink: 1;
+			white-space: normal;
+		}
 	}
 	@media (hover: hover) {
 		.zeile:hover:not(:disabled) {

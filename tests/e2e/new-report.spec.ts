@@ -552,7 +552,7 @@ test.describe('a report file loads from the sheet', () => {
 		await expect(question(page)).toBeVisible();
 		await expect(newSheet(page)).toBeHidden();
 		expect(await depth(page)).toBe(n);
-		await question(page).getByRole('button', { name: 'Ersetzen' }).click();
+		await question(page).getByRole('button', { name: 'Ersetzen' }).press('Enter');
 		await expect(page).toHaveURL(`/report/bewerten#${REPORT_ID}`);
 		expect(await depth(page)).toBe(n);
 		expect((await allReports(page)).map((r) => r.gesamtbild)).toEqual(['Aus der Datei.']);
@@ -570,7 +570,7 @@ test.describe('a report file loads from the sheet', () => {
 				throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
 			};
 		});
-		await question(page).getByRole('button', { name: 'Ersetzen' }).click();
+		await question(page).getByRole('button', { name: 'Ersetzen' }).press('Enter');
 		await expect(question(page)).toBeHidden();
 		const message = newSheet(page).getByRole('alert');
 		await expect(message).toContainText('passt nicht mehr auf dieses Gerät.');
@@ -607,7 +607,7 @@ test.describe('a report file loads from the sheet', () => {
 					throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
 				};
 			});
-			await question(page).getByRole('button', { name: 'Ersetzen' }).click();
+			await question(page).getByRole('button', { name: 'Ersetzen' }).press('Enter');
 			await page.setViewportSize({ width: 680, height: 360 });
 			await expect(page.getByText('Bitte halte das Handy hochkant.')).toBeVisible();
 			await page.evaluate(() => (window as unknown as { goOn: () => void }).goOn());
