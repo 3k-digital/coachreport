@@ -63,7 +63,7 @@
 		display: flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: 15px;
+		font-size: 1rem;
 		color: var(--color-pulse-text);
 		cursor: pointer;
 	}

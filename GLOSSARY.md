@@ -91,7 +91,7 @@ Die Fläche einer Station neben oder unter dem Video, auf der ihre Eingaben steh
 _Avoid_: Panel, Karte
 
 **Band**:
-Eine Meldung über dem Kopf, die so lange steht wie der Zustand, von dem sie spricht, etwa ein voller Speicher. Es gibt höchstens eines.
+Eine Meldung unter dem Kopf, die so lange steht wie der Zustand, von dem sie spricht, etwa ein voller Speicher. Es gibt höchstens eines.
 _Avoid_: Streifen, Banner
 
 **Schema**:

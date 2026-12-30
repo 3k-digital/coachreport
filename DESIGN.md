@@ -437,7 +437,7 @@ Die App liefert alle drei als variable WOFF2 selbst aus, je `latin` und `latin-e
 
 Was man liest, hat mindestens 16 px, Beiwerk wie Nebenzeilen, Feldnamen und Zahlen mindestens 14 px. Kleiner sind nur die Wörter unter den Symbolen der Werkzeugleiste und des Editors (11 px, wie Namen in einer Leiste), die Kappen der Tasten am PC und die Leiste beim quer gehaltenen Handy.
 
-Alle Größen unten gelten für die normale Einstellung. Im Code stehen sie in `rem`, und `<html>` hat keine eigene Schriftgröße: Mit der Zeile `text-scale` in `src/app.html` gibt Chrome auf Android die Schriftgröße des Handys dort hinein. Eine Schriftgröße in `px` würde ihr nicht folgen. Fest in `px` bleiben die 11 px von oben und die Zeichen „½×“.
+Alle Größen unten gelten für die normale Einstellung. Im Code stehen sie in `rem`, und `<html>` hat keine eigene Schriftgröße: Mit der Zeile `text-scale` in `src/app.html` gibt Chrome auf Android die Schriftgröße des Handys dort hinein. Eine Schriftgröße in `px` würde ihr nicht folgen. Fest in `px` bleiben die 11 px von oben, die Zeichen „½×“ und die Leiste beim quer gehaltenen Handy, die für mehr keinen Platz hat.
 
 ### Hierarchy
 - **Title** (Bricolage 500, 25px, 1.15, -0.02em): Überschrift der Seiten, die nur etwas mitteilen, und des Schleiers beim Ablegen.
