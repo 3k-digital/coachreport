@@ -1,6 +1,6 @@
 import type { ReadOnly, VideoNote } from './current.svelte.ts';
 
-/** The states of a report in the band above its header (spec 2, 11.1). */
+/** The states of a report in the band below its header (spec 2, 11.1). */
 export type BandArt = 'voll' | 'gestoert' | 'video' | 'anderes-fenster' | 'kopie';
 
 /** The one band that shows: the first of the states that hold, in the order of spec 2, 11.1. */

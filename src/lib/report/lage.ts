@@ -1,6 +1,6 @@
 // Where video, sheet and traffic light stand in the frame of a report (spec 2, 3.3 and 6.2 to 6.6).
 // Pure: the frame measures the window and draws exactly what comes back. Every place counts in CSS px
-// from the top left corner of the area below test band and strip, the header is part of that area.
+// from the top left corner of the area below the test band; the header with its band is part of that area.
 import type { StationKey } from './route.ts';
 
 export type Anordnung = 'handy' | 'quer' | 'pc';

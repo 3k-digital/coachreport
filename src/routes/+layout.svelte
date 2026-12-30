@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, type Component } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import '../app.css';
 	import { dropSecondTap, isSecondTap, notePointer } from '#lib/app/double-tap.ts';
@@ -13,11 +14,8 @@
 	import { versions, watchServiceWorker } from '#lib/app/versions.svelte.ts';
 	import { config } from '#lib/config.ts';
 	import { headFor } from '#lib/instance-head.ts';
-	import { bandOf } from '#lib/report/band.ts';
-	import { current, videoNote } from '#lib/report/current.svelte.ts';
+	import { current } from '#lib/report/current.svelte.ts';
 	import { reportIdFromHash, stationHref, STATIONS } from '#lib/report/route.ts';
-	import { saveState } from '#lib/report/save-state.svelte.ts';
-	import Band from '#lib/ui/Band.svelte';
 	import BlockedNotice from '#lib/ui/BlockedNotice.svelte';
 	import DropVeil from '#lib/ui/DropVeil.svelte';
 	import Header from '#lib/ui/Header.svelte';
@@ -35,16 +33,7 @@
 
 	let { children } = $props();
 
-	/** The states of a report count in its stations only; a page that is opened from there keeps it open. */
 	const inReport = $derived(page.route.id?.startsWith('/report/(stationen)') ?? false);
-	const band = $derived(
-		bandOf({
-			voll: saveState.full,
-			gestoert: saveState.failed,
-			note: inReport ? videoNote() : null,
-			readOnly: inReport ? current.readOnly : null
-		})
-	);
 
 	// Test build only: `/?bausteine` shows the base components instead of the page (frame.spec.ts).
 	let Bausteine: Component | null = $state(null);
@@ -67,6 +56,24 @@
 	const oben = $derived(covered ? 'hinweis-quer' : onTop());
 	/** From another station of a report the notice leads there. */
 	const report = $derived(inReport && !mustInstallOn && app.page === 'bereit' ? reportIdFromHash(page.url.hash) : null);
+
+	/** How deep a page lies: the start page, a report with its stations, the pages of the legal information. */
+	const tiefe = (route: string | null) => (route === '/' ? 0 : route?.startsWith('/report') ? 1 : 2);
+	/** So long a page may take until its parts are there. */
+	const ANKUNFT_MS = 1000;
+	let angekommen: ReturnType<typeof setTimeout> | undefined;
+	// Another page glides in from its side (app.css). The stations stand side by side in one frame and change in place. No
+	// view transition: SvelteKit waits for one, and who goes back meanwhile gets the page he has just left.
+	onNavigate(({ from, to, type }) => {
+		const [a, b] = [from?.route.id ?? null, to?.route.id ?? null];
+		if (a === b) return;
+		const { dataset } = document.documentElement;
+		clearTimeout(angekommen);
+		delete dataset.weg;
+		if (!a || !b || (tiefe(a) === 1 && tiefe(b) === 1)) return;
+		dataset.weg = (tiefe(b) - tiefe(a) || (type === 'popstate' ? -1 : 1)) > 0 ? 'tiefer' : 'zurueck';
+		angekommen = setTimeout(() => delete dataset.weg, ANKUNFT_MS);
+	});
 
 	onMount(() => {
 		dropRestoredSheets();
@@ -131,12 +138,11 @@
 />
 
 <!-- Frame of every page, top down: notice for a phone held sideways (over everything but „Bewerten“), band of
-     the test instance, band for a state of the report, then the page in its column. -->
+     the test instance, then the page in its column; its header holds the band for a state of the report. -->
 <PortraitNotice show={covered} zurueck={report ? () => goOnce(stationHref('bewerten', report)) : undefined} />
 <div class="app" data-layout={layout.current} inert={covered || versions.yielded !== null}>
 	{#if config.testinstanz}<TestBand />{/if}
 	<div class={['spalte', { quer: layout.sideways }]}>
-		{#if band}<Band art={band} />{/if}
 		{#if Bausteine}
 			<Bausteine />
 		{:else if mustInstallOn}
@@ -183,6 +189,8 @@
 		width: min(100%, 640px);
 		margin-inline: auto;
 		background: var(--color-ground);
+		/* A page that glides in begins beside it. */
+		overflow-x: clip;
 	}
 	.quer {
 		width: 100%;

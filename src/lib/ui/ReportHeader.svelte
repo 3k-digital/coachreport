@@ -4,12 +4,13 @@
 	import { videoView } from '#lib/report/current.svelte.ts';
 	import { useFrame } from '#lib/report/frame.svelte.ts';
 	import { stationHref, STATIONS, type StationKey } from '#lib/report/route.ts';
+	import Band from './Band.svelte';
 	import { releaseAfterPointer } from './focus.ts';
 	import Icon from './Icon.svelte';
 	import LightStrip from './LightStrip.svelte';
 
 	/**
-	 * The header of a report (spec 2, 3.3 and 6.2). Phone: arrow, station, name and the number of the feature, the
+	 * The header of a report (spec 2, 3.3 and 6.2) with the band below it. Phone: arrow, station, name and the number of the feature, the
 	 * light strip right below them without a row of its own. PC: arrow, name with task, and the links to the four stations.
 	 * The content sheet opens by a tap on the header, on the PC on the name (spec 2, 8.1). A phone held sideways
 	 * has none, except while the report opens: then nothing else leads back.
@@ -36,61 +37,69 @@
 	}
 </script>
 
-<header bind:this={element} class={{ pc: frame.pc }} hidden={frame.quer && report !== null}>
-	<button type="button" class="zu" aria-label="Zur Startseite" onclick={goStart}><Icon name="links" size={20} /></button>
-	<h1 class={{ sr: frame.pc }}>{titel}</h1>
-	{#if frame.pc}
-		<p class="wer">
-			{#if report}
-				<!-- No `aria-haspopup`: after a click the space bar belongs to the video (focus.ts). -->
-				<button
-					type="button"
-					aria-label={[name, unterwegs || report.fahraufgabe, 'Inhalt des Reports öffnen'].filter(Boolean).join(', ')}
-					onclick={(event) => {
-						void openSheet('inhalt');
-						releaseAfterPointer(event);
-					}}><Icon name="inhalt" size={18} /><b>{name}</b>{unterwegs || report.fahraufgabe}</button
+<div class="oben" bind:this={element}>
+	<header class={{ pc: frame.pc }} hidden={frame.quer && report !== null}>
+		<button type="button" class="zu" aria-label="Zur Startseite" onclick={goStart}><Icon name="links" size={20} /></button>
+		<h1 class={{ sr: frame.pc }}>{titel}</h1>
+		{#if frame.pc}
+			<p class="wer">
+				{#if report}
+					<!-- No `aria-haspopup`: after a click the space bar belongs to the video (focus.ts). -->
+					<button
+						type="button"
+						aria-label={[name, unterwegs || report.fahraufgabe, 'Inhalt des Reports öffnen'].filter(Boolean).join(', ')}
+						onclick={(event) => {
+							void openSheet('inhalt');
+							releaseAfterPointer(event);
+						}}><Icon name="inhalt" size={18} /><b>{name}</b>{unterwegs || report.fahraufgabe}</button
+					>
+				{/if}
+			</p>
+			<!-- Links, not tabs: a tab promises the arrow keys, and those belong to the video (spec 2, 7.5). -->
+			<nav aria-label="Stationen">
+				{#each STATIONS as s (s.key)}
+					<a
+						href={stationHref(s.key, frame.id)}
+						aria-current={s.key === frame.station ? 'page' : undefined}
+						onclick={(event) => {
+							followLink(event);
+							releaseAfterPointer(event);
+						}}
+						onkeydown={(event) => {
+							// Like everything else in the header it also takes the space bar, which else did nothing here.
+							if (event.key !== ' ') return;
+							event.preventDefault();
+							event.currentTarget.click();
+						}}>{s.name}{#if count(s.key)}<span>{count(s.key)}</span>{/if}</a
+					>
+				{/each}
+			</nav>
+		{:else}
+			<p class="wer">{unterwegs || name}</p>
+			{#if frame.station === 'bewerten' && frame.index >= 0}
+				<span class="zaehler" role="img" aria-label="Merkmal {frame.index + 1} von {frame.liste.length}"
+					><b>{frame.index + 1}</b>/{frame.liste.length}</span
 				>
 			{/if}
-		</p>
-		<!-- Links, not tabs: a tab promises the arrow keys, and those belong to the video (spec 2, 7.5). -->
-		<nav aria-label="Stationen">
-			{#each STATIONS as s (s.key)}
-				<a
-					href={stationHref(s.key, frame.id)}
-					aria-current={s.key === frame.station ? 'page' : undefined}
-					onclick={(event) => {
-						followLink(event);
-						releaseAfterPointer(event);
-					}}
-					onkeydown={(event) => {
-						// Like everything else in the header it also takes the space bar, which else did nothing here.
-						if (event.key !== ' ') return;
-						event.preventDefault();
-						event.currentTarget.click();
-					}}>{s.name}{#if count(s.key)}<span>{count(s.key)}</span>{/if}</a
-				>
-			{/each}
-		</nav>
-	{:else}
-		<p class="wer">{unterwegs || name}</p>
-		{#if frame.station === 'bewerten' && frame.index >= 0}
-			<span class="zaehler" role="img" aria-label="Merkmal {frame.index + 1} von {frame.liste.length}"
-				><b>{frame.index + 1}</b>/{frame.liste.length}</span
-			>
+			{#if report}<button type="button" class="alles" aria-label="Inhalt des Reports öffnen" aria-haspopup="dialog" onclick={() => openSheet('inhalt')}></button>{/if}
+			<div class="streifen"><LightStrip levels={frame.liste.map((m) => m.ampel)} current={frame.station === 'bewerten' ? frame.index : undefined} /></div>
 		{/if}
-		{#if report}<button type="button" class="alles" aria-label="Inhalt des Reports öffnen" aria-haspopup="dialog" onclick={() => openSheet('inhalt')}></button>{/if}
-		<div class="streifen"><LightStrip levels={frame.liste.map((m) => m.ampel)} current={frame.station === 'bewerten' ? frame.index : undefined} /></div>
-	{/if}
-</header>
+	</header>
+	<Band />
+</div>
 
 <style>
-	/* Above the sheet, which slides below it. The line lies outside, so the header counts 44 px (spec 2, 3.3). */
-	header {
+	/* Header and band, above the sheet, which slides below them. */
+	.oben {
 		position: absolute;
-		/* Held sideways the arrow stands beside the notch. */
-		inset: 0 env(safe-area-inset-right) auto env(safe-area-inset-left);
+		inset: 0 0 auto;
 		z-index: 2;
+	}
+	/* The line lies outside, so the header counts 44 px (spec 2, 3.3). */
+	header {
+		position: relative;
+		/* Held sideways the arrow stands beside the notch. */
+		margin: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -107,6 +116,7 @@
 		inset: auto 0 -1px;
 		height: 1px;
 		background: var(--color-divider);
+		z-index: 1;
 		pointer-events: none;
 	}
 	h1,

@@ -243,14 +243,14 @@ test.describe('Bewerten', () => {
 				// The first report of an IntersectionObserver holds the boxes as this frame paints them, after every ResizeObserver.
 				const observer = new IntersectionObserver((entries) => {
 					observer.disconnect();
-					const [area, sheet, ...low] = entries.map((e) => e.boundingClientRect);
+					const [area, sheet, head, ...low] = entries.map((e) => e.boundingClientRect);
 					const { width, height } = entries[0].rootBounds!;
 					// The sheet reaches the right edge; sideways the time bar and the title beside it end at the lower one.
 					const off = [area.bottom - height, sheet.right - width, ...low.map((part) => part.bottom - height)];
-					frames.push({ window: `${width} × ${height}`, top: area.top, off: Math.max(...off.map(Math.abs)) });
+					frames.push({ window: `${width} × ${height}`, top: head.height - (width > height ? 0 : 44), off: Math.max(...off.map(Math.abs)) });
 				});
 				const sideways = innerWidth > innerHeight;
-				for (const part of ['.rahmen', '.blatt', ...(sideways ? ['.zeitleiste', '[aria-label="Merkmal"]'] : [])]) observer.observe(document.querySelector(part)!);
+				for (const part of ['.rahmen', '.blatt', '.oben', ...(sideways ? ['.zeitleiste', '[aria-label="Merkmal"]'] : [])]) observer.observe(document.querySelector(part)!);
 				requestAnimationFrame(look);
 			};
 			requestAnimationFrame(look);

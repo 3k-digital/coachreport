@@ -1264,7 +1264,7 @@ test.describe('the states of a report in one band (spec 2, 11.1)', () => {
 		await expect(other.getByRole('button', { name: 'orange' })).toBeEnabled();
 	});
 
-	test('the band stands above the header in every station, over the full width', async ({ page }) => {
+	test('the band stands below the header in every station, over the full width', async ({ page }) => {
 		for (const { width, height } of [PHONE, { width: 1280, height: 720 }]) {
 			await page.setViewportSize({ width, height });
 			await openStation(page, 'fahrt', { id: crypto.randomUUID(), video: 'quer' });
@@ -1280,8 +1280,9 @@ test.describe('the states of a report in one band (spec 2, 11.1)', () => {
 				await expect(page).toHaveURL(new RegExp(`/report/${station}#`));
 				await expect(band(page)).toHaveCount(1);
 				const [b, h] = [(await band(page).boundingBox())!, (await page.locator('header').boundingBox())!];
-				expect([b.x, b.width, b.y]).toEqual([0, width, without.y]);
-				expect(h.y).toBeCloseTo(b.y + b.height, 0);
+				expect(h).toEqual(without);
+				expect([b.x, b.width]).toEqual([0, width]);
+				expect(b.y).toBeCloseTo(h.y + h.height, 0);
 				// The room for it comes from the station: the bars at the bottom keep their place in the window.
 				for (const bar of bars[station]) await expect(bar).toBeInViewport({ ratio: 1 });
 			}

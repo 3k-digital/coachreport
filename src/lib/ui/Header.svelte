@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { openSheet } from '#lib/app/nav.svelte.ts';
 	import { config } from '#lib/config.ts';
+	import Band from './Band.svelte';
 	import Button from './Button.svelte';
 	import Icon from './Icon.svelte';
 
@@ -29,6 +30,7 @@
 		<Button variant="flach" symbol aria-label="Menü" aria-haspopup="dialog" onclick={() => openSheet('menue')}><Icon name="menue" /></Button>
 	{/if}
 </header>
+<Band />
 
 <style>
 	.kopf {

@@ -88,11 +88,11 @@
 	--ziel: 44px;
 	--ziel-klein: 40px;
 	--fase: 8px;
-	/* Press, snap of the traffic light, change of feature, sheets (spec 2, 12). */
+	/* Press, change of a state, what goes, what comes (spec 2, 12). */
 	--dur-druck: 100ms;
-	--dur-ampel: 160ms;
-	--dur-merkmal: 220ms;
-	--dur-blatt: 260ms;
+	--dur-zustand: 160ms;
+	--dur-abgang: 200ms;
+	--dur-auftritt: 280ms;
 }
 
 /* The wide layout from 900 × 500 px of the window area (spec 2, 3.1, BREIT_QUERY in layout.svelte.ts). */
@@ -244,6 +244,25 @@
 	* {
 		scrollbar-width: thin;
 		scrollbar-color: var(--color-offen) transparent;
+	}
+	/*
+	 * Another page glides in from where it lies (+layout.svelte): deeper from the right, back from the left, while its header
+	 * stands still. `translate`, because the parts of a report have their place in `transform`.
+	 */
+	:root[data-weg] :is(.spalte > main, .rahmen > :not(.oben)) {
+		animation: seite var(--dur-auftritt) var(--ease-cine) backwards;
+	}
+	:root[data-weg='tiefer'] {
+		--weg: 24vw;
+	}
+	:root[data-weg='zurueck'] {
+		--weg: -24vw;
+	}
+	@keyframes seite {
+		from {
+			opacity: 0;
+			translate: var(--weg);
+		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		*,
