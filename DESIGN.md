@@ -297,7 +297,7 @@ components:
 
 # Design System: Coachreport
 
-Diese Datei beschreibt die Oberfläche der App nach Version 1.3.0. Wie sie sich bedient und ihre Inhalte ordnet, folgt der 3K Interaction Grammar 1.4; die begründeten Abweichungen stehen in der [README](README.md#bedienung). Was die App tut, steht in den Specs `docs/superpowers/specs/2026-12-16-erste-fassung.md` („Spec 1“) und `docs/superpowers/specs/2026-12-23-bedienung-neu.md` („Spec 2“). Im Code stehen Farben und Grundmaße in `src/app.css`, die Aufteilung des Fensters in `src/lib/report/lage.ts`, die Bausteine in `src/lib/ui/` und das PDF in `src/lib/pdf/`. Wer dort einen Wert ändert, ändert ihn auch hier.
+Diese Datei beschreibt die Oberfläche der App ab Version 1.4.0. Wie sie sich bedient und ihre Inhalte ordnet, folgt der 3K Interaction Grammar 1.4; die begründeten Abweichungen stehen in der [README](README.md#bedienung). Was die App tut, steht in den Specs `docs/superpowers/specs/2026-12-16-erste-fassung.md` („Spec 1“) und `docs/superpowers/specs/2026-12-23-bedienung-neu.md` („Spec 2“). Im Code stehen Farben und Grundmaße in `src/app.css`, die Aufteilung des Fensters in `src/lib/report/lage.ts`, die Bausteine in `src/lib/ui/` und das PDF in `src/lib/pdf/`. Wer dort einen Wert ändert, ändert ihn auch hier.
 
 Vorlage ist der klickbare Entwurf `docs/design/entwuerfe/bedienung-neu/`, abgenommen am 2026-12-23. Wo die App von ihm abweicht, gilt die App. Daneben liegen zum Nachlesen die Entwürfe der ersten Fassung, abgenommen am 2026-12-17: `design-richtung/`, `handy-oberflaeche/`, `pc-oberflaeche/`, `pdf-optik/`, `app-symbol/` und `symbol-testinstanz/`. Für PDF und Symbole gelten sie weiter. Alle Entwürfe sind Wegwerf-Code: Werte daraus übernehmen, Markup und Skripte nicht.
 

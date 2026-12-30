@@ -77,7 +77,7 @@ Browser:
 - **Noch nicht vollständig geprüft:** iPhone mit iOS 26 oder neuer (Safari und Chrome), Mac (Safari). Auf einem iPhone lief vor Version 1.0.0 nur ein kurzer Test von Speicher und Video in Safari, am Mac noch keiner.
 - **Sollte laufen:** iOS 17 und 18; Chrome und Edge ab 109 auf Android und am PC.
 
-Die Oberfläche ist seit Version 1.1.0 neu und danach noch einmal geändert. Auf dem iPhone und am Mac ist sie noch nicht geprüft.
+Die Oberfläche ist seit Version 1.1.0 neu und mit 1.4.0 noch einmal geändert. Auf dem iPhone und am Mac ist sie noch nicht geprüft.
 
 Die Prüfblätter liegen unter `docs/pruefblatt.md` (vor jeder Veröffentlichung) und `docs/pruefblatt-kurz.md` (zum Durchklicken auf dem iPhone).
 
