@@ -82,7 +82,9 @@
 		void (drittes ? openSheet : stackSheet)('speicher-video');
 	}
 
+	/** Not once the user has gone back himself: „Speicher“ must not come up by itself over what stands there now. */
 	function back(): void {
+		if (sheets.top !== 'speicher-video') return;
 		if (drittes) void openSheet('speicher');
 		else closeSheet('speicher-video');
 	}

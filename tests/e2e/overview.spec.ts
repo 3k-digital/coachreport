@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { reportFileText, askInStorage, removeInStorage, openNew, multiTap, openApp, openInstall, opfsExists, persistNo, settled } from './helpers.ts';
+import { holdReports, reportFileText, askInStorage, removeInStorage, openNew, multiTap, openApp, openInstall, opfsExists, persistNo, settled } from './helpers.ts';
 
 // Spec 4.4, 4.6 to 4.10: the sheet „Speicher“, other windows, copies and the notice page. What the start page shows is
 // in start.spec.ts.
@@ -139,7 +139,19 @@ test('over „Neuer Report“ there are never three sheets: the question takes t
 	expect(await depth()).toBe(2);
 	await question.getByRole('button', { name: 'Behalten' }).press('Enter');
 	await expect(page.getByRole('dialog', { name: 'Speicher' })).toBeVisible();
-	await removeInStorage(page);
+
+	// Back while it works leads to „Neuer Report“, and „Speicher“ does not come up over that by itself.
+	await askInStorage(page);
+	await holdReports(page, 1000);
+	await question.getByRole('button', { name: 'Video entfernen' }).press('Enter');
+	await expect(question.getByRole('button', { name: 'Wird entfernt' })).toBeVisible();
+	await page.goBack();
+	const neu = page.getByRole('dialog', { name: 'Neuer Report' });
+	await expect(neu).toBeVisible();
+	await expect.poll(async () => (await reportOf(page, 'r1'))?.videoVerweis).toBeNull();
+	await page.waitForTimeout(500);
+	await expect(neu).toBeVisible();
+	await neu.getByRole('button', { name: 'Speicher freigeben' }).press('Enter');
 	await expect(page.getByRole('dialog', { name: 'Speicher' })).toContainText('Kein Report hat ein Video.');
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('dialog', { name: 'Neuer Report' })).toBeVisible();
