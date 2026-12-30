@@ -30,8 +30,7 @@
 	const checking = $derived(frame.videowahl?.prueft ?? false);
 	const disciplineName = (key?: string) => report.katalog.disziplinen.find((d) => d.schluessel === key)?.name ?? '';
 
-	/** On the phone coach, date and discipline are one row, which the user has opened. */
-	let offen = $state(false);
+	/** On the phone coach, date and discipline are one row, which unfolds (`frame.angaben`). */
 	const zeile = $derived([report.coach.trim(), datumDe(report.datum), disciplineName(report.disziplin)].filter(Boolean).join(', '));
 
 	const video = $derived(videoView());
@@ -58,9 +57,10 @@
 	}
 
 	function toggled(event: Event & { currentTarget: HTMLDetailsElement }): void {
-		if (frame.pc) return;
-		offen = event.currentTarget.open;
-		if (offen) event.currentTarget.scrollIntoView({ block: 'nearest' });
+		// It says so, too, when it comes back open.
+		if (frame.pc || frame.angaben === event.currentTarget.open) return;
+		frame.angaben = event.currentTarget.open;
+		if (frame.angaben) event.currentTarget.scrollIntoView({ block: 'nearest' });
 	}
 
 	function setDate(event: Event): void {
@@ -132,7 +132,7 @@
 		onvalue={(value) => edit('fahraufgabe', value)}
 		onblur={saveNow}
 	/>
-	<details class={{ pc: frame.pc }} open={frame.pc || offen} ontoggle={toggled}>
+	<details class={{ pc: frame.pc }} open={frame.pc || frame.angaben} ontoggle={toggled}>
 		<summary onclick={releaseAfterPointer}>{zeile}<Icon name="hoch" size={18} /></summary>
 		<div class="mehr">
 			<div class="paar">

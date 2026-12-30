@@ -1046,6 +1046,13 @@ test('phone: each half stands as it was left, the first time at its top', async 
 	await expect.poll(() => top(sheet)).toBe(0);
 	await tab(page, 'Angaben').click();
 	await expect.poll(() => top(sheet)).toBeGreaterThan(0);
+	// Through another station what was unfolded stays open, and so the place is the same.
+	const before = await top(sheet);
+	await page.getByRole('button', { name: 'Zur Station Bewerten' }).click();
+	await expect(page).toHaveURL(/bewerten/);
+	await page.goBack();
+	await expect(sheet.locator('details')).toHaveAttribute('open');
+	await expect.poll(() => top(sheet)).toBe(before);
 
 	await page.goto(`/report/fazit#${ID}`);
 	// The features roll by themselves above the ranks.

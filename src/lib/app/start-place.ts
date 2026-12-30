@@ -25,4 +25,6 @@ export function comeBack(list: HTMLElement): void {
 	// Without its row the report is gone; the heading is the nearest thing then.
 	const target = by === 'menue' ? find('header [aria-haspopup="dialog"]') : (find(`a[href$="#${CSS.escape(encodeURIComponent(by.report))}"]`) ?? find('main h1[tabindex]'));
 	target?.focus({ preventScroll: true });
+	// A report that was changed stands on top now, maybe out of sight.
+	if (target?.matches('a')) target.scrollIntoView({ block: 'nearest' });
 }

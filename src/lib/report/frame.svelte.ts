@@ -71,8 +71,8 @@ function takeHalf(before: 1 | 2 = 1): 1 | 2 {
 	return h;
 }
 
-/** Where the user was in the report that is open: the half of each station, how far each half is rolled, the feature. */
-type Ort = { id: string; haelften: Partial<Record<StationKey, 1 | 2>>; gerollt: Record<string, number>; merkmal: string | null };
+/** Where the user was in the report that is open: the half of each station, how far each half is rolled, the feature, and what is unfolded. */
+type Ort = { id: string; haelften: Partial<Record<StationKey, 1 | 2>>; gerollt: Record<string, number>; merkmal: string | null; angaben: boolean };
 /** It outlives the frame, for the way back from a legal page. On the start page the report is left, and it opens where it goes on. */
 let ort: Ort | null = null;
 export function leaveReport(): void {
@@ -105,6 +105,8 @@ export class ReportFrame {
 	readonly player: ReportPlayer;
 
 	haelfte = $state<1 | 2>(1);
+	/** On the phone the user has opened coach, date and discipline in „Fahrt“. */
+	angaben = $state(false);
 	readonly #ort: Ort;
 	merkmal = $state<string | null>(null);
 	/** The current feature last, before it the ones that are sliding out. */
@@ -220,16 +222,18 @@ export class ReportFrame {
 		this.id = id;
 		this.player = new ReportPlayer(id, arriving === id);
 		arriving = null;
-		if (ort?.id !== id) ort = { id, haelften: {}, gerollt: {}, merkmal: null };
+		if (ort?.id !== id) ort = { id, haelften: {}, gerollt: {}, merkmal: null, angaben: false };
 		this.#ort = ort;
 		leftBy(id);
 		this.haelfte = takeHalf(this.#ort.haelften[untrack(() => this.station)]);
 		this.merkmal = this.#ort.merkmal;
+		this.angaben = this.#ort.angaben;
 
 		$effect(() => untrack(() => void openReport(id)));
 		$effect(() => {
 			this.#ort.haelften[this.station] = this.haelfte;
 			this.#ort.merkmal = this.merkmal;
+			this.#ort.angaben = this.angaben;
 		});
 		// Another station, discipline or choice, or the layout of the PC: nothing follows by itself any more (spec 2, 6.5 and 7.2).
 		$effect.pre(() => {

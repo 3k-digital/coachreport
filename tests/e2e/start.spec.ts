@@ -577,6 +577,22 @@ test.describe('coming back (grammar NAV-9, ZUG-2)', () => {
 		}
 	});
 
+	test('PC: a report that was changed stands on top now, and comes into sight with the focus', async ({ page }) => {
+		await page.setViewportSize({ width: 1300, height: 700 });
+		await openApp(page);
+		for (let n = 10; n < 30; n++) await seedReport(page, { id: idOf(n), over: { fahrerin: `Person ${n}`, geaendert: `2026-12-${n}T10:00:00.000Z` } });
+		await page.reload();
+		const row = page.getByRole('link', { name: /^Person 12/ });
+		await row.press('Enter');
+		await expect(page).toHaveURL(`/report/bewerten#${idOf(12)}`);
+		await page.getByRole('button', { name: 'Gelb', exact: true }).click();
+		await page.waitForTimeout(400);
+		await page.goBack();
+		const card = page.getByRole('link', { name: /^Weiter bei Person 12/ });
+		await expect(card).toBeFocused();
+		await expect(card).toBeInViewport({ ratio: 1 });
+	});
+
 	test('from a page of the menu the focus is on the menu', async ({ page }) => {
 		await openApp(page);
 		await seedReport(page);
