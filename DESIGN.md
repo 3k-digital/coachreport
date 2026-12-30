@@ -106,7 +106,7 @@ typography:
     lineHeight: 1
   knopf:
     fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 500
     lineHeight: 1.15
     letterSpacing: "0.01em"
@@ -117,9 +117,9 @@ typography:
     lineHeight: 1.15
   titelzeile:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 600
-    lineHeight: "17px"
+    lineHeight: "18px"
   stufe:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
     fontSize: "14px"
@@ -137,24 +137,24 @@ typography:
     lineHeight: 1.5
   klein:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.45
   bogen-text:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "14px"
+    fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.4
   zeile:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: "19px"
+    lineHeight: "21px"
   feldname:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
-    fontSize: "13px"
+    fontSize: "14px"
     fontWeight: 600
-    lineHeight: "16px"
+    lineHeight: "18px"
   werkzeug:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
     fontSize: "11px"
@@ -162,13 +162,13 @@ typography:
     lineHeight: "13px"
   meta:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "12px"
+    fontSize: "14px"
     fontWeight: 400
     letterSpacing: "0.04em"
     fontFeature: "\"tnum\""
   zeit:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "12px"
+    fontSize: "14px"
     fontWeight: 500
     lineHeight: 1
     fontFeature: "\"tnum\""
@@ -186,14 +186,17 @@ sizes:
   ziel-maus: "32px"
   ziel-klein: "40px"
   ziel-klein-maus: "32px"
+  ziel-haupt: "56px"
   feld: "16px"
-  feld-maus: "15px"
+  rand: "16px"
+  zeile: "48px"
+  zeile-zwei: "60px"
   fase: "8px"
 durations:
   druck: "100ms"
-  ampel: "160ms"
-  merkmal: "220ms"
-  blatt: "260ms"
+  zustand: "160ms"
+  abgang: "200ms"
+  auftritt: "280ms"
 components:
   knopf-marke:
     backgroundColor: "{colors.signal}"
@@ -273,7 +276,7 @@ components:
     height: "44px"
   bogen:
     backgroundColor: "{colors.ground}"
-    padding: "4px 12px 12px"
+    padding: "4px 16px 16px"
     width: "640px"
   bogen-pc:
     padding: "4px 24px 24px"
@@ -294,7 +297,7 @@ components:
 
 # Design System: Coachreport
 
-Diese Datei beschreibt die Oberfläche der App ab Version 1.1.0. Was die App tut, steht in den Specs `docs/superpowers/specs/2026-12-16-erste-fassung.md` („Spec 1“) und `docs/superpowers/specs/2026-12-23-bedienung-neu.md` („Spec 2“). Im Code stehen Farben und Grundmaße in `src/app.css`, die Aufteilung des Fensters in `src/lib/report/lage.ts`, die Bausteine in `src/lib/ui/` und das PDF in `src/lib/pdf/`. Wer dort einen Wert ändert, ändert ihn auch hier.
+Diese Datei beschreibt die Oberfläche der App nach Version 1.3.0. Wie sie sich bedient und ihre Inhalte ordnet, folgt der 3K Interaction Grammar 1.4; die begründeten Abweichungen stehen in der [README](README.md#bedienung). Was die App tut, steht in den Specs `docs/superpowers/specs/2026-12-16-erste-fassung.md` („Spec 1“) und `docs/superpowers/specs/2026-12-23-bedienung-neu.md` („Spec 2“). Im Code stehen Farben und Grundmaße in `src/app.css`, die Aufteilung des Fensters in `src/lib/report/lage.ts`, die Bausteine in `src/lib/ui/` und das PDF in `src/lib/pdf/`. Wer dort einen Wert ändert, ändert ihn auch hier.
 
 Vorlage ist der klickbare Entwurf `docs/design/entwuerfe/bedienung-neu/`, abgenommen am 2026-12-23. Wo die App von ihm abweicht, gilt die App. Daneben liegen zum Nachlesen die Entwürfe der ersten Fassung, abgenommen am 2026-12-17: `design-richtung/`, `handy-oberflaeche/`, `pc-oberflaeche/`, `pdf-optik/`, `app-symbol/` und `symbol-testinstanz/`. Für PDF und Symbole gelten sie weiter. Alle Entwürfe sind Wegwerf-Code: Werte daraus übernehmen, Markup und Skripte nicht.
 
@@ -317,7 +320,8 @@ Nicht gewollt sind bunte Karten, runde Ecken und Markenfarbe auf jedem Knopf, Ta
 - Haarlinien und Tonflächen statt Karten und Schatten.
 - Rechte Winkel, 2 px Radius an Bedienelementen, die Fase nur am Kupferknopf.
 - Mono für alles, was man zählt oder abliest: Zähler, Zeit, Datum, Rang, Tasten.
-- Ziele von 44 px für den Finger, 40 px in Nebenrollen, 32 px am PC mit Maus.
+- Ziele von 44 px für den Finger, 56 px für den Hauptknopf, 40 px in Nebenrollen, 32 px am PC mit Maus.
+- Jede Schrift folgt der Schriftgröße, die am Handy eingestellt ist.
 
 ## Colors
 
@@ -429,24 +433,30 @@ Schrift auf Kupfer erreicht 4,62:1 im hellen und 6,01:1 im dunklen Schema, Schri
 
 Die App liefert alle drei als variable WOFF2 selbst aus, je `latin` und `latin-ext` (Hanken 100 bis 900, Bricolage 200 bis 800, JetBrains Mono 400 bis 800), mit `font-display: swap`. Das PDF bettet feste Schnitte als TTF ein: Bricolage SemiBold, Hanken Regular und SemiBold, JetBrains Mono Regular (`src/lib/pdf/schriften/`).
 
+### Lesegröße
+
+Was man liest, hat mindestens 16 px, Beiwerk wie Nebenzeilen, Feldnamen und Zahlen mindestens 14 px. Kleiner sind nur die Wörter unter den Symbolen der Werkzeugleiste und des Editors (11 px, wie Namen in einer Leiste), die Kappen der Tasten am PC und die Leiste beim quer gehaltenen Handy.
+
+Alle Größen unten gelten für die normale Einstellung. Im Code stehen sie in `rem`, und `<html>` hat keine eigene Schriftgröße: Mit der Zeile `text-scale` in `src/app.html` gibt Chrome auf Android die Schriftgröße des Handys dort hinein. Eine Schriftgröße in `px` würde ihr nicht folgen. Fest in `px` bleiben die 11 px von oben und die Zeichen „½×“.
+
 ### Hierarchy
 - **Title** (Bricolage 500, 25px, 1.15, -0.02em): Überschrift der Seiten, die nur etwas mitteilen, und des Schleiers beim Ablegen.
 - **Wortmarke** (Bricolage 700, 18px/24px, -0.01em): der Name der Instanz im Kopf der Startseite.
 - **Startseite** (Bricolage 700): die Überschrift beim ersten Start 28px, die der Tafel am PC 24px.
 - **Bogen und Teil** (Bricolage 700, 18px): Titel eines Bogens, Überschrift eines Teils in „Fahrt“ und „Fazit“.
-- **Station** (Bricolage 700, 16px): Name der Station im Kopf am Handy. Am PC stehen die vier Stationen mit 600 und 15px, ihr Stand in Mono mit 12px.
-- **Kurztitel**: am Handy Hanken 600, 15px/17px, über 44 Zeichen 14px/16px, quer 13px/15px; am PC Bricolage 700, 20px/24px.
-- **Knopf** (Bricolage 500, 15px, 1.15, 0.01em): Beschriftung der Knöpfe. Der große Knopf trägt 700 und 16px, Nebenknöpfe in Bögen 700 und 14px.
+- **Station** (Bricolage 700, 16px): Name der Station im Kopf am Handy. Am PC stehen die vier Stationen mit 600 und 16px, ihr Stand in Mono mit 14px.
+- **Kurztitel**: am Handy Hanken 600, 16px/18px, quer 13px/15px; am PC Bricolage 700, 20px/24px.
+- **Knopf** (Bricolage 500, 16px, 1.15, 0.01em): Beschriftung der Knöpfe. Der große Knopf und paarweise Knöpfe tragen 700.
 - **Item** (Hanken 600, 16px, 1.35): Name in Listen, Zeile im Menü.
-- **Body** (Hanken 400, 16px, 1.5): Fließtext auf ganzen Seiten, **Klein** (15px, 1.45) für Zusätze dort.
-- **Text im Bogen** (Hanken 400, 14px, 1.4): Sätze in Bögen und Meldungen.
-- **Zeile** (Hanken 400, 15px/19px, mit Maus 14px/18px): Merkmale in Listen, das aktuelle mit 600.
-- **Feldname** (Hanken 600, 13px/16px, gedämpft): Name über einem Eingabefeld.
-- **Stufe** (Hanken 700, 14px): Name auf der Ampelstufe. Als Wort neben einem Merkmal 12 oder 13px.
-- **Werkzeug** (Hanken 500, 11px/13px): das Wort unter einem Symbol der Werkzeugleiste, am PC mit 13px daneben.
-- **Zahlen** (JetBrains Mono, Ziffern gleicher Breite): Zähler im Kopf 13px, Zeit und Datum 12px, Rang 700 und 15px, „½×“ 700 und 18px, Meta 12px mit 0.04em, Tasten 11px.
+- **Body** (Hanken 400, 16px, 1.5): Fließtext auf ganzen Seiten.
+- **Text im Bogen** (Hanken 400, 16px, 1.4): Sätze in Bögen und Meldungen. Ein Zusatz, den man nicht lesen muss, hat 14px.
+- **Zeile** (Hanken 400, 16px/21px): Merkmale in Listen, das aktuelle mit 600.
+- **Feldname** (Hanken 600, 14px/18px, gedämpft): Name über einem Eingabefeld.
+- **Stufe** (Hanken 700, 14px): Name auf der Ampelstufe und Wort neben einem Merkmal. Auf der Ampel wächst er mit der Schrift, bis sein Feld voll ist.
+- **Werkzeug** (Hanken 500, 11px/13px): das Wort unter einem Symbol der Werkzeugleiste, am PC mit 14px daneben.
+- **Zahlen** (JetBrains Mono, Ziffern gleicher Breite): Zähler im Kopf, Zeit, Datum und Speichergröße 14px, Rang 700 und 16px, „½×“ 700 und 18px, Meta 14px mit 0.04em, Tasten 11px.
 
-Eingabefelder haben 16px Schrift bei Bedienung mit dem Finger, sonst 15px. Unter 16px vergrößert Safari auf dem iPhone beim Antippen die Seite.
+Eingabefelder haben mindestens 16px Schrift. Darunter vergrößert Safari auf dem iPhone beim Antippen die Seite.
 
 Absätze brechen mit `text-wrap: pretty` um, Überschriften mit `balance`.
 
@@ -470,10 +480,10 @@ Von oben nach unten:
 
 | Teil | Höhe | Inhalt |
 |---|---|---|
-| Kopf | 44 px | Kreuz zur Startseite, Station, Fahrer\*in, Zähler, darunter der Streifen |
+| Kopf | 44 px | Pfeil zur Startseite, Station, Fahrer\*in, Zähler, darunter der Streifen; steht ein Band da, unter dem Kopf |
 | Bühne | der Rest | Video, daneben die Ampel als Spalte |
 | Zeitleiste | 36 px | Bild zurück, Spur mit Marken, Zeit, Bild vor |
-| Titelzeile | 40 px, unter 340 px Breite 56 px | Zeichen für „Inhalt“, Kurztitel, Stufe |
+| Titelzeile | 40 px, unter 340 px Breite 56 px, mehr, wenn der längste Kurztitel es braucht | Zeichen für „Inhalt“, Kurztitel, Stufe |
 | Blatt | nach Station | der Inhalt der Station |
 | Werkzeugleiste | 44 px, in „Teilen“ 64 px | fünf gleich breite Felder oder der Hauptknopf |
 
@@ -481,11 +491,13 @@ Kopf, Zeitleiste, Titelzeile und Werkzeugleiste sind die vier Leisten. Die Werkz
 
 - **Hoch gefilmtes Video beim Bewerten**: Die Ampel steht rechts neben dem Video als Spalte. Sie ist so breit wie der Rest neben dem Video, mindestens 64 und höchstens 78 px, ihre Felder sind 44 bis 50 px hoch. Das Blatt hat zwei Größen: Klein zeigt es nur die Titelzeile, groß schrumpft das Video auf 36 % der Höhe, mindestens 188 px.
 - **Quer gefilmtes Video beim Bewerten**: Das Video nimmt die volle Breite und höchstens 42 % der Höhe. Die Ampel steht als Reihe von 60 px über der Werkzeugleiste. Das Blatt hat nur eine Größe.
-- **Kein Video beim Bewerten**: Die Bühne ist ein Streifen von 52 px mit einem Satz und „Video wählen“, die Ampel eine Reihe.
+- **Kein Video beim Bewerten**: Die Bühne ist ein Streifen von 60 px mit einem Satz und „Video wählen“, die Ampel eine Reihe.
 - **„Fahrt“ und „Fazit“**: Das Video nimmt höchstens 27 % der Höhe, beim Gesamtbild 36 %. „Fahrt“ zeigt Angaben oder Gesamtbild, „Fazit“ Fehler oder Korrekturmaßnahmen.
 - **„Teilen“**: Auf 36 % der Höhe steht der Anfang der ersten PDF-Seite.
 - **Offene Tastatur**: Zeitleiste, Ampelreihe und Werkzeugleiste gehen weg, das Video schrumpft auf höchstens 27 % der Höhe. Zum Schreiben bleiben mindestens 80 px. Der Name über dem Feld „Gesamtbild“ ist dann nur noch für Screenreader da.
 - **Niedrige Fenster**: Reicht die Höhe nicht für die Spalte (184 px) und 80 px Blatt, wird aus der Spalte die Reihe.
+
+- **Große Schrift**: Kopf, Titelzeile, Hauptknopf in „Teilen“ und der Streifen ohne Video wachsen mit, das Video gibt nach. Die Titelzeile misst den längsten Titel, der dort stehen kann, damit sich beim Blättern nichts verschiebt. Zeitleiste und Werkzeugleiste behalten ihre Höhe. Passt etwas nicht mehr nebeneinander, steht es untereinander: ab einer Breite von 17 rem der Wert unter seinem Namen, die Fahrer\*in unter der Station, Knöpfe und Umschalter übereinander. Bei doppelter Schrift und 320 px Breite ist nichts abgeschnitten.
 
 ### Handy quer
 
@@ -495,19 +507,19 @@ Auf allen anderen Seiten bittet ein Hinweis, das Handy hochkant zu halten.
 
 ### PC
 
-- Der Kopf ist 48 px hoch. Links stehen Kreuz, Fahrer\*in und Fahraufgabe, in der Mitte die vier Stationen als Links, die aktuelle mit einer Linie von 3 px.
-- Rechts steht eine Spalte mit einem Drittel der Breite, mindestens 400 und höchstens 480 px. Links davon die Bühne mit dem Video, darunter eine Zeile von 48 px aus Zeitleiste und Werkzeugen. Die drei Werkzeuge sind zusammen 352 px breit: Abspielen 84 px, Zeitlupe 112 px, Standbild den Rest. Ist die Bühne schmaler als 760 px, stehen Zeitleiste und Werkzeuge untereinander, zusammen 88 px, und die Werkzeuge sind gleich breit.
+- Der Kopf ist 48 px hoch. Links stehen Pfeil, Fahrer\*in und Fahraufgabe, in der Mitte die vier Stationen als Links, die aktuelle mit einer Linie von 3 px.
+- Rechts steht eine Spalte mit einem Drittel der Breite, mindestens 400 und höchstens 480 px. Links davon die Bühne mit dem Video, darunter eine Zeile von 48 px aus Zeitleiste und Werkzeugen. Die drei Werkzeuge sind zusammen 372 px breit: Abspielen 84 px, Zeitlupe 120 px, Standbild den Rest. Ist die Bühne schmaler als 760 px, stehen Zeitleiste und Werkzeuge untereinander, zusammen 88 px, und die Werkzeuge sind gleich breit.
 - In „Bewerten“ steht neben hoch gefilmtem Video ab 1200 px Breite zusätzlich die Liste aller Merkmale (320 px). Die Spalte ist dann höchstens 440 px breit.
 - Die Spalte beim Bewerten zeigt Stand und Streifen, Gruppe und Kurztitel (mindestens 76 px), die Ampel als Reihe mit Feldern von 44 px, die Eingaben und einen Fuß von 48 px zum Blättern.
 - „Fahrt“ und „Fazit“ zeigen beide Hälften untereinander, jede mit ihrer Überschrift.
 
 ### Startseite und andere Seiten
 
-- **Startseite am Handy**: Kopf 44 px mit Wortmarke und Menü, darunter die Reports als Liste. Unten, beim Daumen, stehen „Weiter bei …“ für den letzten offenen Report und „Neuer Report“.
+- **Startseite am Handy**: Kopf 44 px mit Wortmarke und Menü, darunter die Reports als Liste, der zuletzt geänderte zuerst. Ab neun Reports stehen sie unter Überschriften nach Zeit: „Diese Woche“, „Letzte Woche“, „Früher im Dezember“, dann nach Monat. Unten, beim Daumen, stehen „Weiter bei …“ für den letzten offenen Report und „Neuer Report“.
 - **Startseite am PC**: Kopf 48 px, eine Tafel von höchstens 1040 px mit den Spalten `minmax(0, 1.7fr) 96px 96px 92px minmax(0, 1.3fr) 76px` und Zeilen von mindestens 54 px.
 - **Übrige Seiten** (Impressum, Datenschutz, Installieren): eine Spalte von höchstens 640 px, Kopf 52 px, am PC 56 px, Innenabstand 16 px, am PC oben 32 px.
 
-Die üblichen Abstände sind 4, 8, 12, 16 und 24 px. Der seitliche Rand ist am Handy 12 px, am PC 20 px im Blatt und 24 px in Bögen.
+Die üblichen Abstände sind 4, 8, 12, 16 und 24 px. Der seitliche Rand ist am Handy 16 px, am PC 20 px im Blatt und 24 px in Bögen.
 
 ## Elevation & Depth
 
@@ -538,18 +550,18 @@ Rechte Winkel. Flächen, Leisten, Bögen und Video haben 0 px Radius, Bedienelem
 ### Ampel (Signature)
 Vier Stufen in fester Reihenfolge: Grün, Gelb, Orange, Rot. Es sind vier Knöpfe mit `aria-pressed`. Erneutes Tippen auf die gewählte Stufe hebt sie auf.
 - **Als Spalte** neben hoch gefilmtem Video und quer gehalten: Farbflächen ohne Wort. Der ganze Platz nimmt den Finger an, gezeichnet ist das Feld kleiner. Das gewählte Feld trägt den weißen Rahmen und einen Haken von 22 px. Sein Wort steht in der Titelzeile.
-- **Als Reihe** unter quer gefilmtem Video, ohne Video und am PC: Felder von 48 px, am PC 44 px, mit dem Namen der Stufe. Das gewählte trägt den Rahmen in Tinte und einen Haken von 18 px vor dem Namen. Am PC steht auf den übrigen Feldern ihre Taste, 1 bis 4. Unter 360 px Breite stehen die Namen mit 13px da und der Haken mit 15 px, damit „Orange“ mit Haken in sein Feld passt.
+- **Als Reihe** unter quer gefilmtem Video, ohne Video und am PC: Felder von 48 px, am PC 44 px, mit dem Namen der Stufe. Das gewählte trägt den Rahmen in Tinte und einen Haken von 18 px vor dem Namen. Am PC steht auf den übrigen Feldern ihre Taste, 1 bis 4. Unter 360 px Breite und bei großer Schrift steht der Haken über dem Namen, damit „Orange“ in sein Feld passt.
 - **Ziehen**: Man kann den Finger über die Ampel ziehen und auf der richtigen Stufe loslassen. Weiter als 56 px daneben ändert nichts.
 - Gedrückt schrumpft das Feld auf 96 %.
 
 ### Streifen
-Je gewähltes Merkmal ein Feld in seiner Farbe. Der Streifen zeigt den Stand und ist selbst kein Knopf; am Handy öffnet der ganze Kopf, in dem er steht, den Bogen „Inhalt“. Er ist im Kopf und in der Liste der Startseite 4 px hoch, in der Spalte am PC und bei „Weiter bei …“ 6 px, in der Tafel am PC 8 px. Das aktuelle Merkmal ist 4 px höher und, solange es offen ist, gedämpft grau.
+Je gewähltes Merkmal ein Feld in seiner Farbe. Der Streifen zeigt den Stand und ist selbst kein Knopf; am Handy öffnet der ganze Kopf, in dem er steht, den Bogen „Inhalt“. Er ist im Kopf 4 px hoch, in der Liste der Startseite, in der Spalte am PC und bei „Weiter bei …“ 6 px, in der Tafel am PC 8 px. Das aktuelle Merkmal ist 4 px höher und, solange es offen ist, gedämpft grau.
 
 ### Blatt
 Es trägt den Inhalt der Station. Hat es zwei Größen, zieht man es an der Titelzeile von der einen in die andere, oder man tippt auf den Kurztitel. Ein schneller Zug (über 0,3 px je ms) entscheidet nach seiner Richtung, ein langsamer nach der näheren Größe. Waagerecht gewischt wechselt das Merkmal: ab einem Viertel der Breite, oder schnell und ab 24 px. Am ersten und letzten Merkmal gibt das Blatt höchstens 12 % nach.
 
 ### Titelzeile
-Links das Zeichen für „Inhalt“ (44 px breit), dann der Kurztitel in ein oder zwei Zeilen, rechts die Stufe als Wort und, wenn das Blatt zwei Größen hat, ein Winkel. Nach einer Bewertung läuft an der unteren Kante 500 ms lang eine Linie von 2 px in Stahlblau, dann kommt das nächste offene Merkmal. Nach dem letzten steht hier „Alle Merkmale bewertet“ mit „Zum Fazit“.
+Links das Zeichen für „Inhalt“ (44 px breit), dann der Kurztitel in ein oder zwei Zeilen, rechts die Stufe als Wort und, wenn das Blatt zwei Größen hat, ein Winkel. Nach einer Bewertung läuft an der unteren Kante 500 ms lang eine Linie von 2 px in Stahlblau, dann kommt das nächste offene Merkmal. Im Menü lässt sich das abschalten („Nach der Ampel weiter“: „Von selbst“ oder „Mit Tipp“). Nach dem letzten steht hier „Alle Merkmale bewertet“ mit „Zum Fazit“.
 
 ### Zeitleiste
 Die Knöpfe für Bild zurück und Bild vor sind 40 px breit, am PC 60 px. Die Spur ist 4 px hoch, der gespielte Teil Stahlblau, die Marke 4 × 18 px in Tinte. Über der Spur steht je Standbild ein Strich von 2 × 6 px. Rechts steht die Zeit in Mono.
@@ -558,7 +570,7 @@ Die Knöpfe für Bild zurück und Bild vor sind 40 px breit, am PC 60 px. Die Sp
 Am Handy liegen fünf gleich breite Felder nebeneinander: voriges Merkmal, Zeitlupe, Abspielen, Standbild, nächstes Merkmal. Unter Zeitlupe und Standbild steht ihr Name. An den Enden der Station führen die Pfeile in die nächste Station und nennen sie. Die gedrückte Zeitlupe ist Stahlblau auf Stahlblau-Tönung. Am PC sind es Abspielen, Zeitlupe und Standbild, jeweils mit Taste. Quer gehalten liegen die Werkzeuge auf der Videofläche in deren Farben. Beim Drücken schrumpft nur das Symbol, auf 88 %.
 
 ### Knöpfe
-Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px. Innenabstand 18 px, Radius 2 px.
+Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px, sein Treffer 56 px. Innenabstand 18 px, Radius 2 px.
 - **Kupfer** (`marke`): Fläche Kupfer mit Fase. Unter der Maus Helligkeit 1,08.
 - **Tinte** (`tinte`): Fläche Tinte. Unter der Maus die Farbe des Texts.
 - **Leise** (`leise`): Grund Blatt, 1 px Kante. Unter der Maus Kante Stahlblau.
@@ -572,25 +584,31 @@ Mindestens 44 px hoch, am PC mit Maus 32 px; der große Hauptknopf 48 px. Innena
 Ein Bogen fragt oder zeigt etwas über der Seite. Die Zurück-Geste und Esc schließen ihn.
 - **Am Handy** kommt er von unten, höchstens 640 px breit und 88 % hoch, mit einem Kopf von 48 px und Griff. Man schließt ihn, indem man den Kopf nach unten zieht (ab 80 px, mit Schwung ab 24 px), auf den Vorhang tippt oder das Kreuz nimmt.
 - **Am PC** steht er mittig, 520 px breit, höchstens 88 % der Höhe und 720 px hoch, mit 1 px Kante, Eckwinkeln, einem Kopf von 64 px und 24 px Rand.
-- Der Inhalt rollt innen, Kopf und Fuß bleiben stehen. Rückfragen nennen, was verloren geht und was bleibt. Links steht das Verb, das alles lässt, wie es ist („Behalten“), rechts die Tat, nie „Abbrechen“ und nie „OK“.
+- Der Inhalt rollt innen, Kopf und Fuß bleiben stehen. Der Hauptknopf eines Formulars steht im Fuß.
+- Ein Bogen fragt beim Schließen nie. Was man in „Neuer Report“ gewählt hat, steht beim nächsten Öffnen wieder da, ein angefangenes Feedback auch nach dem Neuladen.
+- Rückfragen nennen, was verloren geht und was bleibt. Links steht das Verb, das alles lässt, wie es ist („Behalten“), rechts die Tat, nie „Abbrechen“ und nie „OK“.
 - Mit offener Tastatur steht der Bogen auf ihr.
 
 ### Band
-Eine Zeile über dem Kopf für den Zustand des ganzen Reports: Änderungen oder das Video sind nicht gespeichert, oder der Report ist hier nur zu lesen. Es steht immer nur das wichtigste Band da. Grund Fläche tief, Haarlinie unten, Symbol 20 px, Text 13px/17px, rechts höchstens ein Textknopf von 40 px Höhe. Das Band ist mindestens 40 px hoch. Drei Bänder haben zwei Sätze und brauchen am Handy zwei Zeilen, damit sind sie 43 px hoch.
+Eine Zeile unter dem Kopf für den Zustand des ganzen Reports: Änderungen oder das Video sind nicht gespeichert, oder der Report ist hier nur zu lesen. Es steht immer nur das wichtigste Band da. Grund Fläche tief, Haarlinie unten, Symbol 20 px, Text 16px/21px, rechts höchstens ein Textknopf von 40 px Höhe. Das Band ist mindestens 40 px hoch, mit zwei Zeilen 50 px.
 
-Das Band der Testinstanz steht darüber: weiße Schrift auf Tinte, 13px mit 600, in beiden Schemata.
+Das Band der Testinstanz steht ganz oben: weiße Schrift auf Tinte, 14px mit 600, in beiden Schemata.
 
 ### Meldungen
 Sie stehen dort, wo sie hingehören, im Blatt oder im Bogen. Volle Kante von 1 px in der Farbe der Art, Symbol links, Radius 2 px, keine Tönung, kein Balken an der Seite. Hinweise in Stahlblau, sonst Erfolg, Warnung oder Fehler. Auch ein einzelner Satz steht in dieser Form. Nur was zu einem Feld oder einer Auswahl gehört, steht als roter Satz gleich darunter.
 
 ### Listen
 Zeilen mit Haarlinien, die ganze Zeile ist das Ziel, wird unter der Maus zur Fläche und antwortet auf den Finger mit dem Schleier.
-- **Merkmale**: Zeilen von 44 px, mit Maus 34 px. Links ein Farbfeld von 12 × 24 px, rechts die Stufe als Wort oder „offen“. Die aktuelle Zeile liegt auf Fläche tief.
+- **Maß**: Eine Zeile ist mindestens 48 px hoch, mit einer Nebenzeile 60 px, mit Maus 34 px. Links steht, was es ist, mit höchstens einer Nebenzeile, rechts der Wert, ganz außen das Richtungszeichen. In der Zeile steht kein Knopf.
+- **Reports**: Name, darunter Datum und Fahraufgabe, ohne Aufgabe die Disziplin. Rechts „11 von 17“ in Mono und darunter der Streifen, 104 px breit.
+- **Speicher**: Name und Datum, rechts die Größe des Videos. Die Zeile öffnet die Rückfrage „Video entfernen?“ als Bogen darüber. Über „Neuer Report“ nimmt die Rückfrage den Platz von „Speicher“ ein, damit nie drei Bögen übereinander liegen.
+- **Merkmale**: Zeilen wie oben. Links ein Farbfeld von 12 × 24 px, rechts die Stufe als Wort oder „offen“. Die aktuelle Zeile liegt auf Fläche tief.
 - **Merkmale wählen**: gleiche Höhe, Ankreuzfeld 20 px, gewählt Tinte mit Haken. Im Fuß stehen „Alle“, „Keines“ und „Fertig“.
-- **Rangfolge der Fehler**: Zeilen von mindestens 44 px mit Rang in Mono, Griff zum Ziehen, Text, einem Pfeil nach oben (nicht in Rang 1) und einem Minus zum Herausnehmen, beide 40 px breit. Das Minus ist das Gegenstück zum Plus in der Liste darüber. Die gezogene Zeile trägt 2 px Tinte, und die Ziffern zeigen schon beim Ziehen die neue Reihenfolge. Solange man zieht, ist das Wort „Hauptfehler“ in Rang 1 nicht zu sehen, sein Platz bleibt frei.
+- **Korrekturmaßnahmen**: Über den Feldern steht links die Menge („2 von 6“), rechts „Hinzufügen“ als Textknopf. Ohne Maßnahme sagt ein Satz, was hier stehen wird.
+- **Rangfolge der Fehler**: Zeilen von mindestens 48 px mit Rang in Mono, Griff zum Ziehen, Text, einem Pfeil nach oben (nicht in Rang 1) und einem Minus zum Herausnehmen, beide 40 px breit. Das Minus ist das Gegenstück zum Plus in der Liste darüber. Die gezogene Zeile trägt 2 px Tinte, und die Ziffern zeigen schon beim Ziehen die neue Reihenfolge. Solange man zieht, ist das Wort „Hauptfehler“ in Rang 1 nicht zu sehen, sein Platz bleibt frei.
 
 ### Eingaben
-- **Textfeld**: Grund Fläche, 1 px Kante, 2 px Radius, 44 px hoch, mit Maus 36 px, mehrzeilig mindestens 88 px. Der Feldname steht darüber. Bei einem Fehler wird die Kante rot und der Satz steht darunter. In einem Report, der nur zu lesen ist, bleiben Text und Haarlinie.
+- **Textfeld**: Grund Fläche, 1 px Kante, 2 px Radius, mindestens 44 px hoch, mit Maus 36 px, mehrzeilig mindestens 88 px. Der Feldname steht darüber. Bei einem Fehler wird die Kante rot und der Satz steht darunter. In einem Report, der nur zu lesen ist, bleiben Text und Haarlinie.
 - **Umschalter** (Disziplin, Hell und Dunkel): gleich breite Segmente mit gemeinsamer Kante, gewählt Tinte.
 - **Zähler**: Er erscheint ab 80 % der erlaubten Länge. Nur beim Hinweis steht er ab 500 von 600 Zeichen im Feldnamen: „Hinweis, noch 100 Zeichen“.
 
@@ -606,10 +624,10 @@ Zeilen und Textknöpfe zeigen am Ende, was sie öffnen, mit einem Symbol von 18 
 
 Knöpfe mit Kante oder Fläche tragen keines, ihr Wort sagt, was sie tun. In der Tafel am PC fehlt es, dort zeigt die Zeile unter der Maus, dass sie ein Ziel ist. Das „i“ öffnet immer eine Erklärung im Bogen.
 
-Das Kreuz schließt, einen Bogen oder den Report, und tut sonst nichts. Entfernen trägt den Papierkorb.
+Der Pfeil links oben führt eine Ebene höher, aus dem Report zur Startseite. Das Kreuz rechts oben schließt einen Bogen und tut sonst nichts. Tooltips gibt es nicht, auch nicht am PC. Entfernen trägt den Papierkorb.
 
 ### Rückgängig
-Was man entfernt und zurückholen kann, hinterlässt an seinem Platz einen Satz in gedämpfter Schrift (14px) und „Rückgängig“ als Textknopf (600, Stahlblau als Schrift). Der Platz bleibt so hoch, wie er war, damit nichts verrutscht. Beides geht mit der nächsten Handlung, nicht nach einer Zeit. So ist es bei Standbildern und Korrekturmaßnahmen.
+Was man entfernt und zurückholen kann, hinterlässt an seinem Platz einen Satz in gedämpfter Schrift (16px) und „Rückgängig“ als Textknopf (600, Stahlblau als Schrift). Der Platz bleibt so hoch, wie er war, damit nichts verrutscht. Alles Entfernte hat seine eigene Zeile, auch wenn mehreres nacheinander geht. Sie bleibt, bis man die Station oder das Merkmal verlässt oder etwas anderes ändert, nicht nur eine Zeit lang; weiteres Entfernen beendet sie nicht. So ist es bei Standbildern und Korrekturmaßnahmen.
 
 ### Standbild bearbeiten
 Ein Bogen über das ganze Fenster, am PC höchstens 1160 × 820 px. Das Bild steht auf der Videofläche mit 12 px Luft ringsum, darunter die Bedienung; ist mehr Breite als Höhe da, steht sie rechts, 208 bis 300 px breit. Von oben: ein Satz, was der Finger gerade tut, der Regler für die Vergrößerung (wie die Zeitleiste, mit dem Wert in Mono) mit Rückgängig und Löschen, vier Werkzeuge mit Namen, das gewählte in Stahlblau auf `pulse-weak`, und am unteren Rand „Übernehmen“ in Tinte. Markierungen haben eine Farbe, 0,4 % der langen Kante Strichbreite und keinen Rand; die Griffe der gewählten sind weiße Quadrate von 11 px mit magentafarbener Kante. Den Ablauf regelt Spec 3 (`docs/superpowers/specs/2026-12-27-standbild-bearbeiten.md`).
@@ -639,11 +657,13 @@ Bewegung zeigt, woher etwas kommt und wohin es geht.
 | Zeit | Token | wofür |
 |---|---|---|
 | 100 ms | `--dur-druck` | Drücken eines Knopfs |
-| 160 ms | `--dur-ampel` | Einrasten der Ampel, Nachrücken der Ränge, Bögen am PC, Schleier |
-| 220 ms | `--dur-merkmal` | Wechsel des Merkmals |
-| 260 ms | `--dur-blatt` | Größe des Blatts, Bögen am Handy |
+| 160 ms | `--dur-zustand` | Einrasten der Ampel, Nachrücken der Ränge, Schleier |
+| 200 ms | `--dur-abgang` | ein Bogen geht |
+| 280 ms | `--dur-auftritt` | ein Bogen kommt, Wechsel von Seite und Merkmal, Größe des Blatts |
 
 Wege laufen mit der Kurve `cubic-bezier(0.16, 1, 0.3, 1)` und nur über `transform`, nie über Größe oder Abstand. Unter dem Finger folgen Blatt und Bogen ohne Verzögerung.
+
+Eine Seite, die tiefer liegt, gleitet von rechts herein, der Rückweg von links; der Kopf steht dabei still. Die vier Stationen wechseln an Ort und Stelle, weil die eine seitliche Reihe den Merkmalen gehört. Beim Zurückkommen steht jeder Ort, wie man ihn verlassen hat: die Liste der Startseite, jede Hälfte einer Station und die Rechtstexte.
 
 Zeiten und Wege der Bedienung:
 - **500 ms** von der Bewertung bis zum nächsten offenen Merkmal. Eine Korrektur in dieser Zeit startet sie neu.
@@ -662,7 +682,7 @@ Bei `prefers-reduced-motion: reduce` sind alle Übergänge und Animationen aus. 
 |---|---|---|
 | Ampel, Werkzeuge, Knöpfe, Zeilen | mindestens 44 px | mindestens 32 px |
 | Nebenrollen, etwa Entfernen, Zeitleiste, Textknöpfe | mindestens 40 px | mindestens 32 px |
-| großer Hauptknopf | 48 px | 48 px |
+| großer Hauptknopf | 56 px, gezeichnet 48 px | 56 px, gezeichnet 48 px |
 
 „PC mit Maus“ heißt: ein Fenster ab 900 × 500 px und ein genauer Zeiger. Ein Tablet oder Laptop, den man mit dem Finger bedient, behält die Maße des Handys. In einem niedrigen Fenster quer sind auch die Werkzeuge nur 40 px hoch.
 
@@ -678,6 +698,7 @@ Bei `prefers-reduced-motion: reduce` sind alle Übergänge und Animationen aus. 
 - **Do** gib allem, was auf der Videofläche liegt, deren Farben und `data-footage`.
 - **Do** lass `lage.ts` rechnen, wo etwas steht, statt es im Baustein zu verschieben.
 - **Do** gib jeder Geste einen Weg ohne Geste.
+- **Do** schreib Schriftgrößen und Zeilenhöhen in `rem` und prüfe jede Ansicht bei 320 px mit doppelter Schrift.
 
 ### Don't:
 - **Don't** setze Kupfer in „Bewerten“ oder auf mehr als einen Knopf je Seite.

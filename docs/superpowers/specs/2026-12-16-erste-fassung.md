@@ -686,7 +686,7 @@ Die Instanz von 3K hat genau eine Testinstanz unter `test.coachreport.3k-digital
 
 Der Wert „Testinstanz“ schaltet ein:
 
-- ein schmales, festes Band oben auf jeder Seite, auch auf der Installationsseite: „Testinstanz · Reports hier sind nur zum Ausprobieren“, dunkelneutral,
+- ein schmales, festes Band oben auf jeder Seite, auch auf der Installationsseite: „Testinstanz · Reports nur zum Ausprobieren“, dunkelneutral,
 - „Test ·“ vor dem Seitentitel,
 - im Manifest den Namen „Coachreport Test“, kurz „CR Test“,
 - den zweiten Satz Symbole (13.2) samt Favicon und `apple-touch-icon`,

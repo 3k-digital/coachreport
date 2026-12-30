@@ -17,6 +17,6 @@ Rund zehn Minuten auf dem iPhone, dazu eine Pause von fünf Minuten. Schreib je 
 | 7. Oben auf „Bewerten“ tippen, „Teilen“ wählen, „PDF weitergeben“. | |
 | 8. Flugmodus an, die App wegwischen und neu öffnen. | |
 | 9. Den Report öffnen, oben auf „Bewerten“ tippen, wieder „Teilen“ wählen, „Report-Datei weitergeben“. | |
-| 10. Mit dem Kreuz oben links zur Startseite gehen und dort im Menü „Dunkel“ und „Hell“ wählen. | |
+| 10. Mit dem Pfeil oben links zur Startseite gehen und dort im Menü „Dunkel“ und „Hell“ wählen. | |
 
 Danach Flugmodus wieder aus.

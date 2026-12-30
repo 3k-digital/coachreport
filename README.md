@@ -77,7 +77,7 @@ Browser:
 - **Noch nicht vollständig geprüft:** iPhone mit iOS 26 oder neuer (Safari und Chrome), Mac (Safari). Auf einem iPhone lief vor Version 1.0.0 nur ein kurzer Test von Speicher und Video in Safari, am Mac noch keiner.
 - **Sollte laufen:** iOS 17 und 18; Chrome und Edge ab 109 auf Android und am PC.
 
-Die Oberfläche ist seit Version 1.1.0 neu. Auf dem iPhone und am Mac ist sie noch nicht geprüft.
+Die Oberfläche ist seit Version 1.1.0 neu und danach noch einmal geändert. Auf dem iPhone und am Mac ist sie noch nicht geprüft.
 
 Die Prüfblätter liegen unter `docs/pruefblatt.md` (vor jeder Veröffentlichung) und `docs/pruefblatt-kurz.md` (zum Durchklicken auf dem iPhone).
 
@@ -90,6 +90,21 @@ Fehler und Wünsche gern als Issue auf GitHub, auf Deutsch oder Englisch. Eine A
 ## Aufbau des Repos
 
 Unter `.scratch/` und `docs/` liegen Planungsnotizen und Entscheidungen, `CLAUDE.md` ist für die Arbeit mit einem KI-Assistenten da.
+
+### Bedienung
+
+Coachreport folgt der 3K Interaction Grammar 1.4, den Regeln von 3K dafür, wie sich eine App bedient und ihre Inhalte ordnet. Das Aussehen steht in `DESIGN.md`. Die Ampel als Schiene neben dem Video ist die eine Bedienung, die es nur hier gibt.
+
+Bewusste Abweichungen:
+
+- **Video neben dem Blatt am PC (LAY-1):** Ab 900 × 500 px stehen Video und Eingaben nebeneinander statt in einer Spalte, weil man beim Bewerten beides zugleich braucht.
+- **Keine Zeitgruppen am PC (LAY-10):** Die Tafel der Reports hat dort eine Spalte mit dem Datum.
+- **„Installieren“ steht nur im Menü (ABL-8):** Auf der Startseite liegen am Daumen schon „Weiter bei …“ und „Neuer Report“.
+- **Rangfolge der Fehler (LAY-9):** Eine Zeile hat dort Griff, „nach oben“ und Minus, weil sich die Reihenfolge auch ohne Ziehen ändern lassen muss. Die Grammatik kennt den Fall noch nicht.
+- **Wörter in der Werkzeugleiste (LAY-16):** Sie haben 11 px und wachsen nicht mit, wie Namen in einer Leiste. Fünf Felder passen sonst nicht nebeneinander. Aus demselben Grund wachsen die Namen auf der Ampel nur, bis ihr Feld voll ist.
+- **Feedback ohne Antwort (RUECK-13):** Die App sagt, dass die Ankunft unklar ist. „Nachsehen“ kann sie nicht anbieten, weil der Dienst einen Text nicht wiedererkennt.
+
+Querformat und Videobühne regelt die Grammatik nicht.
 
 ### Bekannte Grenzen
 
@@ -104,6 +119,7 @@ Unter `.scratch/` und `docs/` liegen Planungsnotizen und Entscheidungen, `CLAUDE
 - Auf dem iPhone gibt es „Stattdessen speichern“ vorerst nicht, Report-Datei und PDF gehen dort nur über „Teilen“.
 - Auf Android war im Teilen-Menü kein Mail-Programm als Ziel zu finden, nur Messenger und Quick Share. Mit dem Auge geprüft ist das noch nicht.
 - Samsung Internet dunkelt die App selbst ab, wenn das Handy im dunklen Schema läuft. Der Browser meldet der App dann ein helles Gerät, deshalb zeigt sie ihr eigenes dunkles Schema nicht, und auch die Wahl „Dunkel“ im Menü hilft nicht. Die Farben der Ampel werden trüb und sind schlechter zu unterscheiden; Video, Standbilder und PDF bleiben, wie sie sind. Abhilfe: in den Einstellungen von Samsung Internet den dunklen Modus für Websites abstellen oder Chrome nehmen.
+- Ob Samsung Internet und der Browser auf dem iPhone die eingestellte Schriftgröße an die App weitergeben, ist nicht geprüft.
 - Samsung Internet teilt kein PDF. Die App bietet dort gleich „Speichern“ an. Die Report-Datei lässt sich teilen, das Teilen-Menü zeigt aber einen anderen Dateinamen.
 - Am PC gewähren Chrome und Edge im Tab den dauerhaften Speicher zunächst nicht.
 - Eine App liest keine Report-Datei mit höherer Formatnummer als ihrer eigenen.

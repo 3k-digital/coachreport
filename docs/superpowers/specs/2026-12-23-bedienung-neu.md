@@ -472,6 +472,26 @@ Beim Abgleich mit der App sind Stellen aufgefallen, die der Entwurf offen lässt
 | Nachtrag, Spec 1, 4.5, 5.2 und 5.3: Was sich nicht speichern lässt, meldet die App wie bei vollem Speicher | nur wenn er wirklich voll ist; sonst „Neu laden“ im Band und „Noch einmal versuchen“ beim Video | 11.1 |
 | Nachtrag nach 1.2.0, Spec 1, 5.3, 6.1 und 8.4: Rückfragen mit „Abbrechen“, „Entfernen“ vor „Behalten“ | links ein Verb, das alles lässt, rechts die Tat | 8.3 |
 
+### Nachtrag nach 1.3.0: Interaction Grammar 1.4
+
+Wo Spec 1 bis 3 oder ein früherer Nachtrag etwas anderes sagen, gilt diese Tabelle. Maße stehen in `DESIGN.md`, die begründeten Abweichungen in der README unter „Bedienung“.
+
+| Bisher | Gilt jetzt | Abschnitt |
+|---|---|---|
+| „Rückgängig“ nur für das zuletzt Entfernte, bis zur nächsten Handlung | eine Zeile für alles Entfernte, bis man Station oder Merkmal verlässt oder etwas anderes ändert | 6.3, 6.6 |
+| Liste, Stationen und Rechtstexte beginnen beim Zurückkommen oben, eine Station mit ihrer ersten Hälfte | alles steht, wie man es verlassen hat; auf der Startseite hat die Zeile den Fokus, durch die man ging | 5.1, 6.1 |
+| Wer „Neuer Report“ schließt, hinterlässt nichts | Disziplin und Auswahl bleiben, bis ein Report daraus wird; einen Report gibt es weiterhin erst mit Video oder „Ohne Video beginnen“ | 5.3 |
+| Ein angefangenes Feedback bleibt, solange die App offen ist | es bleibt auf dem Gerät, bis es gesendet ist; ohne Antwort sagt die App, dass die Ankunft unklar ist | Spec 1, 11.2 |
+| Reportzeile mit Disziplin, Speicher und Katalog | eine Nebenzeile mit Datum und Fahraufgabe; ein anderer Katalog steht im Inhaltsbogen; ab neun Reports Überschriften nach Zeit | 5.1 |
+| Rückfrage in der Zeile von „Speicher“ | eigener Bogen darüber | 8.3 |
+| Kreuz im Kopf des Reports | Pfeil | 3.3 |
+| „Korrekturmaßnahme hinzufügen“ als Knopf unter der Liste | „Hinzufügen“ in der Überschrift | 6.6 |
+| Band über dem Kopf | Band unter dem Kopf | 11.1 |
+| Schriftgrößen in px, 15 px in Feldern mit Maus | Schrift folgt der Einstellung des Handys, Felder überall mindestens 16 px | 3.2 |
+| Zeiten 160, 220 und 260 ms | 160 ms Zustand, 200 ms Abgang, 280 ms Auftritt; Seiten gleiten von der Seite herein | 12 |
+| Das nächste Merkmal folgt immer von selbst | im Menü abschaltbar | 5.2, 7.2 |
+| Tooltips am PC | keine | 7.5 |
+
 Die Grenze zu den Kürzeln aus einem Buchstaben (Spec 1, 19.3) gilt weiter und umfasst jetzt auch H und die Ziffern.
 
 ## 15. Umbau in Lieferungen
