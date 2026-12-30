@@ -73,9 +73,9 @@ test.describe('with a finger', () => {
 	});
 });
 
-test('text fields have 15 px with a mouse', async ({ page }) => {
+test('text fields have 16 px with a mouse too', async ({ page }) => {
 	await openApp(page, BAUSTEINE);
-	for (const field of fields(page)) await expect(field).toHaveCSS('font-size', '15px');
+	for (const field of fields(page)) await expect(field).toHaveCSS('font-size', '16px');
 });
 
 test('tap targets with a mouse are 32 px in the wide layout, 44 and 40 px below it', async ({ page }) => {
@@ -88,7 +88,7 @@ test('tap targets with a mouse are 32 px in the wide layout, 44 and 40 px below 
 
 test('test band on every page and the band while the storage is full', async ({ page }) => {
 	await openApp(page);
-	await expect(page.getByText('Testinstanz · Reports hier sind nur zum Ausprobieren')).toBeVisible();
+	await expect(page.getByText('Testinstanz · Reports nur zum Ausprobieren')).toBeVisible();
 	const full = page.getByRole('alert').filter({ hasText: 'Änderungen werden nicht gespeichert.' });
 	await expect(full).toBeHidden();
 

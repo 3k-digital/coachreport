@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { ReportData } from '../../src/lib/format/types.ts';
 import {
+	removeInStorage,
 	band,
 	chooseVideo,
 	dropFile,
@@ -1391,8 +1392,7 @@ test.describe('the states of a report in one band (spec 2, 11.1)', () => {
 		await band(page).getByRole('button', { name: 'Ansehen' }).click();
 		await message(page).getByRole('button', { name: 'Speicher freigeben' }).click();
 		const storage = page.getByRole('dialog', { name: 'Speicher' });
-		await storage.getByRole('button', { name: 'Video entfernen' }).click();
-		await storage.getByRole('button', { name: 'Entfernen' }).press('Enter');
+		await removeInStorage(page);
 		await expect.poll(() => saved(page)).toBe('hoch-2s.mp4');
 		await storage.getByRole('button', { name: 'Schließen' }).click();
 		await newOneTaken(page);
@@ -1533,11 +1533,11 @@ test.describe('the video in every station (spec 2, 6.2, 11.2)', () => {
 				if (file) await expect(stage(page).getByText(file, { exact: true })).toBeVisible();
 				await expect(stage(page).getByRole('button', { name: 'Video wählen' })).toBeInViewport({ ratio: 1 });
 				await expect(page.locator('video')).toHaveCount(0);
-				// On the phone the surface is 52 px high; the two lines stay inside, whatever the file is called.
+				// On the phone the surface is 60 px high; the two lines stay inside, whatever the file is called.
 				if (width >= 900) return;
 				const [head, text] = [(await page.getByRole('banner').boundingBox())!, (await stage(page).getByRole('paragraph').boundingBox())!];
 				expect(text.y).toBeGreaterThanOrEqual(head.y + head.height);
-				expect(text.y + text.height).toBeLessThanOrEqual(head.y + head.height + 52);
+				expect(text.y + text.height).toBeLessThanOrEqual(head.y + head.height + 60);
 			};
 			await openStation(page, 'bewerten', { id: crypto.randomUUID() });
 			await says('Kein Video');

@@ -77,13 +77,13 @@
 		justify-content: center;
 		gap: 8px;
 		min-height: var(--ziel);
-		padding: 0 18px;
+		padding: 4px 18px;
 		border: 1px solid transparent;
 		border-radius: var(--radius-micro);
 		background: transparent;
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 15px;
+		font-size: 1rem;
 		letter-spacing: 0.01em;
 		line-height: 1.15;
 		text-decoration: none;
@@ -109,8 +109,14 @@
 	.gross {
 		min-height: 48px;
 		font-weight: 700;
-		font-size: 16px;
+		font-size: 1rem;
 		letter-spacing: normal;
+	}
+	/* Drawn 48 px high, taken 56 px high (DESIGN.md › Zielgrößen). */
+	.gross::after {
+		content: '';
+		position: absolute;
+		inset: -5px 0;
 	}
 	.symbol {
 		width: var(--ziel);

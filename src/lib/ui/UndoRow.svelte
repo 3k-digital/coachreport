@@ -39,9 +39,9 @@
 		align-items: center;
 		column-gap: 12px;
 		margin: 0;
-		scroll-margin-block: 12px;
-		font-size: 14px;
-		line-height: 20px;
+		scroll-margin-block: 4px;
+		font-size: 1rem;
+		line-height: 1.25rem;
 		color: var(--color-text-muted);
 	}
 	button {

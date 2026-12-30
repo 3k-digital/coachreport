@@ -174,11 +174,11 @@
 				<span class="text" id="{id}-{n}">{#if n === 0}<b style:visibility={zug ? 'hidden' : undefined}>Hauptfehler</b>{/if}{fault(merkmal)}</span>
 				{#if !frame.nurLesen}
 					{#if n > 0}
-						<button type="button" aria-label="Einen Rang nach oben" title="Einen Rang nach oben" aria-describedby="{id}-{n}" onclick={(event) => up(n, event)}
+						<button type="button" aria-label="Einen Rang nach oben" aria-describedby="{id}-{n}" onclick={(event) => up(n, event)}
 							><Icon name="hoch" size={18} /></button
 						>
 					{/if}
-					<button type="button" aria-label="Aus der Rangfolge nehmen" title="Aus der Rangfolge nehmen" aria-describedby="{id}-{n}" onclick={(event) => out(n, event)}
+					<button type="button" aria-label="Aus der Rangfolge nehmen" aria-describedby="{id}-{n}" onclick={(event) => out(n, event)}
 						><Icon name="minus" size={18} /></button
 					>
 				{/if}
@@ -220,11 +220,11 @@
 	}
 	.leer {
 		margin: auto 0;
-		padding: 12px var(--innen, 12px);
+		padding: 12px var(--innen, 16px);
 	}
 	p {
 		margin: 0;
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
@@ -241,7 +241,8 @@
 		position: relative;
 		display: flex;
 		align-items: center;
-		min-height: 44px;
+		min-height: 48px;
+		padding-right: 6px;
 		background: var(--color-surface);
 	}
 	li + li {
@@ -256,10 +257,10 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		width: 48px;
-		padding-left: 12px;
+		width: calc(1rem + 36px);
+		padding-left: 16px;
 		font-family: var(--font-mono);
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 700;
 		line-height: 1;
 		color: var(--color-text-strong);
@@ -278,14 +279,14 @@
 		min-width: 0;
 		padding: 5px 4px 5px 0;
 		overflow-wrap: anywhere;
-		font-size: 13px;
-		line-height: 17px;
+		font-size: 1rem;
+		line-height: 1.3125rem;
 		color: var(--color-text-strong);
 	}
 	b {
 		display: block;
-		font-size: 12px;
-		line-height: 15px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	.frei,
@@ -293,7 +294,7 @@
 		color: var(--color-text-faint);
 	}
 	.frei {
-		font-size: 14px;
+		font-size: 1rem;
 	}
 	button {
 		flex: none;
@@ -316,7 +317,7 @@
 		gap: 6px;
 		width: auto;
 		min-height: var(--ziel-klein);
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -347,10 +348,6 @@
 		.griff {
 			width: 56px;
 			padding-left: 20px;
-		}
-		.text {
-			font-size: 14px;
-			line-height: 19px;
 		}
 	}
 	@media (hover: hover) {

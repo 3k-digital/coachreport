@@ -92,7 +92,7 @@ test('a removed still can be brought back at its place until something else chan
 
 	await remove('0,50').click();
 	await expect(thumbs).toHaveCount(1);
-	await expect(page.getByRole('listitem').filter({ hasText: 'Standbild 0,50 entfernt.' })).toBeVisible();
+	await expect(page.getByRole('listitem').filter({ hasText: 'Standbild entfernt.' })).toBeVisible();
 	expect(await records()).toEqual(before.slice(1));
 	// At its place, and the other still stays where it was.
 	const offer = await box(undo);

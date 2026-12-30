@@ -96,11 +96,11 @@
 	/* List and foot reach the edges of the sheet, over the padding of its parts. */
 	.auswahl,
 	.fertig {
-		--innen: 12px;
+		--innen: 16px;
 		margin: -4px calc(-1 * var(--innen)) 0;
 	}
 	.auswahl {
-		margin-bottom: -12px;
+		margin-bottom: -16px;
 	}
 	/* The count stays in sight while the list scrolls. */
 	.zahl {
@@ -109,12 +109,12 @@
 		z-index: 1;
 		display: flex;
 		align-items: center;
-		height: 44px;
+		min-height: 44px;
 		margin: 0;
 		padding: 0 var(--innen);
 		border-bottom: 1px solid var(--color-border-soft);
 		background: var(--color-ground);
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
 	}
@@ -134,10 +134,10 @@
 		display: flex;
 		align-items: center;
 		gap: 12px;
-		min-height: 44px;
+		min-height: 48px;
 		padding: 6px var(--innen);
-		font-size: 15px;
-		line-height: 19px;
+		font-size: 1rem;
+		line-height: 1.3125rem;
 		cursor: pointer;
 	}
 	.kasten {
@@ -180,7 +180,7 @@
 		color: var(--color-text);
 	}
 	.stufe {
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 700;
 		color: var(--color-text-strong);
 	}
@@ -197,11 +197,19 @@
 		padding: 8px var(--innen) 0;
 		border-top: 1px solid var(--color-border-soft);
 	}
+	@container (max-width: 17rem) {
+		.fertig {
+			grid-template-columns: 1fr 1fr;
+		}
+		.fertig > :global(:last-child) {
+			grid-column: 1 / -1;
+		}
+	}
 	/* As the pair of quiet buttons in „Neuer Report“. */
 	.fertig > :global(.knopf) {
 		min-height: max(36px, var(--ziel));
 		padding: 0 8px;
-		font-size: 14px;
+		font-size: 1rem;
 		font-weight: 700;
 		letter-spacing: normal;
 	}
@@ -217,8 +225,6 @@
 		label {
 			min-height: 34px;
 			padding-block: 5px;
-			font-size: 14px;
-			line-height: 18px;
 		}
 	}
 	@media (hover: hover) {

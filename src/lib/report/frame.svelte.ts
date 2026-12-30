@@ -147,7 +147,7 @@ export class ReportFrame {
 
 	/** As `schreibt`, and a moment longer: what goes with it must not move a button away before its click. */
 	#feld = $state(false);
-	#flaeche = $state.raw({ breite: 0, hoehe: 0, volleHoehe: 0, kopf: 0, rand: { rechts: 0, unten: 0, links: 0 } });
+	#flaeche = $state.raw({ breite: 0, hoehe: 0, volleHoehe: 0, kopf: 0, schrift: 1, rand: { rechts: 0, unten: 0, links: 0 } });
 	/** A field is written in and the area is low, in every layout; on a PC the window may just have been made lower. */
 	readonly tastaturOffen = $derived(this.#feld && this.#flaeche.hoehe < TASTATUR * this.#flaeche.volleHoehe);
 
@@ -174,6 +174,8 @@ export class ReportFrame {
 	/** What an automatic advance belongs to. */
 	readonly #zusammenhang = $derived([this.pc, this.station, this.report?.disziplin, ...this.liste.map((m) => m.id)].join());
 	readonly tastatur = $derived(this.anordnung === 'handy' && this.tastaturOffen);
+	/** Set by the title line, which measures it (TitleLine.svelte). */
+	titelzeile = $state(0);
 	readonly #breite = $derived(this.#flaeche.breite);
 	readonly gemessen = $derived(this.#breite > 0);
 	readonly lage = $derived.by<Lage>(() => {
@@ -186,7 +188,8 @@ export class ReportFrame {
 			haelfte: this.haelfte,
 			video: !vorhanden ? 'ohne' : ratio < 1 ? 'hoch' : 'quer',
 			ratio,
-			tastatur: this.tastatur
+			tastatur: this.tastatur,
+			titelzeile: this.titelzeile
 		});
 	});
 	/** The sheet has two sizes; an open keyboard only hides the small one. */
@@ -234,7 +237,9 @@ export class ReportFrame {
 		});
 
 		$effect.pre(() => {
-			if (this.report && !(this.player.vorhanden && !this.player.breite)) this.steht = true;
+			// The title line on the phone is as high as its longest title, which it measures first.
+			const titel = this.anordnung !== 'handy' || this.titelzeile > 0;
+			if (this.report && titel && !(this.player.vorhanden && !this.player.breite)) this.steht = true;
 		});
 		$effect(() => {
 			if (!this.player.vorhanden) return;
@@ -611,6 +616,7 @@ export class ReportFrame {
 				// The keyboard changes only the height.
 				volleHoehe: breite === before.breite ? Math.max(before.volleHoehe, hoehe) : hoehe,
 				kopf: head.offsetHeight,
+				schrift: (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16,
 				rand: { rechts: parseFloat(paddingRight), unten: parseFloat(paddingBottom), links: parseFloat(paddingLeft) }
 			};
 		};

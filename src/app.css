@@ -52,32 +52,32 @@
 	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
 	--text-*: initial;
-	--text-title: 25px;
+	--text-title: 1.5625rem;
 	--text-title--line-height: 1.15;
 	--text-title--letter-spacing: -0.02em;
 	--text-title--font-weight: 500;
-	--text-wortmarke: 20px;
+	--text-wortmarke: 1.25rem;
 	--text-wortmarke--letter-spacing: -0.01em;
 	--text-wortmarke--font-weight: 600;
-	--text-kurz: 18px;
+	--text-kurz: 1.125rem;
 	--text-kurz--line-height: 1.3;
 	--text-kurz--font-weight: 650;
-	--text-item: 16px;
+	--text-item: 1rem;
 	--text-item--line-height: 1.35;
 	--text-item--font-weight: 600;
-	--text-body: 16px;
+	--text-body: 1rem;
 	--text-body--line-height: 1.5;
-	--text-klein: 15px;
+	--text-klein: 1rem;
 	--text-klein--line-height: 1.45;
-	--text-knopf: 15px;
+	--text-knopf: 1rem;
 	--text-knopf--line-height: 1.15;
 	--text-knopf--letter-spacing: 0.01em;
 	--text-knopf--font-weight: 500;
-	--text-label: 12px;
+	--text-label: 0.875rem;
 	--text-label--line-height: 1.3;
 	--text-label--letter-spacing: 0.14em;
 	--text-label--font-weight: 500;
-	--text-meta: 12px;
+	--text-meta: 0.875rem;
 	--text-meta--letter-spacing: 0.04em;
 
 	--radius-*: initial;
@@ -87,8 +87,6 @@
 	/* Smallest tap targets (spec 2, 3.2): traffic light, tool bar and main button, then everything else. */
 	--ziel: 44px;
 	--ziel-klein: 40px;
-	/* Font size of input fields; larger for the finger, see below. */
-	--feld: 15px;
 	--fase: 8px;
 	/* Press, snap of the traffic light, change of feature, sheets (spec 2, 12). */
 	--dur-druck: 100ms;
@@ -154,12 +152,6 @@
 		--fokus: var(--color-footage-focus);
 		--druck: color-mix(in srgb, var(--color-weiss) 16%, transparent);
 	}
-	/* Safari on iPhone and iPad zooms the page on a field below 16 px (spec 2, 3.2). */
-	@media (pointer: coarse) {
-		:root {
-			--feld: 16px;
-		}
-	}
 	/* The PC with a mouse; a tablet or touch laptop keeps the sizes of the phone (spec 2, 3.2). */
 	@media (min-width: 900px) and (min-height: 500px) and (pointer: fine) {
 		:root {
@@ -198,11 +190,11 @@
 	body {
 		height: 100%;
 	}
+	/* No font size here: 1rem is what the user has set at his device (app.html). */
 	html {
 		background: var(--color-page);
 		color: var(--color-text);
 		font-family: var(--font-body);
-		font-size: 16px;
 		line-height: 1.5;
 		-webkit-text-size-adjust: 100%;
 		/* Dragging down does not reload the page (spec 2, 7.4). */
@@ -268,20 +260,20 @@
 	.title {
 		font-family: var(--font-display);
 		font-weight: 500;
-		font-size: 25px;
+		font-size: 1.5625rem;
 		line-height: 1.15;
 		letter-spacing: -0.02em;
 		color: var(--color-text-strong);
 	}
 	.item {
 		font-weight: 600;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1.35;
 		color: var(--color-text-strong);
 	}
 	.meta {
 		font-family: var(--font-mono);
-		font-size: 12px;
+		font-size: 0.875rem;
 		letter-spacing: 0.04em;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text-faint);
@@ -290,7 +282,7 @@
 		color: var(--color-text-muted);
 	}
 	.klein {
-		font-size: 15px;
+		font-size: 1rem;
 		line-height: 1.45;
 	}
 	/* A level of the traffic light: its colour and what stands on it, the same in both schemes (spec 2, 4.1). */
@@ -327,22 +319,23 @@
 	}
 	/* The name of an input field, and of a choice that stands among fields. */
 	.feldname {
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
-		line-height: 16px;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	/* A field for text or a date. Disabled it shows its text like any other (spec 1, 4.8). */
 	.textfeld {
 		width: 100%;
 		min-width: 0;
-		height: max(36px, var(--ziel));
+		min-height: max(36px, var(--ziel));
 		padding: 0 10px;
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-micro);
 		background: var(--color-surface);
 		color: var(--color-text-strong);
-		font-size: var(--feld);
+		/* Below 16 px Safari on iPhone and iPad zooms the page (spec 2, 3.2). */
+		font-size: max(16px, 1rem);
 		line-height: 1.5;
 	}
 	.textfeld::placeholder {
@@ -395,7 +388,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 12px;
-		padding: 12px;
+		padding: 12px 16px;
 		@variant breit {
 			padding: 16px 20px;
 		}
@@ -407,8 +400,8 @@
 		margin: 0;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 18px;
-		line-height: 22px;
+		font-size: 1.125rem;
+		line-height: 1.375rem;
 		color: var(--color-text-strong);
 	}
 	/* The cap of a key, only in the PC layout; faint while a text field has the focus. */

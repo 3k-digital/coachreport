@@ -44,7 +44,7 @@
 <style>
 	p {
 		margin: 0;
-		font-size: 15px;
+		font-size: 1rem;
 		line-height: 1.45;
 	}
 </style>

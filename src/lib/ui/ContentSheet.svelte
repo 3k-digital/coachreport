@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
+	import katalog from 'virtual:katalog';
 	import { feelDone } from '#lib/app/haptics.svelte.ts';
 	import { closeSheet, followLink, goStart, openSheet, sheets, stackSheet } from '#lib/app/nav.svelte.ts';
 	import { mergeSelection } from '#lib/report/choice.ts';
@@ -123,6 +124,9 @@
 			<div class="rollt" bind:this={rollt}>
 				<FeatureList liste={frame.liste} aktuell={frame.merkmal} onselect={toFeature} />
 				<div class="schluss">
+					{#if report.katalog.name !== katalog.name || report.katalog.version !== katalog.version}
+						<p>Katalog „{report.katalog.name}“, Version {report.katalog.version}</p>
+					{/if}
 					<button type="button" onclick={goStart}>Zur Startseite<Icon name="winkel" size={18} /></button>
 					{#if !frame.nurLesen}<button type="button" class="weg" onclick={() => openSheet('loeschen')}>Report löschen<Icon name="bogen" size={18} /></button>{/if}
 					<nav aria-label="Rechtliches">
@@ -147,11 +151,11 @@
 <style>
 	/* Everything reaches the edges of the sheet, over the padding of its content; only the list rolls. */
 	.inhalt {
-		--innen: 12px;
+		--innen: 16px;
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		margin: -4px calc(-1 * var(--innen)) -12px;
+		margin: -4px calc(-1 * var(--innen)) -16px;
 	}
 	.stationen {
 		flex: none;
@@ -178,12 +182,12 @@
 	.stationen b {
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 14px;
-		line-height: 18px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 	}
 	.stationen span {
-		font-size: 12px;
-		line-height: 15px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	.stationen [aria-current] {
@@ -194,13 +198,13 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		height: 44px;
+		min-height: 44px;
 		padding-left: var(--innen);
 		border-bottom: 1px solid var(--color-border-soft);
 	}
 	h3 {
 		margin: 0;
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		line-height: 1;
 		color: var(--color-text-muted);
@@ -213,7 +217,8 @@
 		padding: 0 var(--innen);
 		border: 0;
 		background: transparent;
-		font-size: 14px;
+		text-align: right;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -226,12 +231,21 @@
 	.schluss {
 		border-top: 1px solid var(--color-border-soft);
 	}
+	.schluss p {
+		margin: 0;
+		padding: 12px var(--innen);
+		border-bottom: 1px solid var(--color-border-soft);
+		font-size: 0.875rem;
+		line-height: 1.125rem;
+		overflow-wrap: anywhere;
+		color: var(--color-text-muted);
+	}
 	.schluss button {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		width: 100%;
-		height: 44px;
+		min-height: 48px;
 		padding: 0 var(--innen);
 		border: 0;
 		border-bottom: 1px solid var(--color-border-soft);
@@ -255,12 +269,25 @@
 		display: flex;
 		align-items: center;
 		min-height: var(--ziel-klein);
-		font-size: 13px;
+		font-size: 0.875rem;
 	}
 	.inhalt :is(a, button):focus-visible {
 		outline-offset: -2px;
 	}
 
+	/* Large type: two and two. */
+	@container (max-width: 21rem) {
+		.stationen {
+			grid-template-columns: 1fr 1fr;
+		}
+		.stationen a:nth-child(odd) {
+			padding-left: var(--innen);
+			border-left: 0;
+		}
+		.stationen a:nth-child(n + 3) {
+			border-top: 1px solid var(--color-border-soft);
+		}
+	}
 	/* „Bewerten“ just fits its quarter of the smallest phone. */
 	@media (max-width: 339px) {
 		.stationen a + a {

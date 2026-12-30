@@ -99,7 +99,7 @@ test('a message looks the same in a sheet as in a station', async ({ page }) => 
 			const { borderColor, backgroundColor, padding, borderRadius, fontSize, color } = getComputedStyle(el.closest('[data-art]')!);
 			return { borderColor, backgroundColor, padding, borderRadius, fontSize, color };
 		});
-	const draft = { backgroundColor: 'rgba(0, 0, 0, 0)', padding: '10px 12px', borderRadius: '2px', fontSize: '14px', color: 'rgb(42, 49, 56)' };
+	const draft = { backgroundColor: 'rgba(0, 0, 0, 0)', padding: '10px 12px', borderRadius: '2px', fontSize: '16px', color: 'rgb(42, 49, 56)' };
 	await openStation(page, 'teilen');
 	expect(await look('Merkmale sind noch offen.')).toEqual({ ...draft, borderColor: 'rgb(125, 93, 16)' });
 	await openApp(page);
@@ -222,7 +222,7 @@ for (const [instance, url, colors] of [
 
 test('the band of the test instance is ink with white text in both schemes', async ({ page }) => {
 	await openApp(page);
-	const band = page.getByText('Testinstanz · Reports hier sind nur zum Ausprobieren');
+	const band = page.getByText('Testinstanz · Reports nur zum Ausprobieren');
 	for (const [colorScheme, ground] of [['light', LIGHT], ['dark', DARK]] as const) {
 		await page.emulateMedia({ colorScheme });
 		await expect.poll(() => background(page)).toBe(ground);

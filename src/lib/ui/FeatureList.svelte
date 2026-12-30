@@ -57,14 +57,14 @@
 		align-items: center;
 		gap: 12px;
 		width: 100%;
-		min-height: 44px;
-		padding: 6px var(--innen, 12px);
+		min-height: 48px;
+		padding: 6px var(--innen, 16px);
 		border: 0;
 		background: transparent;
 		text-align: left;
 		font: inherit;
-		font-size: 15px;
-		line-height: 19px;
+		font-size: 1rem;
+		line-height: 1.3125rem;
 		color: var(--color-text);
 	}
 	button:focus-visible {
@@ -80,7 +80,7 @@
 		min-width: 0;
 	}
 	.stufe {
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 700;
 		color: var(--color-text-strong);
 	}
@@ -109,8 +109,6 @@
 		button {
 			min-height: 34px;
 			padding-block: 5px;
-			font-size: 14px;
-			line-height: 18px;
 		}
 		.farbfeld {
 			height: 18px;

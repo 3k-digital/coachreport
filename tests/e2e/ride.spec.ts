@@ -204,7 +204,7 @@ test('PC: "Gesamtbild" keeps 180 px in a low window; the column rolls', async ({
 // Spec 2, 3.2: no field below 16 px for the finger, or iOS zooms the page. One style for every label.
 for (const [pointer, use, font, height] of [
 	['finger', FINGER, '16px', 44],
-	['mouse', { viewport: { width: 1280, height: 720 } }, '15px', 36]
+	['mouse', { viewport: { width: 1280, height: 720 } }, '16px', 36]
 ] as const) {
 	test.describe(`the fields for the ${pointer}`, () => {
 		test.use(use);
@@ -227,7 +227,7 @@ for (const [pointer, use, font, height] of [
 					const s = getComputedStyle(el);
 					return [s.fontFamily.split(',')[0].replaceAll('"', ''), s.fontSize, s.fontWeight, s.lineHeight, s.letterSpacing, s.textTransform, s.color];
 				});
-				expect(style, name).toEqual(['Hanken Grotesk', '13px', '600', '16px', 'normal', 'none', 'rgb(86, 96, 107)']);
+				expect(style, name).toEqual(['Hanken Grotesk', '14px', '600', '18px', 'normal', 'none', 'rgb(86, 96, 107)']);
 			}
 		});
 	});

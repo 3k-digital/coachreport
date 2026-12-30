@@ -23,11 +23,13 @@
 		wort: string;
 		laeuft: boolean;
 		angebot: boolean;
+		/** All titles that can stand here: the line is as high as the longest one needs, so nothing moves with the feature. */
+		alle: string[];
 		/** In place of the title: the two halves of a station. */
 		children?: Snippet;
 	};
 
-	let { titel, wort, laeuft, angebot, children }: Props = $props();
+	let { titel, wort, laeuft, angebot, alle, children }: Props = $props();
 
 	const frame = useFrame();
 	const FERTIG = 'Alle Merkmale bewertet';
@@ -52,8 +54,7 @@
 {#snippet merkmal(kurz: string, stufe: string)}
 	<h2>
 		<button type="button" class="titel textknopf" aria-expanded={offen} aria-controls={frame.faltbar ? 'station' : undefined} onclick={press}>
-			<!-- Two lines at most hold 44 characters at full size; the sentence stands in one, beside „Zum Fazit“. -->
-			<span class={['kurz', { lang: fertig || kurz.length > 44, fertig }]}>{fertig ? FERTIG : kurz}</span>
+			<span class={['kurz', { fertig }]}>{fertig ? FERTIG : kurz}</span>
 			{#if stufe}
 				<span class={['wort', { offen: stufe === 'offen', gross: frame.gross }]}>
 					{#if frame.faltbar}<Icon name="hoch" size={16} />{/if}{stufe}
@@ -93,6 +94,10 @@
 			<button type="button" class="ansehen" aria-haspopup="dialog" onclick={() => openSheet('vorschau')}>Ansehen<Icon name="bogen" size={18} /></button>
 		{/if}
 	{/if}
+	<!-- Above and below 2 px of air. -->
+	<div class={['mass', { stufe: wort, haelften: children, ansehen: frame.vorschau?.bereit }]} aria-hidden="true" bind:offsetHeight={null, (h) => (frame.titelzeile = (h ?? 0) + 4)}>
+		{#each alle as t (t)}<span data-t={t}></span>{/each}
+	</div>
 	<span class={['lauf', { laeuft }]} aria-hidden="true"></span>
 </div>
 
@@ -139,7 +144,8 @@
 		display: grid;
 		place-items: center;
 		align-self: stretch;
-		width: 44px;
+		width: 48px;
+		padding-left: 4px;
 		color: var(--color-text-muted);
 	}
 	.fenster {
@@ -151,9 +157,9 @@
 	h2 {
 		height: 100%;
 		margin: 0;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
-		line-height: 17px;
+		line-height: 1.125rem;
 		color: var(--color-text-strong);
 	}
 	.nur {
@@ -165,8 +171,8 @@
 		align-items: center;
 		gap: 6px;
 		margin-left: auto;
-		padding: 0 12px;
-		font-size: 14px;
+		padding: 0 16px 0 12px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -183,27 +189,26 @@
 	.kurz {
 		flex: 1;
 		min-width: 0;
+		letter-spacing: -0.01em;
 		text-wrap: balance;
-		hyphens: manual;
+		overflow-wrap: anywhere;
+	}
+	.fertig {
+		line-height: 1.0625rem;
 	}
 	.kurz:last-child {
-		padding-right: 12px;
-	}
-	.lang {
-		font-size: 14px;
-		line-height: 16px;
-		letter-spacing: -0.005em;
+		padding-right: 16px;
 	}
 	.wort {
 		flex: none;
 		display: flex;
 		flex-direction: column;
 		align-items: flex-end;
-		width: 52px;
-		padding-right: 12px;
-		font-size: 12px;
+		width: calc(3rem + 16px);
+		padding-right: 16px;
+		font-size: 0.875rem;
 		font-weight: 700;
-		line-height: 14px;
+		line-height: 1.125rem;
 	}
 	.wort.offen {
 		font-weight: 500;
@@ -216,6 +221,45 @@
 	}
 	.wort.gross > :global(.icon) {
 		transform: rotate(180deg);
+	}
+	/* Out of sight, as wide as the title. */
+	.mass {
+		position: absolute;
+		inset: 0 0 auto 48px;
+		display: grid;
+		padding-right: 16px;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.mass > span {
+		grid-area: 1 / 1;
+		letter-spacing: -0.01em;
+		overflow-wrap: anywhere;
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.125rem;
+	}
+	.mass > span::before {
+		content: attr(data-t);
+	}
+	.mass.stufe {
+		padding-right: calc(3rem + 24px);
+	}
+	.mass.ansehen {
+		padding-right: calc(4rem + 52px);
+	}
+	/* As the tabs in Panel.svelte: below each other where they do not fit side by side. */
+	.mass.haelften {
+		display: flex;
+		flex-wrap: wrap;
+		padding-right: 0;
+	}
+	.mass.haelften > span {
+		min-height: 36px;
+		max-width: 100%;
+		padding: 0 12px 0 0;
+		hyphens: auto;
+		margin-right: 12px;
 	}
 	.lauf {
 		position: absolute;
@@ -233,15 +277,15 @@
 	}
 	.angebot {
 		position: absolute;
-		inset: 0 0 0 44px;
+		inset: 0 0 0 48px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
 		background: var(--color-ground);
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
-		line-height: 17px;
+		line-height: 1.125rem;
 		color: var(--color-text-strong);
 	}
 	.angebot,
@@ -261,7 +305,7 @@
 	.angebot button {
 		flex: none;
 		height: 40px;
-		padding: 0 12px;
+		padding: 0 16px 0 12px;
 		white-space: nowrap;
 		color: inherit;
 	}
@@ -277,7 +321,7 @@
 		border-radius: var(--radius-micro);
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1;
 	}
 	@media (hover: hover) {

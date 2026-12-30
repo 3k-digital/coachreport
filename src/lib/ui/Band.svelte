@@ -44,11 +44,11 @@
 		align-items: center;
 		gap: 10px;
 		min-height: 40px;
-		padding: 4px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left));
+		padding: 4px max(16px, env(safe-area-inset-right)) 4px max(16px, env(safe-area-inset-left));
 		border-bottom: 1px solid var(--color-border-soft);
 		background: var(--color-surface-2);
-		font-size: 13px;
-		line-height: 17px;
+		font-size: 1rem;
+		line-height: 1.3125rem;
 		color: var(--color-text);
 	}
 	.band > :global(.icon) {

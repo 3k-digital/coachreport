@@ -95,7 +95,7 @@
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
-		line-height: 16px;
+		line-height: 1rem;
 	}
 	textarea {
 		display: block;
@@ -134,19 +134,19 @@
 	.zeile textarea {
 		min-height: 44px;
 		padding-block: 10px;
-		line-height: 22px;
+		line-height: 1.375rem;
 	}
 	/* As `--ziel` in app.css: smaller only for the mouse. */
 	@media (min-width: 900px) and (min-height: 500px) and (pointer: fine) {
 		.zeile textarea {
 			min-height: 36px;
 			padding-block: 7px;
-			line-height: 20px;
+			line-height: 1.25rem;
 		}
 	}
 	.fehler {
 		margin: 0;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
 		line-height: 1.45;
 		color: var(--color-state-error);

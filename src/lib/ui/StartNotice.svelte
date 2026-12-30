@@ -36,7 +36,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding: 24px 12px 16px;
+		padding: 24px 16px 16px;
 	}
 	.block {
 		display: flex;

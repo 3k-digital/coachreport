@@ -69,11 +69,11 @@
 		display: flex;
 		align-items: baseline;
 		gap: 8px;
-		line-height: 16px;
+		line-height: 1rem;
 	}
 	.fehler {
 		margin: 0;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
 		line-height: 1.45;
 		color: var(--color-state-error);

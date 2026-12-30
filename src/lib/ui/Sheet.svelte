@@ -188,6 +188,7 @@
 
 <style>
 	.bogen {
+		container-type: inline-size;
 		--dauer: var(--dur-blatt);
 		/* It stands on an open keyboard, as `.app` does (+layout.svelte), and takes all the room above it if need be. */
 		--unten: calc(env(keyboard-inset-height, 0px) + var(--tastatur-unten, 0px));
@@ -250,8 +251,8 @@
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		height: 48px;
-		padding: 4px 0 0 12px;
+		min-height: 48px;
+		padding: 4px 4px 0 16px;
 		touch-action: none;
 		user-select: none;
 	}
@@ -269,13 +270,11 @@
 		flex: 1;
 		min-width: 0;
 		margin: 0;
-		padding: 2px 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+		padding: 8px 0 4px;
+		overflow-wrap: anywhere;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 18px;
+		font-size: 1.125rem;
 		line-height: 1.1;
 		color: var(--color-text-strong);
 		outline: none;
@@ -290,7 +289,7 @@
 		min-height: 0;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding: 4px 12px 12px;
+		padding: 4px 16px 16px;
 	}
 	/* A box that runs upwards begins at its end; the content is one element, so its order stays. */
 	.ende {
@@ -300,17 +299,18 @@
 		flex: none;
 		display: flex;
 		gap: 8px;
-		padding: 4px 12px 12px;
+		padding: 4px 16px 16px;
 	}
 	.fuss > :global(*) {
 		flex: 1;
 	}
 	/* Two side by side keep their words in one line at 320 px. */
 	.fuss > :global(.knopf) {
-		padding-inline: 8px;
+		padding-inline: 4px;
+		letter-spacing: normal;
 	}
 	.bogen > :last-child {
-		padding-bottom: calc(12px + env(safe-area-inset-bottom));
+		padding-bottom: calc(16px + env(safe-area-inset-bottom));
 	}
 	/* Corner marks: 2 px ink, 14 px long, 8 px from the edge (the viewfinder of the brand). */
 	.ecke {
@@ -357,7 +357,7 @@
 			display: block;
 		}
 		.kopf {
-			height: 64px;
+			min-height: 64px;
 			padding: 12px 16px 0 24px;
 			touch-action: auto;
 			user-select: auto;
@@ -397,7 +397,7 @@
 			border-top: 1px solid var(--color-border);
 		}
 		.voll .kopf {
-			height: 56px;
+			min-height: 56px;
 		}
 	}
 	/* The curtain is no element, so the rule in app.css does not reach it. */

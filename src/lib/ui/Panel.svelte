@@ -34,6 +34,8 @@
 	const reiter = $derived(haelften && `haelfte-${frame.haelfte}`);
 
 	const merkmal = $derived(bewerten ? frame.liste[frame.index] : undefined);
+	const titel = $derived(merkmal?.kurz ?? (bewerten ? 'Noch keine Merkmale gewählt.' : 'PDF und Report-Datei'));
+	const kurztitel = $derived([...new Set(frame.liste.map((m) => m.kurz))]);
 	/** The level below a finger that slides over the traffic light. */
 	let unter = $state<Ampel | null>(null);
 
@@ -116,10 +118,11 @@
 		{#if bewerten}<SidewaysTitle wort={merkmal ? stufenwort(unter ?? merkmal.ampel) : ''} />{/if}
 	{:else if !frame.pc}
 		<TitleLine
-			titel={merkmal?.kurz ?? (bewerten ? 'Noch keine Merkmale gewählt.' : 'PDF und Report-Datei')}
+			{titel}
 			wort={merkmal && frame.lage.ampelForm === 'spalte' ? stufenwort(unter ?? merkmal.ampel) : ''}
 			laeuft={frame.laeuft}
 			angebot={frame.angebot && !frame.gross}
+			alle={haelften ? [...haelften] : bewerten && merkmal ? kurztitel : [titel]}
 			children={haelften ? halbe : undefined}
 		/>
 	{/if}
@@ -146,7 +149,7 @@
 	}
 	.schiene.reihe {
 		z-index: 1;
-		padding: 0 12px;
+		padding: 0 16px;
 		border-top: 1px solid var(--color-border-soft);
 		background: var(--color-ground);
 	}
@@ -168,17 +171,24 @@
 		flex: 1;
 		align-self: stretch;
 		display: flex;
+		flex-wrap: wrap;
 		min-width: 0;
 	}
 	.haelften button {
 		position: relative;
+		min-height: 36px;
+		max-width: 100%;
+		overflow-wrap: anywhere;
+		hyphens: auto;
 		margin-right: 12px;
 		padding: 0 12px 0 0;
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
+		line-height: 1.125rem;
+		text-align: left;
 		color: var(--color-text-muted);
 	}
 	.haelften [aria-selected='true'] {
@@ -204,7 +214,7 @@
 		outline: none;
 	}
 	.hinweis {
-		padding: 12px 12px 0;
+		padding: 12px 16px 0;
 	}
 	.hinweis:not(:has(> :global(*))) {
 		display: none;

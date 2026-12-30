@@ -110,7 +110,7 @@
 		height: 100%;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		padding: 0 12px 12px;
+		padding: 0 16px 12px;
 	}
 	/* Up and down it rolls, sideways it swipes to another feature (Panel.svelte). */
 	.handy {
@@ -122,20 +122,22 @@
 	}
 	.kopf {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		height: 40px;
+		min-height: 40px;
 	}
 	button {
 		display: flex;
 		align-items: center;
 		gap: 6px;
-		height: 40px;
+		min-height: 40px;
 		margin-left: auto;
+		text-align: left;
 		padding: 0 0 0 12px;
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-pulse-text);
 	}
@@ -150,7 +152,7 @@
 	}
 	.wortlaut {
 		padding-bottom: 12px;
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 	}
 	p {
@@ -161,7 +163,7 @@
 	}
 	b {
 		display: block;
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
 	}
@@ -169,7 +171,7 @@
 		display: block;
 		height: 88px;
 		padding: 8px 10px;
-		line-height: 24px;
+		line-height: 1.5;
 		resize: none;
 	}
 	/* The place has one size here, so the hint takes the room that is left. */
@@ -191,13 +193,10 @@
 		padding: 8px 20px 16px;
 	}
 	.pc .kopf {
-		height: max(36px, var(--ziel-klein));
+		min-height: max(36px, var(--ziel-klein));
 	}
 	.pc button {
-		height: var(--ziel-klein);
-	}
-	.pc textarea {
-		line-height: 22px;
+		min-height: var(--ziel-klein);
 	}
 	kbd {
 		margin-left: 8px;

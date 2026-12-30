@@ -223,7 +223,7 @@ for (const width of [360, 320]) {
 			return { lines: new Set(rects.map((r) => Math.round(r.top))).size, cut: rects.some((r) => r.top < room.top || r.bottom > room.bottom || r.right > room.right) };
 		});
 		expect(cut).toBe(false);
-		expect(lines).toBeLessThanOrEqual(width < 340 ? 2 : 1);
+		expect(lines).toBeLessThanOrEqual(width < 340 ? 3 : 2);
 		const [sentence, verdict] = [await box(done), await box(page.getByRole('button', { name: 'Zum Fazit' }))];
 		expect(sentence.x + sentence.width).toBeLessThanOrEqual(verdict.x);
 		expect(verdict.x + verdict.width).toBeLessThanOrEqual(width);
@@ -603,7 +603,11 @@ test('a removed still leaves its place as high as it was, also the only one', as
 		const before = await box(place);
 		await page.getByRole('button', { name: /^Standbild bei .* entfernen$/ }).tap();
 		await expect(page.getByRole('button', { name: 'Rückgängig' })).toBeVisible();
-		expect(await box(place)).toEqual(before);
+		const after = await box(place);
+		expect(after.height).toBeCloseTo(before.height, 0);
+		// In a low sheet it rolls as far as „Rückgängig“ needs to be in sight.
+		expect(before.y - after.y).toBeGreaterThanOrEqual(0);
+		expect(before.y - after.y).toBeLessThanOrEqual(16);
 	}
 });
 
@@ -733,12 +737,12 @@ test('read-only: the traffic light is a frame, the chosen level stays filled, no
 	await expect(wording(page)).toHaveAttribute('aria-expanded', 'true');
 });
 
-test('without a video: 52 px surface, no time bar, rating and hint go on', async ({ page }) => {
+test('without a video: 60 px surface, no time bar, rating and hint go on', async ({ page }) => {
 	await openRate(page);
 	const stage = page.getByRole('button', { name: 'Video wählen' });
 	await expect(stage).toBeVisible();
 	const head = await box(page.getByRole('banner'));
-	expect((await sheetTop(page)) - head.y - head.height).toBeCloseTo(52, 0);
+	expect((await sheetTop(page)) - head.y - head.height).toBeCloseTo(60, 0);
 	await expect(page.getByRole('group', { name: 'Zeitleiste' })).toHaveCount(0);
 	await expect(still(page)).toHaveCount(0);
 	await hint(page).tap();

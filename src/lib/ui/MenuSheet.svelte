@@ -87,7 +87,7 @@
 <style>
 	/* The rows reach the edges of the sheet, over the padding of its content. */
 	.menue {
-		--innen: 12px;
+		--innen: 16px;
 		display: flex;
 		flex-direction: column;
 		margin: -4px calc(-1 * var(--innen)) 0;
@@ -105,14 +105,14 @@
 		justify-content: space-between;
 		gap: 12px;
 		width: 100%;
-		min-height: 44px;
+		min-height: 48px;
 		padding: 0 var(--innen);
 		border: 0;
 		border-top: 1px solid var(--color-border-soft);
 		background: transparent;
 		text-align: left;
 		text-decoration: none;
-		font-size: 16px;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--color-text-strong);
 	}
@@ -124,7 +124,7 @@
 	}
 	.zeile > span {
 		margin-left: auto;
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 400;
 		color: var(--color-text-muted);
 	}
@@ -144,9 +144,9 @@
 		width: 100%;
 		margin-bottom: 8px;
 		padding: 0;
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 600;
-		line-height: 16px;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	.wahl {
@@ -172,12 +172,21 @@
 		place-items: center;
 		min-height: max(36px, var(--ziel));
 		border: 1px solid var(--color-border);
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
 		color: var(--color-text);
 	}
 	label + label > span {
 		margin-left: -1px;
+	}
+	/* Large type: below each other. */
+	@container (max-width: 17rem) {
+		.wahl {
+			flex-direction: column;
+		}
+		label + label > span {
+			margin: -1px 0 0;
+		}
 	}
 	label:active > :checked + span {
 		background-image: linear-gradient(color-mix(in srgb, var(--color-ground) 20%, transparent) 0 0);

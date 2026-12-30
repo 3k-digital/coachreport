@@ -41,7 +41,7 @@
 		color: var(--color-text);
 		font: inherit;
 		font-weight: 600;
-		font-size: 15px;
+		font-size: 1rem;
 	}
 	button:first-child {
 		border-radius: var(--radius-micro) 0 0 var(--radius-micro);
@@ -60,6 +60,16 @@
 	}
 	button:disabled {
 		cursor: not-allowed;
+	}
+	/* Large type: below each other. */
+	@container (max-width: 17rem) {
+		.wahl {
+			grid-auto-flow: row;
+		}
+		button + button {
+			margin-top: -1px;
+			border-left: 1px solid var(--color-border);
+		}
 	}
 	@media (hover: hover) {
 		button:hover:not(:disabled, [aria-pressed='true']) {

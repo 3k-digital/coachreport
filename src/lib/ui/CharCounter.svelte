@@ -13,7 +13,7 @@
 	.zaehler {
 		margin-left: auto;
 		font-family: var(--font-mono);
-		font-size: 12px;
+		font-size: 0.875rem;
 		letter-spacing: 0.04em;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text-faint);

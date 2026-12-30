@@ -158,7 +158,7 @@ const VIEWS: Record<string, (page: Page) => Promise<unknown>> = {
 		await seedReport(page, seed());
 		await openApp(page);
 		await (await openMenu(page)).getByRole('button', { name: /^Speicher/ }).press('Enter');
-		await expect(page.getByRole('dialog', { name: 'Speicher' }).getByRole('button', { name: 'Video entfernen' })).toBeVisible();
+		await expect(page.getByRole('dialog', { name: 'Speicher' }).getByRole('listitem').first()).toBeVisible();
 	},
 	async feedback(page) {
 		await withFeedback(page);

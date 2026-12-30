@@ -126,7 +126,7 @@
 		border-radius: var(--radius-micro);
 		background: var(--f);
 		color: var(--auf);
-		font-size: 14px;
+		font-size: 0.875rem;
 		font-weight: 700;
 		line-height: 1;
 		transition:
@@ -207,18 +207,20 @@
 	.reihe button:focus-visible {
 		outline-offset: 1px;
 	}
-	/* On a narrow phone „Orange“ with its check needs every px of its field: up to 350 px it would lie on the frame. */
-	@media (max-width: 359px) {
-		.reihe .namen {
-			gap: 2px;
-			font-size: 13px;
-		}
+	/*
+	 * The word grows with the type of the phone until its field is full; the level stands in full size in every list. Where
+	 * „Orange“ has no room beside its check, the check stands above the word.
+	 */
+	.namen {
+		font-size: min(0.875rem, calc((min(100vw, 640px) - 32px) / 4 / 4.4));
+	}
+	@container (max-width: 22.49rem) {
 		.reihe .an .namen {
-			inset-inline: 5px;
+			flex-direction: column;
+			gap: 0;
 		}
-		/* The symbol names its own width; only a limit makes it smaller. */
 		.namen > :global(.icon) {
-			max-width: 15px;
+			height: 14px;
 		}
 	}
 	@media (min-width: 900px) and (min-height: 500px) {

@@ -88,7 +88,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 24px;
-		padding: 24px 12px 16px;
+		padding: 24px 16px 16px;
 	}
 	.block {
 		display: flex;
@@ -142,6 +142,6 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: 15px;
+		font-size: 1rem;
 	}
 </style>

@@ -63,7 +63,7 @@
 	}
 	.text :global(h2) {
 		font-weight: 600;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1.35;
 		color: var(--color-text-strong);
 	}
@@ -87,7 +87,7 @@
 	.text :global(pre) {
 		margin: 0;
 		font-family: var(--font-body);
-		font-size: 13px;
+		font-size: 0.875rem;
 		line-height: 1.45;
 		white-space: pre-wrap;
 	}

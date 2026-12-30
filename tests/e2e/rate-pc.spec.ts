@@ -478,8 +478,8 @@ test.describe('the column (spec 2, 6.5)', () => {
 			const top = head.y + head.height;
 			expect(await place(page.getByRole('main'))).toEqual({ x: stage, y: top, width: spalte, height: height - top });
 			if (zeilen === 1) {
-				expect(bar).toEqual({ x: 0, y: height - 48, width: stage - 352, height: 48 });
-				expect(tools).toEqual({ x: stage - 352, y: height - 48, width: 352, height: 48 });
+				expect(bar).toEqual({ x: 0, y: height - 48, width: stage - 372, height: 48 });
+				expect(tools).toEqual({ x: stage - 372, y: height - 48, width: 372, height: 48 });
 			} else {
 				expect(bar).toEqual({ x: 0, y: height - 88, width: stage, height: 40 });
 				expect(tools).toEqual({ x: 0, y: height - 48, width: stage, height: 48 });

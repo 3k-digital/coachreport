@@ -103,6 +103,7 @@
 	 * the focus must never scroll the frame itself. The padding only carries the safe areas for `measure`.
 	 */
 	.rahmen {
+		container-type: inline-size;
 		position: relative;
 		flex: 1;
 		min-height: 0;
@@ -134,8 +135,8 @@
 		align-items: center;
 		height: 40px;
 		margin: 0;
-		padding: 0 12px;
-		font-size: 13px;
+		padding: 0 16px;
+		font-size: 0.875rem;
 		font-weight: 600;
 		color: var(--color-text-muted);
 	}

@@ -13,7 +13,7 @@ const NO_RAND = { rechts: 0, unten: 0, links: 0 };
 type Over = Partial<Omit<LageInput, 'anordnung' | 'volleHoehe' | 'tastatur'>>;
 /** Bewerten with a video of 16:9 in the size of `base`, without a keyboard. */
 const input = (base: Pick<LageInput, 'anordnung' | 'breite' | 'hoehe' | 'kopf'>, over: Over): LageInput => {
-	const e = { station: 'bewerten', haelfte: 1, video: 'quer', ratio: RATIOS.quer, tastatur: false, rand: NO_RAND, ...base, ...over } as const;
+	const e = { station: 'bewerten', haelfte: 1, video: 'quer', ratio: RATIOS.quer, tastatur: false, schrift: 1, titelzeile: 40, rand: NO_RAND, ...base, ...over } as const;
 	return { ...e, volleHoehe: e.hoehe };
 };
 const phone = (over: Over = {}) => input({ anordnung: 'handy', breite: 360, hoehe: 680, kopf: 44 }, over);
@@ -148,17 +148,31 @@ describe('the phone held upright', () => {
 		expect(safe.werkzeug).toEqual({ x: 0, y: 582, b: 360, h: 98 });
 	});
 
-	test('without a video: 52 px in Bewerten, no time bar; nothing elsewhere', () => {
+	test('without a video: 60 px in Bewerten, no time bar; nothing elsewhere', () => {
 		const height = (e: LageInput) => {
 			const l = lage(e);
 			expect([l.zeit, l.gross.video]).toEqual([null, null]);
 			return stage(e, l.gross);
 		};
-		expect(height(phone(OHNE))).toBe(52);
+		expect(height(phone(OHNE))).toBe(60);
 		expect(height(writing(phone(OHNE)))).toBe(0);
 		for (const station of ['fahrt', 'fazit'] as const) {
 			for (const haelfte of [1, 2] as const) expect(height(phone({ ...OHNE, station, haelfte }))).toBe(0);
 		}
+	});
+
+	test('with larger type the title line, the main button of Teilen and the sentence without a video take what they need', () => {
+		const gross = { schrift: 2, titelzeile: 97 };
+		expect(lage(phone(gross)).titel.h).toBe(97);
+		expect(lage(phone({ ...gross, station: 'teilen' })).werkzeug!.h).toBe(98);
+		const ohne = lage(phone({ ...gross, video: 'ohne' }));
+		expect(ohne.gross.blatt - 44).toBe(100);
+		// The bars with symbols stay as they are, and the video gives way.
+		const l = lage(phone({ ...gross, video: 'hoch', ratio: RATIOS.hoch }));
+		expect([l.zeit!.h, l.werkzeug!.h]).toEqual([36, 44]);
+		expect(l.mass.h).toBe(516 - 57);
+		// Up to 1.08 nothing changes.
+		expect(lage(phone({ schrift: 1.08, station: 'teilen' }))).toEqual(lage(phone({ station: 'teilen' })));
 	});
 
 	test('below 340 px of width the title line takes 56 px (spec 3.3), the upright video is smaller by it', () => {

@@ -48,7 +48,7 @@ test('without the test instance value nothing from 12.2 appears', async ({ page 
 
 test('test instance switches on band, title, manifest, icons, theme color, noindex and commit', async ({ page }) => {
 	await open(page, '/');
-	await expect(page.getByText('Testinstanz · Reports hier sind nur zum Ausprobieren')).toBeVisible();
+	await expect(page.getByText('Testinstanz · Reports nur zum Ausprobieren')).toBeVisible();
 	await expect(page).toHaveTitle('Test · Coachreport Test-Build');
 	expect(await page.locator('meta[name=robots]').getAttribute('content')).toBe('noindex');
 	expect(await page.locator('meta[name=theme-color]').getAttribute('content')).toBe('#14181c');
@@ -97,7 +97,7 @@ test.describe('on the iPhone in the tab', () => {
 	test('the install page carries band, title and apple-touch-icon of the test instance', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.getByRole('heading', { name: 'Erst installieren, dann bewerten' })).toBeVisible();
-		await expect(page.getByText('Testinstanz · Reports hier sind nur zum Ausprobieren')).toBeVisible();
+		await expect(page.getByText('Testinstanz · Reports nur zum Ausprobieren')).toBeVisible();
 		await expect(page).toHaveTitle('Test · Coachreport Test-Build');
 		expect(await linked(page, 'link[rel=apple-touch-icon]')).toEqual(readFileSync('symbole/test/apple-touch-icon.png'));
 	});

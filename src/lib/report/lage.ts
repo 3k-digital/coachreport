@@ -23,6 +23,10 @@ export type LageInput = {
 	/** Width / height of the video; without one it does not count. */
 	ratio: number;
 	tastatur: boolean;
+	/** The font size the user has set at the device: 1 is the usual one, 2 the double. */
+	schrift: number;
+	/** What the title line of the phone needs for the longest title, or for the names of the two halves. */
+	titelzeile: number;
 	/** The safe areas of the device. */
 	rand: { rechts: number; unten: number; links: number };
 };
@@ -57,6 +61,8 @@ export type Lage = {
 
 const ZEIT = 36;
 const WERKZEUG = 44;
+/** The strip that says why there is no video. */
+const OHNE_VIDEO = 60;
 /** The rail of the traffic light on the phone. */
 const REIHE = 60;
 /** Held sideways: what the longest short title needs beside the level (SidewaysTitle.svelte), more than its share in half a split screen. */
@@ -95,9 +101,9 @@ const showsVideo = (e: LageInput) => e.video !== 'ohne' && e.station !== 'teilen
 function handy(e: LageInput): Lage {
 	const { station, breite, hoehe, kopf, tastatur } = e;
 	const bewerten = station === 'bewerten';
-	const titelH = breite < 340 ? 56 : 40;
+	const titelH = Math.max(breite < 340 ? 56 : 40, e.titelzeile);
 	const zeitH = showsVideo(e) && !tastatur ? ZEIT : 0;
-	const werkH = tastatur ? 0 : (station === 'teilen' ? 64 : WERKZEUG) + e.rand.unten;
+	const werkH = tastatur ? 0 : (station === 'teilen' ? Math.max(64, Math.ceil(24 + 37 * e.schrift)) : WERKZEUG) + e.rand.unten;
 	const mass = massHandy(e, titelH);
 
 	// In a flat window or half a split screen the stage gives way: the bars keep their height and the input
@@ -158,10 +164,10 @@ function massHandy(e: LageInput, titelH: number): Lage['mass'] {
 }
 
 /** The height of the stage on the phone above the large sheet, before the bars claim their room. */
-function buehne({ station, haelfte, hoehe, volleHoehe, kopf, video, tastatur }: LageInput, massH: number, titelH: number): number {
+function buehne({ station, haelfte, hoehe, volleHoehe, kopf, video, tastatur, schrift }: LageInput, massH: number, titelH: number): number {
 	const bewerten = station === 'bewerten';
 	if (station === 'teilen') return tastatur ? 0 : Math.round(0.36 * hoehe);
-	if (video === 'ohne') return bewerten && !tastatur ? 52 : 0;
+	if (video === 'ohne') return bewerten && !tastatur ? Math.max(OHNE_VIDEO, Math.ceil(20 + 40 * schrift)) : 0;
 	if (tastatur) {
 		if (!bewerten && haelfte === 1) return 0;
 		const s = Math.min(Math.round(0.27 * volleHoehe), hoehe - kopf - titelH - SCHREIBEN);
@@ -215,7 +221,7 @@ function quer(e: LageInput): Lage {
  * The width of the tools beside the time bar of the PC, in px: enough for the words and key caps of all three in one line,
  * also for „Standbild 1/2“ (ToolBar.svelte; TimeBar.svelte takes the rest).
  */
-export const WERKZEUG_PC = 352;
+export const WERKZEUG_PC = 372;
 
 /** Stage, column and, beside an upright video, the list (spec 2, 6.5). */
 function pc(e: LageInput): Lage {

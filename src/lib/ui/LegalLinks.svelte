@@ -22,6 +22,6 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: 15px;
+		font-size: 1rem;
 	}
 </style>

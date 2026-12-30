@@ -301,8 +301,8 @@
 				bind:value={() => Math.log2(bearbeitung.ausschnitt.zoom), (v) => setzeAusschnitt(zoome(bearbeitung.ausschnitt, masse, 2 ** v, mitte()))}
 			/>
 			<output>{zoomText}×</output>
-			<Button variant="flach" symbol aria-label="Rückgängig" title="Rückgängig (Strg+Z)" disabled={!verlauf.length || busy} onclick={zurueck}><Icon name="rueckgaengig" /></Button>
-			<Button variant="flach" symbol aria-label="Markierung löschen" title="Markierung löschen (Entf)" disabled={!griffe || busy} onclick={loesche}><Icon name="weg" /></Button>
+			<Button variant="flach" symbol aria-label="Rückgängig" disabled={!verlauf.length || busy} onclick={zurueck}><Icon name="rueckgaengig" /></Button>
+			<Button variant="flach" symbol aria-label="Markierung löschen" disabled={!griffe || busy} onclick={loesche}><Icon name="weg" /></Button>
 		</div>
 		<div class="werkzeuge" role="group" aria-label="Werkzeug">
 			{#each WERKZEUGE as w (w.key)}
@@ -371,8 +371,8 @@
 	}
 	p {
 		margin: 0;
-		padding: 8px 12px 0;
-		font-size: 14px;
+		padding: 8px 16px 0;
+		font-size: 0.875rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}
@@ -392,13 +392,13 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		padding: 0 4px 0 12px;
+		padding: 0 6px 0 16px;
 	}
 	output {
-		width: 48px;
+		width: 3.5rem;
 		text-align: right;
 		font-family: var(--font-mono);
-		font-size: 13px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text);
@@ -470,7 +470,7 @@
 		}
 	}
 	.schluss {
-		padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+		padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
 		border-top: 1px solid var(--color-border-soft);
 	}
 

@@ -208,11 +208,11 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
-		min-height: 44px;
+		min-height: 48px;
 		padding: 10px 0;
 		list-style: none;
 		cursor: pointer;
-		font-size: 15px;
+		font-size: 1rem;
 		overflow-wrap: anywhere;
 		color: var(--color-text-strong);
 	}
@@ -243,7 +243,7 @@
 	}
 	.paar {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 		gap: 12px;
 	}
 	.video {
@@ -255,8 +255,8 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		font-size: 13px;
-		line-height: 21px;
+		font-size: 0.875rem;
+		line-height: 1.3125rem;
 		color: var(--color-text-muted);
 	}
 	.karte > p {
@@ -265,25 +265,25 @@
 	}
 	.karte b {
 		display: block;
-		font-size: 15px;
+		font-size: 1rem;
 		font-weight: 600;
-		line-height: 19px;
+		line-height: 1.3125rem;
 		color: var(--color-text-strong);
 	}
 	.knoepfe {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
 		gap: 8px;
 	}
 	.knoepfe > :global(.knopf) {
 		min-height: max(36px, var(--ziel-klein));
 		padding: 0 8px;
-		font-size: 14px;
+		font-size: 1rem;
 		font-weight: 700;
 		letter-spacing: normal;
 	}
 	.satz {
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}

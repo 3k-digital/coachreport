@@ -35,7 +35,7 @@
 		padding: 10px 12px;
 		border: 1px solid var(--m);
 		border-radius: var(--radius-micro);
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: var(--color-text);
 	}

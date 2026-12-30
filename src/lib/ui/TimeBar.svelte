@@ -54,11 +54,10 @@
 	});
 </script>
 
-{#snippet bild(dir: 1 | -1, name: string, taste: string)}
+{#snippet bild(dir: 1 | -1, name: string)}
 	<button
 		type="button"
 		aria-label={name}
-		title="{name} ({taste}, mit Umschalt eine Sekunde)"
 		aria-keyshortcuts={dir < 0 ? 'ArrowLeft' : 'ArrowRight'}
 		onclick={(event) => {
 			void player.step(dir);
@@ -79,7 +78,7 @@
 		style:height="{box.h}px"
 		style:transform="translate({box.x}px, {box.y}px)"
 	>
-		{@render bild(-1, 'Ein Bild zurück', 'Pfeil links')}
+		{@render bild(-1, 'Ein Bild zurück')}
 		<div
 			bind:this={spur}
 			class="spur"
@@ -96,7 +95,7 @@
 			{#each frame.standbild?.marken ?? [] as m, n (n)}<b style:--q={anteil(m)}></b>{/each}
 			<span class="marke" style:--q={anteil(zeit)}></span>
 		</div>
-		{@render bild(1, 'Ein Bild vor', 'Pfeil rechts')}
+		{@render bild(1, 'Ein Bild vor')}
 		{#if !schmal}<span class="zeit">{formatZeit(zeit)}</span>{/if}
 	</div>
 {/if}
@@ -139,6 +138,10 @@
 		border: 0;
 		background: transparent;
 		color: var(--color-text-muted);
+	}
+	/* Its sign stands at the edge of the text (16 px). */
+	button:first-child {
+		margin-left: 6px;
 	}
 	/* The bar is flatter than what the finger needs (spec 2, 3.2). */
 	button::before {
@@ -197,12 +200,12 @@
 	.zeit {
 		align-self: center;
 		flex: none;
-		min-width: 58px;
-		padding-right: 12px;
+		min-width: 3.75rem;
+		padding-right: 16px;
 		text-align: right;
 		font-family: var(--font-mono);
 		font-weight: 500;
-		font-size: 12px;
+		font-size: 0.875rem;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
 		color: var(--color-text);
@@ -218,7 +221,17 @@
 	.pc.zwei {
 		--mitte: 20px;
 	}
+	/* Beside the short title there is no room for more (spec 2, 6.4). */
+	.quer button:first-child {
+		margin-left: 0;
+	}
+	.quer .zeit {
+		min-width: 58px;
+		padding-right: 12px;
+		font-size: 12px;
+	}
 	.pc button {
+		margin-left: 0;
 		width: 60px;
 	}
 	.pc button::before {

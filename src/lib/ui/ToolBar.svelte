@@ -69,7 +69,6 @@
 		class="zeitlupe"
 		aria-label="Zeitlupe"
 		aria-pressed={player.slow}
-		title="Zeitlupe, halbes Tempo (Z)"
 		aria-keyshortcuts="Z"
 		onclick={press(player.toggleSlow)}
 	>
@@ -82,7 +81,6 @@
 		type="button"
 		class="abspielen"
 		aria-label={player.paused ? 'Abspielen' : 'Anhalten'}
-		title="Abspielen oder anhalten (Leertaste)"
 		aria-keyshortcuts="Space"
 		onclick={press(player.togglePlay)}
 	>
@@ -110,7 +108,6 @@
 					type="button"
 					class="standbild"
 					aria-label="Standbild"
-					title="Standbild übernehmen (S)"
 					aria-keyshortcuts="S"
 					disabled={still.gesperrt}
 					aria-describedby={still.grund}
@@ -217,7 +214,17 @@
 		grid-row: 1;
 		grid-column: 2 / -1;
 		align-self: center;
-		margin: 0 12px 0 4px;
+		margin: 0 16px 0 4px;
+	}
+
+	/* Large type: the words need the room of the sign. */
+	@container (max-width: 17rem) {
+		.aktion :global(.icon) {
+			display: none;
+		}
+		.aktion :global(.knopf) {
+			padding-inline: 8px;
+		}
 	}
 
 	/* One below the other, each in its place, also when some are missing. */
@@ -266,7 +273,7 @@
 	}
 
 	.pc {
-		grid-template-columns: 84px 112px 1fr;
+		grid-template-columns: 84px 120px 1fr;
 		padding-bottom: 0;
 	}
 	.pc.zwei {
@@ -291,7 +298,7 @@
 		grid-column: 3;
 	}
 	.pc small {
-		font-size: 13px;
+		font-size: 0.875rem;
 	}
 	@media (hover: hover) {
 		button:hover:not(:disabled, [aria-pressed='true']) {

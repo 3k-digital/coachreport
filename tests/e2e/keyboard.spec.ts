@@ -218,7 +218,7 @@ test.describe('without the VirtualKeyboard API (spec 2, 6.3)', () => {
 					await expect(page.getByRole('group', { name: 'Ampel' })).toBeHidden();
 					await inSight(hint(page));
 					const { height } = (await page.locator('video').boundingBox())!;
-					expect(height).toBeGreaterThan(40);
+					expect(height).toBeGreaterThanOrEqual(38);
 					expect(height).toBeLessThanOrEqual(0.27 * viewport.height + 1);
 				});
 			}

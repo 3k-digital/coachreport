@@ -96,7 +96,7 @@
 		</button>
 	{:else if leer}
 		{@const { x, y, b, h } = frame.buehne}
-		<div class="leer" style:left="{x}px" style:top="{y}px" style:width="{b}px" style:--h="{frame.pc ? h : Math.min(h, 52)}px">
+		<div class="leer" style:left="{x}px" style:top="{y}px" style:width="{b}px" style:--h="{frame.quer ? Math.min(h, 60) : h}px">
 			<p>
 				<b>{leer.grund}</b>
 				<!-- Held sideways it is always there, so a screen reader hears what comes into it. -->
@@ -163,8 +163,8 @@
 		justify-content: space-between;
 		gap: 12px;
 		height: var(--h);
-		padding: 0 12px;
-		font-size: 14px;
+		padding: 0 16px;
+		font-size: 1rem;
 		line-height: 1.2;
 		color: var(--color-footage-text);
 	}
@@ -184,21 +184,28 @@
 	/* One line on the phone, whose surface is 52 px high: a long file name would grow out of it. */
 	.leer span {
 		display: block;
+		line-height: 1.125rem;
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		font-size: 12px;
+		font-size: 0.875rem;
 		color: var(--color-footage-muted);
 	}
+	@container (max-width: 17rem) {
+		.leer span {
+			white-space: normal;
+			overflow-wrap: anywhere;
+		}
+	}
 	.wahl {
-		flex: none;
+		flex: 0 1 auto;
 		min-height: 40px;
-		padding: 0 12px;
+		padding: 4px 12px;
 		border: 1px solid var(--color-footage-edge);
 		border-radius: var(--radius-micro);
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 14px;
+		font-size: 0.875rem;
 		line-height: 1;
 		background: transparent;
 		color: var(--color-weiss);
@@ -206,7 +213,7 @@
 	.pc .leer {
 		flex-direction: column;
 		justify-content: center;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1.3;
 		text-align: center;
 	}
@@ -216,7 +223,7 @@
 		overflow-wrap: anywhere;
 	}
 	.zieh {
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--color-footage-muted);
 	}
 	@media (hover: hover) {

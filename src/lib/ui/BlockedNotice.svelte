@@ -14,7 +14,7 @@
 
 <style>
 	.rand {
-		padding: 16px 12px;
+		padding: 16px;
 	}
 	@media (min-width: 900px) and (min-height: 500px) {
 		.rand {

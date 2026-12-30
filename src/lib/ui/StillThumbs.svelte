@@ -65,7 +65,7 @@
 			{@const form = ['bild', { quer }]}
 			{#if luecken.includes(s)}
 				<li class={['entfernt', { quer }]} data-platz={s.kennung}>
-					<UndoRow text="Standbild {zeit} entfernt." onundo={(event) => void wechsle(s, event, () => onundo!(s))} />
+					<UndoRow text="Standbild entfernt." onundo={(event) => void wechsle(s, event, () => onundo!(s))} />
 				</li>
 			{:else}
 				<li data-testid="still-thumb" data-platz={s.kennung}>
@@ -189,7 +189,7 @@
 	.daten span {
 		padding-left: 8px;
 		font-family: var(--font-mono);
-		font-size: 12px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		line-height: 1;
 		font-variant-numeric: tabular-nums;
@@ -218,9 +218,9 @@
 			justify-content: start;
 			align-items: start;
 		}
-		/* As high as the two buttons that were here. */
+		/* As high as the two buttons, or picture and time, that were here. */
 		.entfernt.quer {
-			min-height: calc(2 * var(--ziel-klein));
+			min-height: max(2 * var(--ziel-klein), 67px + 0.875rem);
 		}
 		.bild.quer {
 			width: 100%;
@@ -270,7 +270,7 @@
 	}
 	p {
 		margin: 0;
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: var(--color-text-muted);
 	}

@@ -311,7 +311,7 @@
 		border: 0;
 		background: transparent;
 		color: var(--color-pulse-text);
-		font-size: 15px;
+		font-size: 1rem;
 		text-align: left;
 		text-decoration: underline;
 		text-underline-offset: 3px;

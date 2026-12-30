@@ -89,7 +89,7 @@
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 14px;
+		font-size: 0.875rem;
 		color: var(--color-text-strong);
 	}
 	b {
@@ -121,16 +121,16 @@
 	}
 	p {
 		margin: 0;
-		font-size: 13px;
-		line-height: 18px;
+		font-size: 0.875rem;
+		line-height: 1.125rem;
 		color: var(--color-text-muted);
 	}
 	h2 {
 		margin: 2px 0 0;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 20px;
-		line-height: 24px;
+		font-size: 1.25rem;
+		line-height: 1.5rem;
 		letter-spacing: -0.01em;
 		text-wrap: balance;
 		color: var(--color-text-strong);
@@ -159,7 +159,7 @@
 		background: transparent;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 15px;
+		font-size: 1rem;
 		line-height: 1;
 		color: var(--color-text-strong);
 	}

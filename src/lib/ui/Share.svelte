@@ -339,7 +339,7 @@
 		margin: 0;
 	}
 	.teil {
-		font-size: 14px;
+		font-size: 1rem;
 		line-height: 1.4;
 	}
 	strong {

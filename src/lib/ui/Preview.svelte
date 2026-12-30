@@ -270,7 +270,7 @@
 		place-items: center;
 		margin: 0;
 		pointer-events: none;
-		font-size: 16px;
+		font-size: 1rem;
 		line-height: 1.3;
 		color: var(--color-footage-text);
 	}
@@ -280,7 +280,7 @@
 		/* More than a sheet ever has: it takes the largest one, also before the pages are drawn. */
 		flex: 0 1 2000px;
 		min-height: 0;
-		margin: -4px -12px -8px;
+		margin: -4px -16px -12px;
 		overflow: auto;
 		overscroll-behavior: contain;
 		/* The pages keep their place when they are drawn again. */
