@@ -261,6 +261,13 @@
 		hyphens: auto;
 		margin-right: 12px;
 	}
+	/* Large type: a long word gets a hyphen. */
+	@container (max-width: 17rem) {
+		.kurz,
+		.mass > span {
+			hyphens: auto;
+		}
+	}
 	.lauf {
 		position: absolute;
 		inset: auto 0 0;
