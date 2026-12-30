@@ -408,6 +408,30 @@ test('a change of the layout keeps the sheet, its choice, its message and a runn
 	expect([report.disziplin, report.auswahl.length]).toEqual(['Snowboard', 1]);
 });
 
+test('a video dropped on the page while the closed sheet holds a choice shows that choice first', async ({ page }) => {
+	await page.setViewportSize({ width: 1280, height: 800 });
+	const sheet = await openKnown(page);
+	await sheet.getByRole('button', { name: 'Snowboard' }).click();
+	await page.keyboard.press('Escape');
+	await expect(sheet).toBeHidden();
+	await dropFile(page, { name: 'quer-2s.mp4', type: 'video/mp4', body: readFileSync(VIDEOS.quer) });
+	await expect(sheet).toBeVisible();
+	await expect(sheet.getByText('quer-2s.mp4 ist bereit.')).toBeVisible();
+	expect(await allReports(page)).toEqual([]);
+	// Changed once more, nothing begins by itself.
+	await sheet.getByRole('button', { name: 'Ski alpin' }).click();
+	await page.waitForTimeout(300);
+	expect(await allReports(page)).toEqual([]);
+	await sheet.getByRole('button', { name: 'Mit diesem Video beginnen' }).press('Enter');
+	await inRating(page);
+	expect((await allReports(page))[0].disziplin).toBe('Ski');
+	// Without a choice of its own the next one begins at once.
+	await page.evaluate(() => window.__coachreport.nav.goStart());
+	await expect(page).toHaveURL('/');
+	await dropFile(page, { name: 'quer-2s.mp4', type: 'video/mp4', body: readFileSync(VIDEOS.quer) });
+	await inRating(page);
+});
+
 test('a video dropped on the open sheet counts as chosen in it', async ({ page }) => {
 	await openKnown(page);
 	await newSheet(page).getByRole('button', { name: 'Snowboard' }).click();

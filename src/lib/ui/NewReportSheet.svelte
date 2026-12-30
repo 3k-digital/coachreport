@@ -80,8 +80,11 @@
 	/** A checked video that was ready while the user was on the way to another page. It goes on if the user stays here. */
 	let held = $state.raw<Checked | null>(null);
 
+	/** A video was dropped on the page while the closed sheet still holds a choice: the user sees that first. */
+	let zeigen = false;
+
 	function take(checked: Checked): void {
-		if (disziplin) void begin(checked);
+		if (disziplin && !zeigen) void begin(checked);
 		else waiting = checked;
 	}
 	const video = new VideoChoice((checked) => {
@@ -112,6 +115,7 @@
 		if (open) return void readKnown();
 		missing = false;
 		waiting = null;
+		zeigen = false;
 		held = null;
 		failed = false;
 		video.clear();
@@ -147,8 +151,9 @@
 
 	function choose(key: string): void {
 		if (key !== disziplin) feelChoice();
+		const fehlte = !disziplin;
 		entwurf = { ...entwurf, disziplin: key };
-		if (waiting) void begin(waiting);
+		if (waiting && fehlte) void begin(waiting);
 	}
 
 	async function begin(checked?: Checked): Promise<void> {
@@ -183,6 +188,8 @@
 		if (picker) picker.value = '';
 		if (!file) return;
 		clearReportNote();
+		zeigen = false;
+		waiting = null;
 		void video.check(file);
 	}
 
@@ -196,6 +203,7 @@
 		toShow = false;
 		await readKnown();
 		if (gone) return;
+		zeigen = !sheets.has('neu') && (chosen.length !== merkmale.length || (entwurf.disziplin !== '' && entwurf.disziplin !== known));
 		await video.check(file);
 		if (video.note || waiting) await show();
 	}
@@ -211,7 +219,7 @@
 			<DisciplineChoice bind:this={disciplines} disziplinen={katalog.disziplinen} value={disziplin} labelledby="neu-disziplin" onchoose={choose} />
 			{#if missing && !disziplin}<p class="fehlt" role="alert">Wähle zuerst die Disziplin.</p>{/if}
 		</div>
-		{#if waiting}<p role="status">{waiting.file.name} kommt dazu, sobald die Disziplin feststeht.</p>{/if}
+		{#if waiting}<p role="status">{waiting.file.name} {disziplin ? 'ist bereit.' : 'kommt dazu, sobald die Disziplin feststeht.'}</p>{/if}
 		<button type="button" class="zeile" aria-haspopup="dialog" disabled={video.checking} onclick={() => withDiscipline(() => stackSheet('auswahl'))}>
 			{row}<b>Ändern<Icon name="bogen" size={18} /></b>
 		</button>
@@ -247,10 +255,11 @@
 			disabled={creating === 'ohne-video'}
 			onclick={() => {
 				failed = false;
-				withDiscipline(() => picker?.click());
+				if (waiting && disziplin) void begin(waiting);
+				else withDiscipline(() => picker?.click());
 			}}
 		>
-			<Icon name="video" />Video wählen
+			{#if waiting && disziplin}Mit diesem Video beginnen{:else}<Icon name="video" />Video wählen{/if}
 		</Button>
 	{/snippet}
 </Sheet>
